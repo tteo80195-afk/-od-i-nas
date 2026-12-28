@@ -67,7 +67,7 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 |---|---|---|---|
 | 1 | IFC skaitytuvas | padaryta | 08:13–08:37 |
 | 2 | Kovos mediko treniruoklis | padaryta | 08:38–08:47 |
-| 3 | Teo Shahedas | laukia | |
+| 3 | Teo Shahedas | padaryta | 08:47–08:51 |
 | 4 | Sąmata iš IFC modelio | laukia | |
 | 5 | Rūšiavimas ir evakavimas | laukia | |
 | 6 | Prekybos centras | laukia | |
@@ -91,6 +91,16 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 **Silpna.** Medikas scenos ir taisyklių netikrino. Bandymai saugomi tik tame pačiame įrenginyje, be mokinio vardo, todėl instruktorius negali palyginti kelių žmonių. Apkloto klostėse prie kelio lieka plyšys. Veidas iš arti dar supaprastintas.
 
 **Toliau.** Mediko peržiūra; mokinio vardas ar kodas ir grupės suvestinė; antra scena su kitu sužalojimu.
+
+### 3. Teo Shahedas
+
+**Padaryta.** Abu dronai perpiešti glotniais paviršiais, laukai, miestelis, medžiai ir griovys gavo šiltą šoninę šviesą, dangų su debesimis ir dulkes. Kameros tarp kampų pereina sklandžiai, šešėliai seka paskui dronus. Mygtukas „Pristatymas, 20 s“ rodo visą istoriją per visą langą su subtitrais ir pavadinimu pabaigoje; tinka filmuoti paraiškai. Jį nutraukia „Baigti pristatymą“ arba Esc.
+
+**Patikrinta.** 390 px ir 1280 px: visi šeši kampai, pristatymas nuo pradžios iki galo, išėjimas Esc. Konsolėje klaidų nėra. Apie 318 tūkst. trikampių, 232–239 piešimo kvietimai (sunkiausia centro scena).
+
+**Silpna.** Piešimo kvietimų daug, silpname telefone gali sumažėti raiška. Garso ir vaizdo įrašo eksporto nėra. Idėjos veikimas nevertintas: tai tik nupieštas judesys.
+
+**Toliau.** Pristatymo įrašas į vaizdo failą, ramus garsas, vakaro šviesos variantas.
 
 <!-- etapas2 -->
 

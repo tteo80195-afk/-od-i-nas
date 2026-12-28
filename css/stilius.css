@@ -131,3 +131,13 @@ svg g.akt{filter:drop-shadow(0 0 0 #000) drop-shadow(0 1px 3px #0008)}
 .ivykiai li{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--linija)}.ivykiai li>.sk{width:38px;flex:none;text-align:left;color:var(--pilka)}.ivykiai li.klaida>:last-child{color:var(--blogai)}
 .dvi{display:grid;grid-template-columns:1fr 1fr;gap:16px}.dvi figure{margin:0;display:grid;gap:4px}
 .nuor{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+
+/* Teo Shahedas: automatinis pristatymas */
+.dalys.kinas{display:block}.dalys.kinas .skyd{display:none}.dalys.kinas .scena{height:100%}
+.prist{position:absolute;inset:0;pointer-events:none}.prist .mygt{pointer-events:auto}
+.eigaPr{position:absolute;inset:0 0 auto;height:4px;background:#ffffff66}.eigaPr i{display:block;height:100%;background:var(--zalia);transform-origin:0 0;transform:scaleX(0)}
+.subtitrai{position:absolute;left:0;right:0;bottom:0;margin:0;padding:64px 20px 26px;display:grid;gap:2px;justify-items:center;text-align:center;color:#fff;background:linear-gradient(#0d1d1c00,#0d1d1cb8 60%);font-size:clamp(17px,2vw,22px);line-height:1.35}
+.subtitrai:empty{opacity:0}.subtitrai strong{font-size:clamp(24px,3.4vw,38px);line-height:1.2}
+.baigtiPr{position:absolute;right:12px;top:16px}
+.pabaiga{position:absolute;left:0;right:0;bottom:0;padding:90px 20px 30px;display:grid;gap:8px;justify-items:center;text-align:center;color:#fff;background:linear-gradient(#0d1d1c00,#0d1d1cd0 42%)}
+.pabaiga[hidden]{display:none}.pabaiga h2{font-size:clamp(34px,6vw,64px);line-height:1.1;margin:0;color:#fff}.pabaiga p{margin:0;max-width:34em;font-size:clamp(17px,2vw,21px)}.pabaiga .maz{font-size:15px;opacity:.9}.pabaiga .mygt{margin-top:10px}

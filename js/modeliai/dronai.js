@@ -22,19 +22,40 @@ export function keturiSraigtai(plotis, ilgis, y, r, spalva = TAMSI) {
   }
   return g;
 }
-// Atskrendantis dronas: supaprastintas trikampio sparno siluetas
+// Atskrendantis dronas: supaprastintas trikampio sparno siluetas, vientisas glotnus paviršius
 export function shahedas() {
-  const f = new THREE.Shape([[0, 1.7], [1.75, -1.15], [1.75, -1.45], [0.35, -1.2], [-0.35, -1.2], [-1.75, -1.45], [-1.75, -1.15]].map(p => new THREE.Vector2(...p)));
-  const sp = 0x83898a;
-  const sparnas = kunas(new THREE.ExtrudeGeometry(f, { depth: 0.1, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }), sp, [0, 0.05, 0], [Math.PI / 2, 0, 0]);
-  const g = grupe(sparnas, kapsule(0.26, 2.3, 0x747b7d, [0, 0.03, 0.1], [Math.PI / 2, 0, 0]), deze(0.05, 0.5, 0.45, sp, [1.72, 0.1, -1.28]), deze(0.05, 0.5, 0.45, sp, [-1.72, 0.1, -1.28]));
-  const u = grupe(deze(0.9, 0.1, 0.03, TAMSI)); u.position.set(0, 0.03, -1.5); g.add(u); g.userData.uodega = u;
+  const N = 72, M = 36, P = [], C = [], I = [], c = new THREE.Color(), sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  for (let i = 0; i <= N; i++) {
+    const u = i / N * 2 - 1, x = Math.sign(u) * Math.abs(u) ** 1.25 * 1.78, a = Math.abs(x) / 1.78, k = Math.exp(-((x / 0.23) ** 2)), pr = 1.72 - a * 2.8 - 0.1 * Math.exp(-((x / 0.09) ** 2)), gal = -1.18 - 0.26 * sm(0.15, 1, a) - 0.12 * k;
+    for (let j = 0; j <= M; j++) {
+      const v = j / M * 2 * Math.PI, z01 = (1 - Math.cos(v)) / 2, z = pr + (gal - pr) * z01, prof = Math.sin(v) * (1 - 0.35 * z01), st = (0.075 * (1 - a * 0.55) + 0.2 * k * Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, z01 * 0.93 + 0.07))))) * Math.sign(prof) * Math.abs(prof) ** 0.8;
+      P.push(x, st * (st < 0 ? 0.7 : 1) + 0.03, z); const siule = Math.min(Math.abs(Math.abs(x) - 0.62), Math.abs(Math.abs(x) - 1.18)) < 0.018 || Math.abs(z01 - 0.8) < 0.016 && a > 0.16; c.set(siule ? 0x5f676b : 0x9aa2a4).offsetHSL(0, 0, (Math.sin(x * 9 + z * 5) + Math.sin(z * 11)) * 0.008 - (prof < 0 ? 0.05 : 0)); C.push(c.r, c.g, c.b);
+    }
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const q = i * (M + 1) + j; I.push(q, q + 1, q + M + 1, q + 1, q + M + 2, q + M + 1); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I); geo.computeVertexNormals();
+  const g = grupe(kunas(geo, med(0xffffff, { vertexColors: true, roughness: 0.55, metalness: 0.15, side: THREE.DoubleSide })));
+  const pf = new THREE.Shape(); pf.moveTo(-0.3, -0.2); pf.lineTo(0.26, -0.2); pf.quadraticCurveTo(0.12, 0.3, -0.12, 0.34); pf.lineTo(-0.3, 0.34); pf.closePath();
+  const pg = new THREE.ExtrudeGeometry(pf, { depth: 0.02, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.014, bevelSegments: 2 }); for (const s of [-1, 1]) g.add(kunas(pg, med(0x868f92, { roughness: 0.55 }), [s * 1.77 + 0.01, 0.06, -1.24], [0, -Math.PI / 2, 0]));
+  const u = grupe(deze(0.92, 0.09, 0.025, TAMSI), kunas(new THREE.SphereGeometry(0.075, 16, 12), TAMSI)); const diskas = new THREE.Mesh(new THREE.CircleGeometry(0.47, 40), new THREE.MeshBasicMaterial({ color: 0x59656a, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })); diskas.position.z = -0.01; u.add(diskas); u.position.set(0, 0.03, -1.43); g.add(u); g.userData.uodega = u;
   return g;
 }
 // Teo Shahedas: gynybinis dronas, kuris nusileidžia iš viršaus
 export function teo() {
-  const kun = 0x2f7a6b;
-  return grupe(kapsule(0.32, 0.55, kun, [0, 0.38, 0], [Math.PI / 2, 0, 0]), rutulys(0.13, 0xf0b84a, [0, 0.44, 0.52]), keturiSraigtai(0.85, 0.75, 0.55, 0.5), cilindras(0.5, 0.56, 0.12, 0x245a50, [0, 0.1, 0], undefined, 30));
+  const kun = med(0x2f8272, { roughness: 0.38, metalness: 0.1 }), tams = med(0x1f4f46, { roughness: 0.5 }), svies = med(0xf2f3ec, { roughness: 0.4 });
+  const elips = (m, [x, y, z], [a, b, c]) => { const e = kunas(new THREE.SphereGeometry(1, 40, 26), m, [x, y, z]); e.scale.set(a, b, c); return e; };
+  const g = grupe(elips(kun, [0, 0.4, 0], [0.36, 0.2, 0.6]), elips(svies, [0, 0.47, -0.06], [0.24, 0.17, 0.42]), elips(med(0x16262a, { roughness: 0.12, metalness: 0.3 }), [0, 0.42, 0.47], [0.2, 0.105, 0.16]));
+  const akys = med(0xffd07a, { emissive: 0xffb23e, emissiveIntensity: 1.6 }); for (const s of [-1, 1]) g.add(elips(akys, [s * 0.075, 0.44, 0.605], [0.032, 0.032, 0.018]));
+  // Minkštas apatinis žiedas – tik vaizdinė detalė
+  g.add(kunas(new THREE.TorusGeometry(0.44, 0.062, 14, 48), tams, [0, 0.12, 0], [Math.PI / 2, 0, 0]), kunas(new THREE.CylinderGeometry(0.24, 0.4, 0.14, 36), kun, [0, 0.21, 0]));
+  const sviesa = med(0x8ff0c8, { emissive: 0x39d39a, emissiveIntensity: 0.5 }); g.add(kunas(new THREE.TorusGeometry(0.44, 0.016, 8, 48), sviesa, [0, 0.182, 0], [Math.PI / 2, 0, 0])); g.userData.sviesa = sviesa;
+  for (const a of [-1, 1]) for (const b of [-1, 1]) {
+    const x = a * 0.82, z = b * 0.72, kr = new THREE.CatmullRomCurve3([[a * 0.18, 0.42, b * 0.22], [a * 0.48, 0.5, b * 0.42], [x, 0.5, z]].map(q => new THREE.Vector3(...q)));
+    const s = sraigtas(x, 0.55, z, 0.44); s.remove(s.children[1]); s.children[1].children.forEach(m => { m.castShadow = false; });
+    g.add(kunas(new THREE.TubeGeometry(kr, 16, 0.045, 12), tams), s, kunas(new THREE.TorusGeometry(0.5, 0.026, 10, 44), svies, [x, 0.62, z], [Math.PI / 2, 0, 0]), new THREE.Mesh(new THREE.CircleGeometry(0.44, 36).rotateX(-Math.PI / 2).translate(x, 0.645, z), new THREE.MeshBasicMaterial({ color: 0xdfe9e6, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide })), elips(b > 0 ? sviesa : akys, [x, 0.46, z + b * 0.05], [0.03, 0.03, 0.03]));
+    for (const r of [0.5, 2.6, 4.7]) g.add(kunas(new THREE.CapsuleGeometry(0.011, 0.4, 4, 8), svies, [x + Math.sin(r) * 0.25, 0.605, z + Math.cos(r) * 0.25], [Math.PI / 2, 0, -r]));
+  }
+  return g;
 }
 // --- Salono modeliai ---
 const suapvalinta = (w, a, g, m, p, r = 0.12) => { // dėžė apvaliais kampais
