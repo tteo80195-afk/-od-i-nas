@@ -82,7 +82,7 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 - **Padaryta.** Skaito svetimus IFC2X, IFC2X3, IFC4 ir IFC4X3 failus (ir `.ifczip`) atskiroje gijoje, todėl puslapis nestringa, skaitymą galima nutraukti. Fasadas randamas „leidžiant lauko orą“ į pastatą, o ne vien pagal failo savybę. Atpažįstami stiklo fasadai, stogo langai, dvigubai įrašytos angos. Yra failo ataskaita (kiek faile, kiek atpažinta, kas nepavyko), vaizdas „Patikrinti“, mygtukas pataisyti klaidingai atpažintą sieną, pakeisto pastato atsisiuntimas IFC4 formatu.
 - **Patikra.** 46 vieši failai iš daugiau kaip 10 programų: lentelė `demo/ifc-skaitytuvas/PATIKRA.md`. Perskaityta 8452 iš 8507 sienų, visi langai ir durys. Fasadas atpažįstamas ne be klaidų: pagal sienų pavadinimus rasta 90 % išorinių sienų, 1,9 % vidinių priskirta fasadui klaidingai (po pastabų A ir H).
 - **Našumas.** Visas pastatas piešiamas keliais kvietimais. 57 MB mokykla (1,28 mln. trikampių) bandymų kompiuteryje atsidaro per 6,5 s, perpiešiama per 55 ms; kai niekas nejuda, nepiešiama visai.
-- **Silpna.** Lietuviškų projektų failų nebandyta. Dvigubų sienų ir spalvotų intarpų fasade dalis praleidžiama. Eksportuotame IFC sienos yra trikampių tinklas be sluoksnių.
+- **Silpna.** Lietuviškų projektų failų nebandyta. Dvigubų sienų ir spalvotų intarpų fasade dalis praleidžiama. Eksportuotame IFC paprastos sienos yra kūnai su angomis, sudėtingos – trikampių tinklas; sluoksnių nėra.
 - **Toliau.** Išbandyti su savininko pastato failu; matmenis leisti keisti po vieną sieną.
 
 ### 2. Kovos mediko treniruoklis
@@ -194,6 +194,16 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 **Patikrinta** vietiniame claude.ai peržiūros lango atitikmenyje: centras, vaikščiojimas, pavyzdinis ir savas IFC failas, LT/EN, atsisiuntimai. Pačios nuorodos iš savininko telefono ar kompiuterio atidaryti negalėjau.
 
 **Skiriasi nuo paprasto puslapio.** Peržiūra neatiduoda `.ifc` failų, todėl kopijoje pavyzdžiai vadinasi `.ifc.txt`, o pakeistas pastatas atsisiunčiamas kaip ZIP. Prieš kiekvieną didesnį atsisiuntimą klausiama leidimo. Mokinių bandymai ir kainos ten saugomi atskirai nuo paprasto puslapio.
+
+### 11. IFC gilinimas: brėžiniai ir tikros sienos
+
+**Padaryta.**
+- Mygtukas „Fasadų brėžiniai“: kiekvieno fasado vaizdas su angų ir ilgio matmenimis, atsisiunčiamas SVG. Brėžinys atnaujinamas pagal pakeistus matmenis.
+- Langų ir durų žiniaraštis su ženklais (L1, D1), dydžiais ir kiekiais pagal fasadą, atsisiunčiamas CSV.
+- Atsisiunčiamame IFC paprastos sienos yra tikri kūnai su angomis, o ne trikampių tinklas. Keturi failai patikrinti „IfcOpenShell“: taisyklių klaidų 0, plotai sutampa (lentelė faile PATIKRA.md).
+- Failų varduose nebeliko raidžių su ženklais, nes dalis naršyklių tokį vardą pakeičia į „download“.
+
+**Silpna.** Brėžinyje nėra kolonų, balkonų ir laiptų. ArchiCAD ir Revit programose failas nebandytas. Visi elementai sudedami į vieną aukštą.
 
 <!-- etapas2 -->
 

@@ -125,6 +125,19 @@ Kai kurios programos į failą įrašo savo suskaičiuotą sienos plotą be ang�
 
 Skaitytuvas matuoja išorinę sienos plokštumą, o ArchiCAD – ne visada, todėl kampuose gaunama kiek daugiau. whale_* failuose tuo pačiu vardu įrašytas viso sienos paviršiaus plotas, todėl jie nepalyginti.
 
+## Atsisiunčiamas pakeistas IFC
+
+Paprasta siena įrašoma kaip tikras kūnas su angomis: jos kontūras ištemptas per storį, kiekvienas langas ir durys turi savo angą. Sudėtingesnės sienos (lenktos, su išpjovomis, kelių sluoksnių) lieka trikampių tinklu. Failai patikrinti „IfcOpenShell“ programa:
+
+| Failas | Sienų kaip kūnų | Sienų kaip tinklo | Angų | Taisyklių klaidų | Kūnų, kurių plotas nesutampa |
+|---|---|---|---|---|---|
+| Pavyzdinis namas (vienas langas paplatintas) | 14 | 0 | 22 | 0 | 0 |
+| L formos namas (l-150) | 16 | 0 | 24 | 0 | 0 |
+| duplex.ifc | 39 | 18 | 4 | 0 | 0 |
+| AC20-FZK-Haus.ifc | 5 | 8 | 4 | 0 | 0 |
+
+Trys paskutiniai atsisiųsti failai dar kartą atidaryti šiame skaitytuve: sienų, langų, durų skaičius ir fasado plotas liko tokie patys kaip pradinio failo.
+
 ## Savininko namų konfigūratoriaus failai
 
 Iš „Nakties siutas“ konfigūratoriaus (repozicija `Nakties-siutas`, šaka `naktis-cedreo`, eksportas `app/js/ifc.js`, įkėlimas b5cba5b) vietoje eksportuoti 3 skirtingi namai. Toje repozicijoje niekas nekeista. Fasado plotą be angų nepriklausomai suskaičiavo atskira programa („IfcOpenShell“ ir „shapely“) iš to paties failo.
@@ -148,7 +161,8 @@ Paties konfigūratoriaus rodomas fasado plotas kitoks: 210,3, 135,5 ir 343,5 m²
 - Perdangos kraštas (juosta tarp aukštų) į fasado plotą neįskaičiuojamas.
 - Sklypo sienos atpažįstamos tik ten, kur faile yra stogas ar perdanga. Lenktos tvoros nepatikrintos.
 - Keičiant pastato matmenis, jis „perpjaunamas“ vietoje be langų. Kai tokios vietos nėra, matmens keisti neleidžiama.
-- Pakeistas pastatas išsaugomas IFC4 formatu kaip trikampių tinklas: kitos programos jį atidaro, bet sienos nebeturi savo sluoksnių ir parametrų. Trys tokie failai patikrinti „IfcOpenShell“ taisyklėmis, klaidų nerasta; ArchiCAD ir Revit programose nebandyta.
+- Pakeistame IFC4 faile sienos nebeturi savo sluoksnių, o visi elementai sudėti į vieną aukštą. ArchiCAD ir Revit programose failas nebandytas.
+- Fasado brėžinyje rodomos tik sienos, langai, durys, stiklo fasadai ir stogas. Kolonų, balkonų, laiptų ir lenktų sienų angų matmenų jame nėra.
 
 ## Iš kur failai
 

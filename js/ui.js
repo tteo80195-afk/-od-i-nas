@@ -41,6 +41,7 @@ export const maziauJudesio = matchMedia('(prefers-reduced-motion: reduce)').matc
 // jis nepriima .ifc plėtinio, todėl toks failas supakuojamas į .zip.
 const perziura = window.claude?.use?.('downloads').catch(() => null);
 export async function issaugotiFaila(vardas, turinys, type) {
+  vardas = vardas.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // failo varde be nosinių ir kitų ženklų: dalis naršyklių tokį vardą pakeičia į „download“
   let data = new Blob([turinys], { type }); const d = perziura && await Promise.race([perziura, new Promise(r => setTimeout(r, 3000, null))]);
   if (d) {
     if (/\.ifc$/i.test(vardas)) { data = await zip(vardas, data); vardas = vardas.replace(/\.ifc$/i, '.zip'); }

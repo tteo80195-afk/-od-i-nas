@@ -5,6 +5,7 @@ import { sukurtiPerziura, med, kunas, etikete } from '../../js/scena.js';
 import { atidaryti, nutraukti, gautiPavyzdi, pritaikyti, pradiniaiPar, pataisytiSiena, bendra } from '../../js/ifc/modelis.js';
 import { pastatoVaizdas, STILIAI } from '../../js/ifc/vaizdas.js';
 import { ifcTekstas } from '../../js/ifc/eksportas.js';
+import { fasadoBrezinys, ziniarastis } from '../../js/ifc/brezinys.js';
 import { t as versti, kalba } from '../../js/kalba.js';
 // CSV: lietuviškai – kabliataškis ir kablelis skaičiuose, angliškai – kablelis ir taškas
 const EN = kalba === 'en', SK = EN ? ',' : ';';
@@ -58,7 +59,7 @@ export default function (vieta) {
       pasirinktas, ataskaita(),
       M.isor.length > 0 && [h('h3', 'Pastato matmenys'), sl('Ilgis', 'ilgis', M.px, 6), sl('Plotis', 'plotis', M.pz, 6), sl('Aukštis', 'aukstis', M.py, 2),
         slankiklis('Papildomas fasado sluoksnis', { min: 0, max: 30, step: 1, value: 0, rodyti: v => v + ' cm', onchange: v => { par.sluoksnis = v; keista(); } }),
-        h('h3', 'Fasadai'), lentele,
+        h('h3', 'Fasadai'), lentele, h('div.eile', h('button.mygt', { onclick: () => brezinys() }, 'Fasadų brėžiniai')),
         h('div.eile', h('button.mygt', { onclick: csv }, 'Atsisiųsti matmenis (CSV)'), h('button.mygt', { onclick: ifc }, 'Atsisiųsti pakeistą IFC'), h('button.mygt', { onclick: () => { par = pradiniaiPar(); bendra.par = par; paz = null; rodyti(); } }, 'Atstatyti matmenis'))]);
     keista(); rodytiPasirinkta();
   }
@@ -110,6 +111,17 @@ export default function (vieta) {
     } else if (i?.w) dal.push(h('p.pilka', `Plotis ${m(i.w)}, aukštis ${m(i.h)}. ${paz.siena ? 'Šios sienos forma sudėtinga, todėl angos čia keisti negalima.' : 'Anga nepriskirta sienai, todėl jos keisti negalima.'}`));
     pakeisti(pasirinktas, h('div', { style: { display: 'grid', gap: '8px', padding: '12px', border: '1px solid var(--linija)', borderRadius: '10px' } }, dal));
   }
+  // Fasadų brėžiniai su matmenimis ir langų bei durų žiniaraštis
+  function brezinys(f = Object.keys(rez.kiekiai.fasadai).sort()[0]) {
+    const F = Object.keys(rez.kiekiai.fasadai).sort(), Z = ziniarastis(M, rez), lap = h('div.lapas', { translate: false }), at = M.vardas.replace(/\.ifc(zip)?$/i, '').replace(/[^\p{L}\d_-]+/gu, '-'); let b = null;
+    const rodytiF = r => { f = r; b = fasadoBrezinys(M, rez, r, `${versti('Fasadas')} ${r} (${versti(FAS[r])}), ${M.vardas}`); lap.innerHTML = b?.svg ?? ''; lap.scrollLeft = 0; if (!b) lap.append(h('p.pran', 'Šio fasado sienų nupiešti nepavyko.')); svgM.disabled = !b; };
+    const svgM = h('button.mygt.pagr', { type: 'button', onclick: () => issaugotiFaila(`${at}-${versti('fasadas')}-${f}.svg`, b.svg, 'image/svg+xml') }, 'Atsisiųsti brėžinį (SVG)');
+    const cs = () => { const s = x => String(x.toFixed(2)).replace('.', EN ? '.' : ','), e = [['Ženklas', 'Tipas', 'Plotis, m', 'Aukštis, m', 'Kiekis', ...F.map(q => 'Fasadas ' + q), 'Plotas, m²'].map(x => `"${versti(x)}"`), ...Z.map(z => [z.zenklas, versti(z.rusis === 'langas' ? 'Langas' : 'Durys'), s(z.w), s(z.h), z.n, ...F.map(q => z.fas[q] ?? 0), s(z.w * z.h * z.n)])]; issaugotiFaila(`${at}-${versti('langai-ir-durys')}.csv`, '\ufeff' + e.map(x => x.join(SK)).join('\r\n'), 'text/csv;charset=utf-8'); };
+    const dl = h('dialog.tiesa.brez', { 'aria-label': 'Fasadų brėžiniai', onclose: () => dl.remove(), onclick: e => { if (e.target === dl) dl.close(); } }, h('div', h('div.eile', { style: { justifyContent: 'space-between' } }, h('h2', 'Fasadų brėžiniai'), h('button.mygt', { type: 'button', onclick: () => dl.close() }, 'Uždaryti')),
+      F.length > 1 && pasirinkimas(F.map(r => [r, `${r}, ${FAS[r]}`]), f, rodytiF, 'Fasadas'), lap, h('p.pilka.maz', 'Matmenys metrais. Kairėje – langų ir durų lygiai, apačioje – apatinio aukšto angos ir visas ilgis.'), h('div.eile', svgM),
+      Z.length > 0 && [h('h3', 'Langai ir durys'), h('div.slenka', h('table', h('tr', h('th', 'Ženklas'), h('th.sk', 'Plotis'), h('th.sk', 'Aukštis'), h('th.sk', 'Kiekis'), h('th.sk', 'Fasadai')), Z.slice(0, 60).map(z => h('tr', h('td', h('b', z.zenklas)), h('td.sk', m(z.w)), h('td.sk', m(z.h)), h('td.sk', z.n), h('td.sk', Object.keys(z.fas).sort().join(', ')))))), Z.length > 60 && h('p.pilka.maz', `Rodoma 60 iš ${Z.length} dydžių, visi yra CSV faile.`), h('div.eile', h('button.mygt', { type: 'button', onclick: cs }, 'Atsisiųsti žiniaraštį (CSV)'))]));
+    dl.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation(); }); vieta.append(dl); rodytiF(f); dl.showModal();
+  }
   function csv() {
     const s = x => String(x.toFixed(3)).replace('.', EN ? '.' : ','), e = [versti('Tipas;Pavadinimas;Fasadas;Plotis_ilgis_m;Aukstis_m;Plotas_be_angu_m2').replaceAll(';', SK)], tv = t => `"${String(t || '').replaceAll('"', '""').replace(/^[=+\-@]/, "'$&")}"`;
     for (const w of M.isor) { const i = rez.info.get(w.id); e.push([versti('Siena'), tv(w.vardas), w.fasadas, i.ilgis == null ? '' : s(i.ilgis), s(i.aukstis), s(i.neto)].join(SK)); for (const o of w.angos) { if (o.dubliuota) continue; const j = rez.info.get(o.id); e.push([versti(o.rusis === 'langas' ? 'Langas' : 'Durys'), tv(o.vardas), w.fasadas, s(j.w), s(j.h), s(j.w * j.h)].join(SK)); } }
@@ -129,6 +141,6 @@ export default function (vieta) {
   vieta.addEventListener('dragover', e => e.preventDefault());
   vieta.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) ikelti(f); });
   krauti(() => gautiPavyzdi());
-  vieta.testas = { M: () => M, pazymeti: n => pazymeti(M.angos[n]), P, el: e => pazymeti(e), rez: () => rez, rezimas: r => { rezimas = r; rezMyg.nustatyti(r); piesti(); } };
+  vieta.testas = { M: () => M, pazymeti: n => pazymeti(M.angos[n]), P, el: e => pazymeti(e), rez: () => rez, brezinys, rezimas: r => { rezimas = r; rezMyg.nustatyti(r); piesti(); } };
   return () => { gyvas = false; bandymas++; nutraukti(); vaizdas.isvalyti(); P.uzdaryti(); };
 }

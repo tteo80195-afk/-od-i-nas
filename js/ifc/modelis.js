@@ -205,7 +205,7 @@ export function pritaikyti(M, par) {
     const pap = (s.papAngos ?? []).filter(o => !o.dubliuota).map(o => { const r = ribos(o, s), x = Math.max(0, Math.min(r.u1, s.u1) - Math.max(r.u0, s.u0)), y = Math.max(0, Math.min(r.v1, s.v1) - Math.max(r.v0, s.v0)); return x * y; }).reduce((q, x) => q + x, 0);
     const anPl = an.reduce((q, a) => q + a.w * a.h, 0) + pap, pokytis = br - plotas(s.konturas);
     const netoV = s.plokscia && (s.taisoma || s.ismatuotas > br) ? Math.max(0, br - anPl) : Math.max(0, s.ismatuotas + pokytis), brV = s.plokscia ? br : netoV + anPl;
-    info.set(s.id, { bruto: brV, neto: netoV, angos: anPl, ilgis: s.plokscia ? Math.max(...kont.map(p => p.x)) - Math.min(...kont.map(p => p.x)) : null, aukstis: Math.max(...kont.map(p => p.y)) - Math.min(...kont.map(p => p.y)), storis: s.plokscia ? s.d1 - s.d0 : null, matoma: s.lauke });
+    info.set(s.id, { kont, d0, d1, bruto: brV, neto: netoV, angos: anPl, ilgis: s.plokscia ? Math.max(...kont.map(p => p.x)) - Math.min(...kont.map(p => p.x)) : null, aukstis: Math.max(...kont.map(p => p.y)) - Math.min(...kont.map(p => p.y)), storis: s.plokscia ? s.d1 - s.d0 : null, matoma: s.lauke });
     if (s.isorine) { const f = fasadas(s.fasadas), k = !M.uzdaras || s.lauke > 0.8 || par.rankiniu?.has(s.id) ? 1 : s.lauke; f.sienu++; f.neto += netoV * k; f.bruto += netoV * k; } // iš dalies uždengtos sienos skaičiuojama tik matoma dalis
     else kiek.vidSienos += netoV;
     const keista = s.angos.some(o => par.angos.has(o.id));
