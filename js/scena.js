@@ -1,0 +1,69 @@
+// Bendra 3D peržiūra demo langams: scena, kamera, šviesos, valdymas ir tvarkingas išvalymas.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+export function isvalyti(objektas) {
+  objektas.traverse(o => {
+    o.geometry?.dispose();
+    for (const m of [o.material].flat()) if (m) { m.map?.dispose(); m.dispose(); }
+  });
+}
+
+export function sukurtiPerziura(vieta, { kamera = [5, 4, 7], taikinys = [0, 0.8, 0], fonas = 0xdfe6e3, seseliai = true, fov = 45, min = 1.5, max = 40, lubos = 1.52 } = {}) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = seseliai;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  vieta.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(fonas);
+  const camera = new THREE.PerspectiveCamera(fov, 1, 0.05, 400);
+  camera.position.set(...kamera);
+  const valdymas = new OrbitControls(camera, renderer.domElement);
+  valdymas.target.set(...taikinys);
+  Object.assign(valdymas, { enableDamping: true, minDistance: min, maxDistance: max, maxPolarAngle: lubos });
+  scene.add(new THREE.HemisphereLight(0xf4f8ff, 0xb9b8a8, 2.1));
+  const saule = new THREE.DirectionalLight(0xfff4e2, 2.2);
+  saule.position.set(6, 12, 7);
+  saule.castShadow = seseliai;
+  saule.shadow.mapSize.set(1024, 1024);
+  saule.shadow.normalBias = 0.03;
+  scene.add(saule, saule.target);
+  const kadrai = new Set();
+  let plotis = 0;
+  const dydis = () => {
+    const w = vieta.clientWidth, a = vieta.clientHeight;
+    if (!w || !a) return;
+    plotis = w;
+    renderer.setSize(w, a, false);
+    camera.aspect = w / a;
+    camera.updateProjectionMatrix();
+  };
+  const stebetojas = new ResizeObserver(dydis);
+  stebetojas.observe(vieta); dydis();
+  let pries = performance.now();
+  renderer.setAnimationLoop(() => {
+    const t = performance.now(), dt = Math.min((t - pries) / 1000, 0.1); pries = t;
+    for (const f of kadrai) f(dt, t / 1000);
+    valdymas.update();
+    if (plotis) renderer.render(scene, camera);
+  });
+  return {
+    THREE, scene, camera, renderer, valdymas, saule,
+    kadras(f) { kadrai.add(f); return () => kadrai.delete(f); },
+    seseliuPlotas(r) { Object.assign(saule.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.1, far: r * 6 + 30 }); saule.shadow.camera.updateProjectionMatrix(); },
+    uzdaryti() { renderer.setAnimationLoop(null); stebetojas.disconnect(); valdymas.dispose(); isvalyti(scene); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); },
+  };
+}
+// Trumpiniai modeliams
+export const med = (spalva, kita) => new THREE.MeshStandardMaterial({ color: spalva, roughness: 0.75, ...kita });
+export function kunas(geometrija, medziaga, [x, y, z] = [0, 0, 0], [rx, ry, rz] = [0, 0, 0]) {
+  const m = new THREE.Mesh(geometrija, typeof medziaga === 'number' ? med(medziaga) : medziaga);
+  m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+export const deze = (w, a, g, m, p, r) => kunas(new THREE.BoxGeometry(w, a, g), m, p, r);
+export const cilindras = (r1, r2, a, m, p, r, n = 20) => kunas(new THREE.CylinderGeometry(r1, r2, a, n), m, p, r);
+export const rutulys = (r, m, p) => kunas(new THREE.SphereGeometry(r, 24, 16), m, p);
+export const grupe = (...vaikai) => { const g = new THREE.Group(); g.add(...vaikai); return g; };

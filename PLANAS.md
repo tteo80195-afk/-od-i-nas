@@ -1,0 +1,41 @@
+# Žodžiūno prekybos centras – planas
+
+**Tikslas.** Naršyklėje veikiantis 3D prekybos centras: žmogus įeina į koridorių, mato parduotuves pagal sritis,
+užeina į vidų ir ant pakylų apžiūri bei išbando produktų demo. Tai demonstracijos būsimoms paramų paraiškoms.
+
+## Taisyklės
+
+- Kiekvienam projektui ne daugiau kaip 15 min. (apie 10 kurti, apie 5 tobulinti), karkasui irgi 15. Matuojama komanda `date`.
+- HTML, CSS, JS ir Three.js be kūrimo žingsnio; biblioteka guli `lib/`. Kiekvienas demo – `demo/<pavadinimas>/`, įkeliamas tik atidarius.
+- Telefonas ir kompiuteris: pelė, klaviatūra, lietimas, plius paprastas sąrašas. Tikrinama 390 px plotyje.
+- Gynybos demo – tik vaizdinė koncepcija, be jokių techninių ar gamybos duomenų.
+- Medicinos demo pažymėti: „Demonstracija, mediko nepatikrinta, nesimokykite iš jos gelbėti“.
+- Jokių tikrų institucijų ženklų, išgalvotų partnerių, atsiliepimų ar rezultatų. Kainos – tik pavyzdinės.
+- Po kiekvieno demo: patikra naršyklėje, commit, push.
+
+## Demo sąrašas (darbo eilės tvarka)
+
+| Eilė | Nr. | Parduotuvė | Demo | Aplankas | Būsena | Laikas (UTC) | Truko |
+|---|---|---|---|---|---|---|---|
+| 0 | – | – | Centro karkasas | `js/`, `css/` | veikia | 07:32–07:39 | 7 min |
+| 1 | 2 | Gynyba | „Teo Shahedas“ | `demo/teo-shahedas` | laukia | | |
+| 2 | 4 | Medicina | Kovos mediko treniruoklis | `demo/mediko-treniruoklis` | laukia | | |
+| 3 | 7 | Statyba | IFC failo skaitytuvas | `demo/ifc-skaitytuvas` | laukia | | |
+| 4 | 1 | Gynyba | Gynybinių dronų salonas | `demo/dronu-salonas` | laukia | | |
+| 5 | 5 | Medicina | Sužeistųjų rūšiavimas | `demo/rusiavimas` | laukia | | |
+| 6 | 3 | Gynyba | Evakavimo planuotojas | `demo/evakavimas` | laukia | | |
+| 7 | 8 | Statyba | Sąmata iš modelio | `demo/samata` | laukia | | |
+| 8 | 6 | Medicina | Rankos tikslumas | `demo/rankos-tikslumas` | laukia | | |
+| 9 | 9 | Juvelyrika | Žiedo konfigūratorius | `demo/ziedas` | laukia | | |
+| 10 | 10 | Maistas | Šaldytuvo likučiai | `demo/saldytuvas` | laukia | | |
+| 11 | 11 | Žaidimai | Karo chirurgo naktis | `demo/chirurgo-naktis` | laukia | | |
+
+Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA paramos terminas – sausio 27 d.).
+
+## Priimti sprendimai
+
+- Darbas keliamas į šaką `claude/zodziuno-prekybos-centras`, `main` nepaliestas, kol savininkas nepatvirtins.
+
+## Kas toliau
+
+1. Karkasas, tada demo pagal eilę.

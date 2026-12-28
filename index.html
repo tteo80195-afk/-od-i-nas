@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Žodžiūno prekybos centras</title>
+<meta name="description" content="3D prekybos centras, kuriame ant pakylų galima išbandyti gynybos, medicinos, statybos, juvelyrikos, maisto ir žaidimų demonstracijas.">
+<meta name="theme-color" content="#dfe6e3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23245a50'/%3E%3Cpath d='M9 10h14L9 23h14' fill='none' stroke='%23f3f6f4' stroke-width='3.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="lib/sriftai/commissioner-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/stilius.css">
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+</script>
+</head>
+<body>
+<div id="centras" aria-hidden="true"></div>
+<main id="programa"></main>
+<noscript><p style="padding:24px">Šiam puslapiui reikia „JavaScript“.</p></noscript>
+<p id="nepasileido" hidden>Puslapis nepasileido. Jei failą atidarėte tiesiai iš aplanko, paleiskite jį per vietinį serverį, kaip parašyta README.md.</p>
+<script>
+setTimeout(function(){ if(!window.__paleista) document.getElementById('nepasileido').hidden=false; }, 6000);
+</script>
+<script type="module" src="js/programa.js"></script>
+</body>
+</html>
