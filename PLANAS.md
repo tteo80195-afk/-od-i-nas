@@ -25,7 +25,7 @@ užeina į vidų ir ant pakylų apžiūri bei išbando produktų demo. Tai demon
 | 5 | 5 | Medicina | Sužeistųjų rūšiavimas | `demo/rusiavimas` | veikia | 07:50–07:51 | 1 min |
 | 6 | 3 | Gynyba | Evakavimo planuotojas | `demo/evakavimas` | veikia | 07:51–07:53 | 2 min |
 | 7 | 8 | Statyba | Sąmata iš modelio | `demo/samata` | veikia | 07:53–07:53 | 1 min |
-| 8 | 6 | Medicina | Rankos tikslumas | `demo/rankos-tikslumas` | laukia | | |
+| 8 | 6 | Medicina | Rankos tikslumas | `demo/rankos-tikslumas` | veikia | 07:54–07:55 | 1 min |
 | 9 | 9 | Juvelyrika | Žiedo konfigūratorius | `demo/ziedas` | laukia | | |
 | 10 | 10 | Maistas | Šaldytuvo likučiai | `demo/saldytuvas` | laukia | | |
 | 11 | 11 | Žaidimai | Karo chirurgo naktis | `demo/chirurgo-naktis` | laukia | | |
@@ -45,7 +45,8 @@ Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA param
 - Rūšiavimas: laikas slenka tik nuo sprendimų (apžiūra 1 min., pagalba 2–5 min.), kad būtų galima ramiai galvoti; būklės sugalvotos.
 - Evakavimas: žemėlapis 2D (SVG), nes taip telefone aiškiau nei 3D; planą siūlo paprasta paieška, vietovė ir laikai išgalvoti.
 - Sąmata: ima tą patį pastatą, kuris paskutinis atidarytas IFC skaitytuve, su pakeistais matmenimis; kainos išgalvotos, pažymėtos ir keičiamos.
+- Rankos tikslumas: matuojama ekrano taškais (px), nes tikri milimetrai priklauso nuo įrenginio; liečiant žymeklis rodomas virš piršto.
 
 ## Kas toliau
 
-1. Kitas pagal eilę: Rankos tikslumas
+1. Kitas pagal eilę: Žiedo konfigūratorius

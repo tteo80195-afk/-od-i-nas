@@ -27,5 +27,5 @@ export const parduotuves = [
   ] },
 ];
 // Baigti demo (papildoma po kiekvieno įkėlimo)
-export const baigti = new Set(['samata', 'evakavimas', 'rusiavimas', 'dronu-salonas', 'ifc-skaitytuvas', 'mediko-treniruoklis', 'teo-shahedas']);
+export const baigti = new Set(['rankos-tikslumas', 'samata', 'evakavimas', 'rusiavimas', 'dronu-salonas', 'ifc-skaitytuvas', 'mediko-treniruoklis', 'teo-shahedas']);
 export const rastiDemo = id => { for (const p of parduotuves) for (const d of p.demo) if (d.id === id) return { ...d, parduotuve: p }; };
