@@ -282,9 +282,11 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 | V. Evakavimo paieška | padaryta: atkaitinimas, pradedama ir nuo dabartinio plano. Uždarius bet kurį iš 19 kelių, pasiūlymas ne blogesnis už esamą planą ir ne blogesnis už geriausią iš dar 20 bandymų |
 | W. Minutės | padaryta: rodoma pradėta minutė (35,4 yra 36), pagal ją skaičiuojamas ir vėlavimas |
 | X. Rūšiavimas telefone | padaryta: 480 → 189 tūkst. trikampių kartu su šešėliais, kompiuteryje figūros liko tos pačios |
-| Y. Santrauka ir peržiūra | santrauka viršuje, peržiūra atnaujinama vieną kartą darbo gale |
+| Y. Santrauka ir peržiūra | santrauka viršuje, privati peržiūra atnaujinta vieną kartą, 12:14 UTC |
 
 Taip pat pataisyta: treniruoklyje pro apklotą kyšojo sulenkta koja.
+
+Po peržiūros atnaujinimo rasta ir pataisyta ta pati dvigubo skaičiavimo klaida stoge: schependomlaan 752 → 289 m², HouseZ 189 → 136 m² (IfcOpenShell 288 ir 135 m²). **Privačioje peržiūroje šios pataisos nėra**, ji tik šakoje, nes sutarta peržiūros antrą kartą neatnaujinti.
 
 **Silpna.** Grindys: jei faile po patalpomis nėra plokštės arba pastato kontūras neuždaras, plotas netikslus, tada prie eilutės rašoma „Pasitikrink“. Evakavimas: paieška atsitiktinė, todėl geriausias planas neįrodytas, tik nerastas geresnis.
 

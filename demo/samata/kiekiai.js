@@ -40,7 +40,7 @@ export function kiekiai(M, rez) {
   R.palanges = { kiek: L.reduce((s, o) => s + i(o).w, 0), is: [['Langų pločių suma', L.length + ' vnt.']] };
   R.stiklas = { kiek: q.stiklas.pl, is: [['Stiklo fasadų', q.stiklas.n + ' vnt.']] };
   R.durys = { kiek: q.durys.n, is: [['Bendras plotas', s1(q.durys.pl) + ' m²']] };
-  R.stogas = { kiek: q.stogas, is: [['Stogo elementų', M.el.filter(e => e.rusis === 'stogas').length + ' vnt.']], past: 'Tikras nuožulnus paviršius, ne projekcija.' };
+  R.stogas = { kiek: q.stogas, is: [['Stogo elementų', M.el.filter(e => e.rusis === 'stogas').length + ' vnt.']], past: 'Tikras nuožulnus paviršius, ne projekcija. Vienas po kitu esantys sluoksniai skaičiuojami vieną kartą.' };
   R.stoglangiai = { kiek: q.stogoLangai, is: [] };
   R.vidaus = { kiek: q.vidSienos * 2, is: [['Vidinių sienų be angų', s1(q.vidSienos) + ' m²'], ['Pusių', '× 2']] };
   R.vidurys = { kiek: q.vidDurys.n, is: [['Bendras plotas', s1(q.vidDurys.pl) + ' m²']] };

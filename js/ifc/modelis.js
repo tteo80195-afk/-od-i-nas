@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { zymetiPagalSudeti } from './sudetis.js';
 import { laukoPaieska } from './laukas.js';
-import { grinduPlanas } from './grindys.js';
+import { grinduPlanas, stogoDalis } from './grindys.js';
 
 const V2 = (x, y) => new THREE.Vector2(x, y);
 export const bendra = { model: null, par: null }; // paskutinis atidarytas pastatas (naudoja ir sąmatos demo)
@@ -151,7 +151,7 @@ export function analizuoti(duom, vardas, kartoti = false) {
   zymetiPagalSudeti(sienos); const isor = sienos.filter(s => s.isorine), suSav = sienos.filter(s => s.savybe != null);
   const M = { vardas, schema: duom.schema, programa: duom.programa, el, sienos, sklypoS, stiklai, angos, isor, aukstai, uzdaras, spalvota: spalvos.size > 2, nam, rib, duom, tinklelis: lauk && { c: lauk.c, pjuviai: lauk.pjuviai, vidus: lauk.vidus },
     sutapimas: { n: suSav.length, taip: suSav.filter(s => s.savybe === s.padetis).length } };
-  Object.assign(M, pjuviai(el, isor, angos, nam)); M.grindys = grinduPlanas(el, sienos, lauk, uzdaras, nam, angos); M.grindys.augimas = M.grindys.ties?.(M.px.vieta, M.pz.vieta) ?? [0, 0]; delete M.grindys.ties;
+  Object.assign(M, pjuviai(el, isor, angos, nam)); M.grindys = grinduPlanas(el, sienos, lauk, uzdaras, nam, angos); M.grindys.augimas = M.grindys.ties?.(M.px.vieta, M.pz.vieta) ?? [0, 0]; delete M.grindys.ties; M.stogoDalis = stogoDalis(el);
   return M;
 }
 const gylis = (o, s) => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; kiekvienaVirsune(o, (p, i) => { const n = p[i] * s.n.x + p[i + 2] * s.n.z, u = p[i] * s.u.x + p[i + 2] * s.u.z; a = Math.min(a, n); b = Math.max(b, n); c = Math.min(c, u); d = Math.max(d, u); }); return [b - a, d - c]; }; // [storis skersai sienos, plotis išilgai]
@@ -238,6 +238,7 @@ export function pritaikyti(M, par) {
     else if (!L) { kiek.vidDurys.n++; kiek.vidDurys.pl += pl; }
   }
   for (const e of M.el) if (e.rusis === 'stogas' || e.rusis === 'perdanga') trikampiai(e, (n, pl) => { if (e.rusis === 'stogas' ? n.y > 0.15 : n.y > 0.95) kiek[e.rusis === 'stogas' ? 'stogas' : 'perdangos'] += pl; }, formos.get(e));
+  kiek.stogas *= M.stogoDalis; // sluoksniai vienas po kitu skaičiuojami vieną kartą
   kiek.grindys = Math.max(0, M.grindys.plotas + par.ilgis * M.grindys.augimas[0] + par.plotis * M.grindys.augimas[1]);
   const ma = M.nam.getSize(new THREE.Vector3());
   kiek.matmenys = { ilgis: ma.x + par.ilgis, plotis: ma.z + par.plotis, aukstis: ma.y + par.aukstis };

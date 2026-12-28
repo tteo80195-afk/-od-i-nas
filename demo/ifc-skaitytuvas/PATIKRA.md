@@ -215,8 +215,25 @@ Kas neaišku:
 - Kai pastato kontūras neuždaras, dalis aukštų nesandarūs, po patalpomis nėra plokštės arba plokščių faile visai nėra, sąmatoje prie eilutės rašoma „Pasitikrink“, o kaina vienam m² nerodoma. Taip yra, pavyzdžiui, dental_clinic.ifc (8,6 m², nes faile tėra 3 plokštės) ir ISSUE_102 failuose.
 - Plotas po durų slenksčiais neįskaičiuojamas, todėl skaičius maždaug 1 % mažesnis už patalpų sumą.
 
+## Stogo plotas sąmatoje
+
+Ta pati klaida buvo ir stoge: jei faile vienas po kitu nubraižyti keli stogo sluoksniai, jų viršaus plotai susidėdavo. Dabar kiekviena vieta, žiūrint iš viršaus, skaičiuojama vieną kartą, su tikru nuolydžiu. Palyginta su IfcOpenShell, kur skaičiuota daugiakampiais, be tinklelio. Visi skaičiai m².
+
+| Failas | Buvo | Dabar | IfcOpenShell |
+|---|---|---|---|
+| schependomlaan.ifc | 752,1 | 289,1 | 288,0 |
+| HouseZ.ifc | 188,9 | 136,4 | 135,2 |
+| konfigūratoriaus mansarda-130 | 238,4 | 215,5 | 215,8 |
+| konfigūratoriaus l-150 | 319,0 | 287,4 | 287,4 |
+| C20-Institute-Var-2.ifc | 758,9 | 659,7 | 659,4 |
+| HITOS_070308.ifc | 1759,2 | 640,1 | 636,8 |
+| skolebygg.ifc | 6359,7 | 3369,8 | 3373,1 |
+| duplex.ifc | 132,9 | 132,9 | 132,9 |
+| Ifc4_Revit_ARC.ifc | 244,3 | 244,3 | 244,3 |
+
 ## Kas dar silpna
 
+- Vidinių sienų dažymas skaičiuojamas iš abiejų pusių. Kur dviguba išorinė siena nubraižyta dviem atskiromis sienomis, vidinis jos sluoksnis irgi dažomas iš abiejų pusių, nors turėtų iš vienos. Tarp 10 tikrintų failų taip yra dviejuose: schependomlaan (101 iš 1422 m²) ir HITOS (53 iš 5016 m²).
 - Tai demonstracija: jokiam realiam užsakymui kiekių naudoti negalima, kol jų nepatikrino žmogus.
 - Lietuviškų projektų failų tarp bandytų nėra.
 - Lenktos ir L formos sienos rodomos, jų plotas skaičiuojamas, bet angų jose keisti negalima.

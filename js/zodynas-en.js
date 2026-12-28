@@ -925,6 +925,7 @@ Stiklo fasadų => Curtain walls
 Bendras plotas => Total area
 Stogo elementų => Roof elements
 Tikras nuožulnus paviršius, ne projekcija. => The real sloping surface, not its projection.
+Vienas po kitu esantys sluoksniai skaičiuojami vieną kartą. => Layers lying under one another are counted once.
 Vidinių sienų be angų => Internal walls without openings
 Pusių => Sides
 Aukštas {} m lygyje => Storey at level {} m

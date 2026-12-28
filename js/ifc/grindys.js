@@ -55,3 +55,23 @@ export function grinduPlanas(el, sienos, lauk, uzdaras, nam, angos = []) {
   if (lauk) for (const p of lauk.pj) delete p.vid;
   return R;
 }
+
+// Stogo danga: kiekviena vieta, žiūrint iš viršaus, skaičiuojama vieną kartą (tik viršutinis sluoksnis), su tikru nuolydžiu.
+// Grąžina, kokia visų stogo elementų paviršių sumos dalis yra viršuje
+export function stogoDalis(el) {
+  const st = el.filter(e => e.rusis === 'stogas'), T = []; let viso = 0, x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+  for (const e of st) for (const { poz, idx } of e.dalys) for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i] * 3, b = idx[i + 1] * 3, q = idx[i + 2] * 3, ux = poz[b] - poz[a], uy = poz[b + 1] - poz[a + 1], uz = poz[b + 2] - poz[a + 2], vx = poz[q] - poz[a], vy = poz[q + 1] - poz[a + 1], vz = poz[q + 2] - poz[a + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, L = Math.hypot(nx, ny, nz);
+    if (L < 1e-9 || ny / L <= 0.15) continue; viso += L / 2; T.push([poz[a], poz[a + 1], poz[a + 2], ux, uy, uz, vx, vy, vz, L / ny]);
+    for (const p of [a, b, q]) { x0 = Math.min(x0, poz[p]); x1 = Math.max(x1, poz[p]); z0 = Math.min(z0, poz[p + 2]); z1 = Math.max(z1, poz[p + 2]); }
+  }
+  if (!T.length) return 1; const c = Math.max(0.1, Math.sqrt((x1 - x0) * (z1 - z0) / 4e6)), W = Math.ceil((x1 - x0) / c) + 1, H = Math.ceil((z1 - z0) / c) + 1, Y = new Float32Array(W * H).fill(-1e9), N = new Float32Array(W * H);
+  for (const [ax, ay, az, ux, uy, uz, vx, vy, vz, nuol] of T) {
+    const det = ux * vz - vx * uz, xs = [ax, ax + ux, ax + vx], zs = [az, az + uz, az + vz]; if (Math.abs(det) < 1e-9) continue;
+    for (let j = Math.max(0, Math.ceil((Math.min(...zs) - z0) / c - 0.5)); j <= Math.min(H - 1, (Math.max(...zs) - z0) / c - 0.5); j++) for (let i = Math.max(0, Math.ceil((Math.min(...xs) - x0) / c - 0.5)); i <= Math.min(W - 1, (Math.max(...xs) - x0) / c - 0.5); i++) {
+      const px = x0 + (i + 0.5) * c - ax, pz = z0 + (j + 0.5) * c - az, w1 = (px * vz - vx * pz) / det, w2 = (ux * pz - px * uz) / det; if (w1 < -1e-6 || w2 < -1e-6 || w1 + w2 > 1 + 1e-6) continue;
+      const y = ay + w1 * uy + w2 * vy, p = j * W + i; if (y > Y[p]) { Y[p] = y; N[p] = nuol; }
+    }
+  }
+  let virs = 0; for (const n of N) virs += n; const d = virs * c * c / viso; return d > 0.97 ? 1 : d; // iki 3 % – tinklelio paklaida
+}
