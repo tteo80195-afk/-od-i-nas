@@ -202,6 +202,7 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 - Langų ir durų žiniaraštis su ženklais (L1, D1), dydžiais ir kiekiais pagal fasadą, atsisiunčiamas CSV.
 - Atsisiunčiamame IFC paprastos sienos yra tikri kūnai su angomis, o ne trikampių tinklas. Keturi failai patikrinti „IfcOpenShell“: taisyklių klaidų 0, plotai sutampa (lentelė faile PATIKRA.md).
 - Lentelė „Aukštai“: kiekvieno aukšto fasado plotas, langai ir durys. Paspaudus aukštą rodomas tik jis. Atsisiunčiamame IFC aukštai išlieka.
+- Į pasirinktą išorinę sieną galima pridėti langą, o esamą langą ar duris pašalinti. Kiekiai, sąmata, brėžinys ir IFC failas persiskaičiuoja patys. Jei angos persidengia ar išlenda iš sienos, parodomas įspėjimas. „Atstatyti matmenis“ grąžina pradinius skaičius.
 - Failų varduose nebeliko raidžių su ženklais, nes dalis naršyklių tokį vardą pakeičia į „download“.
 
 **Silpna.** Brėžinyje nėra kolonų, balkonų ir laiptų. ArchiCAD ir Revit programose failas nebandytas.

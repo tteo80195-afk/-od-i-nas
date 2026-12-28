@@ -213,7 +213,7 @@ export function pritaikyti(M, par) {
     info.set(s.id, { kont, d0, d1, bruto: brV, neto: netoV, angos: anPl, ilgis: s.plokscia ? Math.max(...kont.map(p => p.x)) - Math.min(...kont.map(p => p.x)) : null, aukstis: Math.max(...kont.map(p => p.y)) - Math.min(...kont.map(p => p.y)), storis: s.plokscia ? s.d1 - s.d0 : null, matoma: s.lauke });
     if (s.isorine) { const f = fasadas(s.fasadas), k = !M.uzdaras || s.lauke > 0.8 || par.rankiniu?.has(s.id) ? 1 : s.lauke; f.sienu++; f.neto += netoV * k; f.bruto += netoV * k; auk(s, 'neto', netoV * k); } // iš dalies uždengtos sienos skaičiuojama tik matoma dalis
     else { kiek.vidSienos += netoV; auk(s, 'vidSienos', netoV); }
-    const keista = s.angos.some(o => par.angos.has(o.id));
+    const keista = s.angosKeistos || s.angos.some(o => par.angos.has(o.id));
     const plokste = (nuo, gylis, kont) => {
       const f = new THREE.Shape(kont), ap = Math.min(...kont.map(p => p.y)), kr = Math.min(...kont.map(p => p.x)), de = Math.max(...kont.map(p => p.x)), vi = Math.max(...kont.map(p => p.y)), e = 0.005;
       for (const a of an) { const x0 = Math.max(a.u0, kr + e), x1 = Math.min(a.u1, de - e), y0 = Math.max(a.v0, ap + e), y1 = Math.min(a.v1, vi - e); if (x1 > x0 && y1 > y0) f.holes.push(new THREE.Path([V2(x0, y0), V2(x0, y1), V2(x1, y1), V2(x1, y0)])); }

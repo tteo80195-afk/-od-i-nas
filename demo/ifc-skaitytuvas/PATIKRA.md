@@ -136,6 +136,8 @@ Paprasta siena įrašoma kaip tikras kūnas su angomis: jos kontūras ištemptas
 | duplex.ifc | 39 | 18 | 4 | 0 | 0 |
 | AC20-FZK-Haus.ifc | 5 | 8 | 4 | 0 | 0 |
 
+Taip pat patikrinti du redaguoti pastatai: pavyzdinis namas ir duplex.ifc, į kiekvieną pridėti 6 langai, po to vienas langas ir vienos durys pašalintos. Taisyklių klaidų 0, visų kūnų plotai sutampa su skaitytuvo skaičiais.
+
 Aukštai faile išlieka tokie, kokie buvo: patikrinti pavyzdinis namas (2) ir duplex.ifc (4). Aukštų fasado plotai, langai ir durys sudėti kartu duoda tą patį, ką visas pastatas (tikrinta visuose lentelės failuose, kuriuose aukštai įrašyti; Ettenheim faile jų nėra). Elementai, kuriems aukštas nenurodytas, lentelėje rodomi atskira eilute.
 
 Trys paskutiniai atsisiųsti failai dar kartą atidaryti šiame skaitytuve: sienų, langų, durų skaičius ir fasado plotas liko tokie patys kaip pradinio failo.
@@ -160,6 +162,7 @@ Paties konfigūratoriaus rodomas fasado plotas kitoks: 210,3, 135,5 ir 343,5 m²
 - Lietuviškų projektų failų tarp bandytų nėra.
 - Lenktos ir L formos sienos rodomos, jų plotas skaičiuojamas, bet angų jose keisti negalima.
 - Dvigubos sienos (atskiri plytų ir šilumos sluoksniai): fasadu laikomas tik išorinis sluoksnis. Vidinis kartais vis dar patenka į fasadą.
+- Pridėti ar pašalinti angą galima tik paprastoje sienoje. Dviejų sluoksnių sienose tai neleidžiama.
 - Siena, einanti per kelis aukštus, priskiriama tam aukštui, kuris įrašytas faile.
 - Perdangos kraštas (juosta tarp aukštų) į fasado plotą neįskaičiuojamas.
 - Sklypo sienos atpažįstamos tik ten, kur faile yra stogas ar perdanga. Lenktos tvoros nepatikrintos.
