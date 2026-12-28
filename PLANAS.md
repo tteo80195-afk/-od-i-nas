@@ -222,7 +222,24 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 - Vertinimo taisyklės keičiamos: instruktorius pažymi, kas vertinama, ir nustato, per kiek laiko turi būti sustabdytas kraujavimas (0:15–3:00). Seni bandymai perskaičiuojami. Taip mediko pataisymams nereikės programuotojo.
 - Bandymo peržiūra ataskaitoje: instruktorius slankikliu ar mygtuku „Leisti eigą“ mato, kaip scena atrodė kiekvieną sekundę. Peržiūra galima tik iškart po bandymo, ji neišsaugoma.
 
-**Silpna.** Abi situacijos ir taisyklės sugalvotos, medikas jų netikrino.
+- Turniketui atsileidus ataskaitos viršuje, laiko juostoje, grupės lentelėje ir CSV matyti, kada kraujas vėl pradėjo bėgti ir ar vėl sustabdytas. Senuose įrašuose šio laiko nėra, nes jis nebuvo saugomas.
+- Laikas visur skaičiuojamas sveikomis sekundėmis, apvalinant žemyn: ekrane, taisyklėje, CSV ir saugykloje.
+- Spausdinamas lapas „Klausimai medikui“ (LT ir EN): devynios taisyklės, ribos, seka ir klausimas, ar apklotas gali uždengti turniketą. Atsakymui „tinka / netinka / kaip turi būti“. Skaičiai imami iš to paties failo kaip ir programoje. PDF – aplanke `dokumentai/`.
+
+**Silpna.** Abi situacijos ir taisyklės sugalvotos, medikas jų netikrino. Klausimas dėl apkloto atviras.
+
+### 13. Trečio patikrinimo pastabos (M–T)
+
+| Pastaba | Būsena |
+|---|---|
+| M. „Vėl prasidėjo“ ataskaitoje, juostoje, grupėje ir CSV | padaryta |
+| N. Vienodas laiko apvalinimas | padaryta: visur žemyn |
+| O. Pasenęs pranešimas ir po scena palindęs pranešimas telefone | padaryta |
+| P. Skaičių galūnės abiem kalbomis | padaryta: `zodis()` faile `js/ui.js` |
+| Q. „Klausimai medikui“ | padaryta: LT ir EN, spausdinama iš treniruoklio, PDF aplanke `dokumentai/` |
+| R. Teo Shahedas „Iš šono“ pradžioje | padaryta: abu dronai telpa 390, 1280 ir 1920 px pločiuose |
+| S. Bandymo lapas statybininkui | padaryta: vienas puslapis, LT ir EN. Naujų IFC funkcijų nebededama |
+| T. Peržiūra atnaujinama vieną kartą darbo gale | laikomasi |
 
 <!-- etapas2 -->
 
@@ -236,4 +253,5 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 
 1. Savininkas peržiūri ir sprendžia, ar kelti į `main`.
 2. Prieš AMALTEA terminą (sausio 27 d.) – IFC skaitytuvą išbandyti su savo pastato failu.
-3. Medicinos demo parodyti medikui, žiedo STL – juvelyrui.
+3. Medikui duoti lapą „Klausimai medikui“ (iki DEFINE sausio 10 d.), o žiedo STL parodyti juvelyrui.
+4. Statybininkui duoti bandymo lapą ir jo paties failą.

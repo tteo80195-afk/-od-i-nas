@@ -98,7 +98,12 @@ export default function (vieta) {
   const salia = (x, y, z, ty = 0) => (p, l) => { const k = siauras(); l.copy(taikinys.position); p.copy(l).add(tk0.set(x * k, y * k, z * k)); l.y += ty; };
   const paskos = (r, y) => (p, l) => { const k = siauras(); l.copy(taikinys.position); p.copy(l).addScaledVector(KP, -r * k); p.y += y * k; l.addScaledVector(KP, 2); };
   const KAM = {
-    sonas: (p, l, t) => { const k = siauras(), z = lygus(0.6, 0.88, t); l.copy(taikinys.position); p.copy(l).add(tk0.set((-4 + 3 * z) * k, (3.2 + 5.5 * z) * k, (12.5 + z) * k)); l.y += (dron.position.y - l.y) * 0.45 * (1 - lygus(0.26, 0.45, t)); },
+    // Iš šono: žiūrima į tarpą tarp dronų ir atsitraukiama tiek, kad abu tilptų bet kokio pločio kadre
+    sonas: (p, l, t) => {
+      const k = siauras(), z = lygus(0.6, 0.88, t), a = taikinys.position, b = dron.position, tg = Math.tan(camera.fov * Math.PI / 360);
+      const reikia = Math.max((Math.abs(b.y - a.y) / 2 + 2.2) / tg, (Math.hypot(b.x - a.x, b.z - a.z) / 2 + 3.4) / (tg * camera.aspect)), n = (k ** 4 + ((reikia + Math.abs(b.z - a.z) / 2) / 13.5) ** 4) ** 0.25;
+      l.copy(a).lerp(b, 0.5 * (1 - lygus(0.26, 0.45, t))); p.copy(l).add(tk0.set((-4 + 3 * z) * n, (3.2 + 5.5 * z) * n, (12.5 + z) * n));
+    },
     virsus: (p, l) => { l.copy(taikinys.position); p.copy(l).add(tk0.set(-1.5, 23 * siauras(), 0.4)); }, paskos: paskos(9.5, 3.8),
     griovys: (p, l) => { const k = siauras(); l.copy(taikinys.position); p.set(30 + 4 * k, 4.6 + k, 23 + 3 * k); },
     visa: (p, l) => { const k = siauras(); p.set(-8, 23 * k, 46 * k); l.set(13, 1, 1); },
@@ -177,6 +182,6 @@ export default function (vieta) {
     kameraDabar(dt, t); seseliai();
   });
   nustatyti(0); kameraDabar(0, 0); seseliai();
-  vieta.testas = { laikas: v => { t = v; eina = false; juosta.nustatyti(v * 1000); myg(); }, kamera: k => { kameron(k); judesys = null; kamMyg.nustatyti(k); }, medziai: () => medziuLiko, prist: s => { if (!prist) pristatyti(); if (s != null) prist.s = s; return prist.s; }, P };
+  vieta.testas = { laikas: v => { t = v; eina = false; juosta.nustatyti(v * 1000); myg(); }, kamera: k => { kameron(k); judesys = null; kamMyg.nustatyti(k); }, medziai: () => medziuLiko, kadre: () => [taikinys, dron].map(o => { const v = o.position.clone().project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }), prist: s => { if (!prist) pristatyti(); if (s != null) prist.s = s; return prist.s; }, P };
   return () => { window.removeEventListener('keydown', esc, true); P.uzdaryti(); };
 }

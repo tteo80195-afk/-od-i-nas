@@ -8,6 +8,8 @@ import { pridetiLanga, galimaSalinti, pasalintiAnga, atstatytiAngas, blogosAngos
 import { ifcTekstas } from '../../js/ifc/eksportas.js';
 import { fasadoBrezinys, ziniarastis } from '../../js/ifc/brezinys.js';
 import { sienuSudetis, sudetiesRaktas, bendrasStoris } from '../../js/ifc/sudetis.js';
+import { bandymoLapas } from './lapas.js';
+import { rodytiLapa } from '../../js/lapas.js';
 import { t as versti, kalba } from '../../js/kalba.js';
 // CSV: lietuviškai – kabliataškis ir kablelis skaičiuose, angliškai – kablelis ir taškas
 const EN = kalba === 'en', SK = EN ? ',' : ';';
@@ -65,7 +67,8 @@ export default function (vieta) {
       M.isor.length > 0 && [h('h3', 'Pastato matmenys'), sl('Ilgis', 'ilgis', M.px, 6), sl('Plotis', 'plotis', M.pz, 6), sl('Aukštis', 'aukstis', M.py, 2),
         slankiklis('Papildomas fasado sluoksnis', { min: 0, max: 30, step: 1, value: 0, rodyti: v => v + ' cm', onchange: v => { par.sluoksnis = v; keista(); } }),
         h('h3', 'Fasadai'), lentele, pakL, auksL, sudL, h('div.eile', h('button.mygt', { onclick: () => brezinys() }, 'Fasadų brėžiniai')),
-        h('div.eile', h('button.mygt', { onclick: csv }, 'Atsisiųsti matmenis (CSV)'), h('button.mygt', { onclick: ifc }, 'Atsisiųsti pakeistą IFC'), h('button.mygt', { onclick: () => { atstatytiAngas(M); par = pradiniaiPar(); bendra.par = par; paz = aukst = sud = null; rodyti(); } }, 'Atstatyti matmenis'))]);
+        h('div.eile', h('button.mygt', { onclick: csv }, 'Atsisiųsti matmenis (CSV)'), h('button.mygt', { onclick: ifc }, 'Atsisiųsti pakeistą IFC'), h('button.mygt', { onclick: () => { atstatytiAngas(M); par = pradiniaiPar(); bendra.par = par; paz = aukst = sud = null; rodyti(); } }, 'Atstatyti matmenis')),
+        h('div.eile', h('button.mygt.tekst', { type: 'button', onclick: () => rodytiLapa(vieta, 'Bandymo lapas statybininkui', bandymoLapas) }, 'Bandymo lapas statybininkui'))]);
     keista(); rodytiPasirinkta();
   }
   function keista(ir = false) { if (laukia) return; laukia = true; requestAnimationFrame(() => { laukia = false; if (!gyvas) return; rez = pritaikyti(M, par); piesti(); skaiciuoti(); if (ir) rodytiPasirinkta(); }); }

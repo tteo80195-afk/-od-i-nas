@@ -6,12 +6,10 @@ import { sukurtiPerziura, med, kunas, deze, grupe, apvaliDeze } from '../../js/s
 import { zmogus } from '../../js/modeliai/zmogus.js';
 import { dangus, zeme, zole, medziai, maisai } from '../../js/modeliai/aplinka.js';
 import { sek, laikas, laikoJuosta, palyginimas, bandymai, visiBandymai, issaugotiBandyma, istrintiBandymus, sutvarkytiKoda, paskutinisKodas, bandymuFailas, ikeltiBandymus, nustatymai, numatytieji, pagalNustatymus, suvestine, PAVYZDINE } from './ataskaita.js';
+import { VEIKSMAI, IS_VISO, REIKIA_SUKTI, ATSILEIDZIA_PO, PATIKRA_PO, MIEGUISTAS, NEATSAKO } from './ribos.js';
+import { klausimaiMedikui } from './lapas.js';
+import { rodytiLapa } from '../../js/lapas.js';
 
-const IS_VISO = 300, REIKIA_SUKTI = 6;
-const VEIKSMAI = [
-  ['saugu', 'Apsidairyti, ar saugu', 4], ['pirstines', 'Užsimauti pirštines', 5], ['turniketas', 'Uždėti turniketą', 0], ['laikas', 'Užrašyti turniketo laiką', 4],
-  ['kvepavimas', 'Patikrinti kvėpavimą', 8], ['tvarstis', 'Sutvarstyti žaizdą', 14], ['perziura', 'Iš naujo patikrinti turniketą', 5], ['apklotas', 'Užkloti nuo šalčio', 6], ['evakuacija', 'Kviesti evakuaciją', 8],
-];
 
 // Kur ant kojos yra diržas (v: 0 – klubas, 100 – kulkšnis): vieta, storis ir kryptis
 const KOJA = [[0.07, 0.12, 0.09, 0.1], [0.5, 0.12, 0.125, 0.077], [0.9, 0.11, 0.15, 0.07]];
@@ -233,6 +231,7 @@ export default function (vieta) {
     perzV.append(perziura(laikoJuosta(juostosV, b, IS_VISO, laikas, nustatymai().riba))); rodytiPal(); skyd.scrollTop = 0;
   }
 
+  const klausimuMyg = () => h('button.mygt', { type: 'button', onclick: () => rodytiLapa(vieta, 'Klausimai medikui', klausimaiMedikui) }, 'Klausimai medikui (lapas)');
   let kodas = paskutinisKodas();
   function ivadas() {
     stabdytiPerziura(); nauja(); vaizdas(); kamTikslas = VAIZDAI.visa; rankenele.hidden = ratas.hidden = true; const visi = visiBandymai(), kodai = [...new Set(visi.map(x => x.kodas).filter(Boolean))].slice(-8);
@@ -244,7 +243,8 @@ export default function (vieta) {
       h('p', 'Rinkis veiksmus, o turniketą uždėk pats: patempk jį į vietą ir užsuk svirtelę. Pabaigoje gausi ataskaitą instruktoriui su laiko juosta.'),
       h('form', { style: { display: 'grid', gap: '10px' }, onsubmit: e => { e.preventDefault(); paskutinisKodas(kodas); pradeti(); } }, h('div', h('span', { style: { display: 'block', marginBottom: '6px' } }, 'Situacija'), sit), h('label.laukas', h('span', 'Mokinio kodas'), iv), h('p.pilka.maz', 'Raidė ir skaičius, pavyzdžiui A1. Vardo nerašyk: kodą išduoda instruktorius. Galima ir be kodo.'),
         kodai.length > 1 && h('div.eile', { role: 'group', 'aria-label': 'Anksčiau naudoti kodai' }, kodai.map(k => h('button.mygt', { type: 'button', style: { minHeight: '40px', padding: '4px 12px' }, onclick: () => { iv.value = kodas = k; rasyti(); } }, k))), h('div.eile', prad, h('button.mygt', { type: 'button', onclick: () => grupe2() }, 'Grupės suvestinė'))),
-      h('p.pilka.maz', 'Ribos ir taisyklės čia sugalvotos demonstracijai. Tikram mokymui jas turėtų parengti ir patvirtinti medikai.'));
+      h('p.pilka.maz', 'Ribos ir taisyklės čia sugalvotos demonstracijai. Tikram mokymui jas turėtų parengti ir patvirtinti medikai.'),
+      h('div.eile', klausimuMyg()));
   }
   // Grupės suvestinė ir vieno mokinio kelias
   function grupe2(pavyzdys = false, zinute = '') {
@@ -264,7 +264,7 @@ export default function (vieta) {
     const n = { ...nustatymai(), isj: [...nustatymai().isj] }, visos = taisykles(), kiek = h('p.maz', { 'aria-live': 'polite' }), rasyti = () => { nustatymai(n); kiek.textContent = `Vertinama taisyklių: ${9 - n.isj.length} iš 9.`; };
     const eil = visos.map(([v], i) => { const tx = h('span', v), c = h('input', { type: 'checkbox', style: { width: '20px', height: '20px', flex: 'none' }, onchange: () => { if (!c.checked && n.isj.length >= 8) { c.checked = true; kiek.textContent = 'Bent viena taisyklė turi likti.'; return; } n.isj = c.checked ? n.isj.filter(x => x !== i) : [...n.isj, i]; rasyti(); } }); c.checked = !n.isj.includes(i); return { tx, el: h('label', { style: { display: 'flex', gap: '10px', alignItems: 'center', minHeight: '44px' } }, c, tx) }; });
     const sl = slankiklis('Kraujavimas turi būti sustabdytas per', { min: 15, max: 180, step: 5, value: n.riba, rodyti: laikas, onchange: v => { n.riba = v; eil[3].tx.textContent = ribosTaisykle(v); rasyti(); } });
-    pakeisti(skyd, h('div.eile', h('button.mygt', { onclick: () => grupe2(pavyzdys) }, 'Atgal į grupę')), h('h2', 'Vertinimo taisyklės'), h('p', 'Pažymėk, kas vertinama. Ankstesni bandymai perskaičiuojami pagal naujas taisykles.'), sl, h('div', eil.map(x => x.el)), kiek, h('div.eile', h('button.mygt', { onclick: () => { nustatymai(numatytieji()); taisykliuPuslapis(pavyzdys); } }, 'Grąžinti pradines')), h('p.pilka.maz', 'Pradinės taisyklės sugalvotos demonstracijai. Nustatymai saugomi tik šiame įrenginyje.')); rasyti(); skyd.scrollTop = 0;
+    pakeisti(skyd, h('div.eile', h('button.mygt', { onclick: () => grupe2(pavyzdys) }, 'Atgal į grupę')), h('h2', 'Vertinimo taisyklės'), h('p', 'Pažymėk, kas vertinama. Ankstesni bandymai perskaičiuojami pagal naujas taisykles.'), sl, h('div', eil.map(x => x.el)), kiek, h('div.eile', h('button.mygt', { onclick: () => { nustatymai(numatytieji()); taisykliuPuslapis(pavyzdys); } }, 'Grąžinti pradines'), klausimuMyg()), h('p.pilka.maz', 'Pradinės taisyklės sugalvotos demonstracijai. Nustatymai saugomi tik šiame įrenginyje.')); rasyti(); skyd.scrollTop = 0;
   }
   function pradeti() {
     b.eina = true; irasyti('Scenos pradžia', 'pradzia');
@@ -274,8 +274,8 @@ export default function (vieta) {
   function eiga(dt) {
     if (!b.eina) return;
     const buvo = b.t; praleisti(dt);
-    if (b.atlikta.sustabdyta && !b.sugedo && !b.turn.deda && b.t - b.atlikta.sustabdyta > 70 && !(b.atlikta.perziura > b.atlikta.sustabdyta + 25)) { b.sugedo = true; b.turn.atsileido = true; irasyti('Turniketas šiek tiek atsileido', 'ivykis'); pranesti('Ant klojinio vėl ryškėja šviežias kraujas.', true); }
-    const s = b.kraujas > 170 ? 'neatsako' : b.kraujas > 85 ? 'mieguistas' : 'atsako';
+    if (b.atlikta.sustabdyta && !b.sugedo && !b.turn.deda && b.t - b.atlikta.sustabdyta > ATSILEIDZIA_PO && !(b.atlikta.perziura > b.atlikta.sustabdyta + PATIKRA_PO)) { b.sugedo = true; b.turn.atsileido = true; irasyti('Turniketas šiek tiek atsileido', 'ivykis'); pranesti('Ant klojinio vėl ryškėja šviežias kraujas.', true); }
+    const s = b.kraujas > NEATSAKO ? 'neatsako' : b.kraujas > MIEGUISTAS ? 'mieguistas' : 'atsako';
     if (s !== b.samone) { b.samone = s; irasyti(s === 'mieguistas' ? 'Sužeistasis tapo mieguistas' : 'Sužeistasis nebeatsako', 'ivykis'); pranesti(s === 'mieguistas' ? 'Kolega kalba vis lėčiau ir merkia akis.' : 'Kolega nebeatsako.', true); }
     if (Math.floor(buvo) !== Math.floor(b.t)) { rodikliai(); vaizdas(); }
     if (b.t >= IS_VISO) baigti('Laikas baigėsi, atvyko evakuacija.');
