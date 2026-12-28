@@ -46,7 +46,7 @@ function rodytiSarasa() {
     h('header', h('h1', 'Parduotuvės'), uzd),
     parduotuves.map((p, k) => h('section',
       h('div', h('h2', p.vardas), h('p', p.apie), centras && h('button.mygt.tekst', { style: { marginLeft: '-8px', color: 'var(--zalia)' }, onclick: () => { location.hash = ''; setTimeout(() => { if (!iejo) ieiti(); centras.iParduotuve(k); }, 60); } }, 'Nueiti ten')),
-      h('ul', p.demo.map(d => h('li', h('button', { onclick: () => atidaryti(d.id), disabled: !baigti.has(d.id) }, h('b', d.vardas), h('span', d.apie + (baigti.has(d.id) ? '' : ' Ruošiama.')))))))))));
+      h('ul', p.demo.map(d => h('li', h('button', { onclick: () => atidaryti(d.id), disabled: !baigti.has(d.id) }, h('img', { src: `vaizdai/${d.id}.webp`, alt: '', loading: 'lazy', width: 96, height: 72 }), h('b', d.vardas), h('span', d.apie + (baigti.has(d.id) ? '' : ' Ruošiama.')))))))))));
   uzd.focus();
 }
 

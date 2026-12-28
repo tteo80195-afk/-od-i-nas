@@ -35,7 +35,9 @@ button,input,select{font:inherit;color:inherit}
 .pradzia p{margin-top:10px;color:var(--pilka)}
 .eile{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .pradzia .eile{margin-top:20px}
-@media(min-width:800px){.pradzia{padding:48px}}
+@media(min-width:800px){.pradzia{justify-content:center;padding:28px}.pradzia>div{max-width:860px;display:grid;grid-template-columns:1fr auto;gap:0 40px;align-items:center;padding:22px 28px}.pradzia h1{font-size:30px}.pradzia .eile{grid-column:2;grid-row:1/3;margin:0}}
+@media(max-width:799px){.pradzia>div{padding:18px 20px}.pradzia h1{font-size:25px}.pradzia p{margin-top:6px;font-size:15px}.pradzia .eile{margin-top:14px}}
+@media(max-height:480px) and (min-width:600px){.pradzia{padding:12px}.pradzia>div{padding:12px 18px;max-width:720px}.pradzia h1{font-size:22px}.pradzia p{font-size:14px;margin-top:3px}}
 
 /* vaikščiojimas */
 .virsus{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px}
@@ -54,16 +56,18 @@ button,input,select{font:inherit;color:inherit}
 .sarasas h2{font-size:20px;font-weight:640}
 .sarasas section>div:first-child p{color:var(--pilka);font-size:15px;margin:4px 0 6px}
 .sarasas ul{list-style:none;margin:0;padding:0}
-.sarasas li button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:var(--r);padding:12px;margin-inline:-12px;cursor:pointer}
+.sarasas li button{display:grid;grid-template-columns:96px 1fr;gap:0 14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:var(--r);padding:12px;margin-inline:-12px;cursor:pointer}
 .sarasas li button:hover{background:var(--zalsva)}
-.sarasas li b{display:block;font-weight:620}
-.sarasas li span{color:var(--pilka);font-size:15px}
+.sarasas li img{grid-row:1/3;width:96px;height:72px;object-fit:cover;border-radius:8px;background:#dfe6e3}
+.sarasas li b{align-self:end;display:block;font-weight:620}
+.sarasas li span{align-self:start;color:var(--pilka);font-size:15px}
 @media(min-width:760px){.sarasas section{grid-template-columns:260px 1fr}}
 
 /* demo langas */
 .demo{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--fonas)}
 .demo>header{display:flex;align-items:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) 12px 6px 6px;background:var(--lapas);border-bottom:1px solid var(--linija)}
 .demo>header h1{font-size:18px;font-weight:640;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){.demo,.sarasas{animation:atsiranda .28s ease-out}@keyframes atsiranda{from{opacity:0;transform:scale(1.03)}}}
 .ispejimas{padding:7px 14px;background:var(--ispeja-fonas);color:#6b390c;font-size:14px;font-weight:540;line-height:1.35}
 .demo-turinys{flex:1;min-height:0;position:relative;overflow:auto}
 .kraunama{padding:32px 20px;color:var(--pilka)}

@@ -1,6 +1,6 @@
 // 3D prekybos centras: koridorius, parduotuvės, pakylos ir vaikščiojimas.
 import * as THREE from 'three';
-import { med, kunas, deze, cilindras, rutulys, grupe, kokybe } from './scena.js';
+import { med, kunas, deze, cilindras, rutulys, grupe, kokybe, sulieti, apvaliDeze } from './scena.js';
 import { parduotuves, baigti } from './katalogas.js';
 import { miniatiuros } from './miniatiuros.js';
 import { maziauJudesio } from './ui.js';
@@ -43,8 +43,17 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
   const ant = [];            // į ką galima bakstelėti
   const plotai = [];         // vaikščiojimo stačiakampiai
   const kliutys = [];        // apvalios kliūtys
-  const pakylos = [], vartai = [];
-  const deti = (m, duom) => { scene.add(m); if (duom) { m.userData = duom; } ant.push(m); return m; };
+  const pakylos = [], vartai = [], durys = [];
+  const kraut = new THREE.TextureLoader();
+  function plakatas(d, p, x, z, sukti, kitas = '') {
+    const g = grupe(kunas(apvaliDeze(2.2, 1.95, 0.07, 3, 0.03), med(0x3f504b), [0, 0, 0])), t = kraut.load(`vaizdai/${d.id}${kitas}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const v = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 1.53), new THREE.MeshBasicMaterial({ map: t })); v.position.set(0, 0.14, 0.04);
+    const u = lenta(2.04, 0.26, (g, w, a) => rasyti(g, d.vardas, 6, a * 0.72, 46, 600, '#f4f6f3', w * 0.96)); u.position.set(0, -0.79, 0.041);
+    const nug = lenta(2.04, 1.79, (g, w, a) => { g.fillStyle = hex(p.spalva); g.fillRect(0, 0, w, a); rasyti(g, d.vardas, w / 2, a * 0.55, 52, 600, '#ffffff', w * 0.88, 'center'); }); nug.rotation.y = Math.PI; nug.position.z = -0.04;
+    g.add(v, u, nug); g.position.set(x, 1.62, z); g.rotation.y = sukti; scene.add(g); v.userData = { demo: d.id }; ant.push(v);
+  }
+  const statika = grupe();
+  const deti = (m, duom) => { (m.material.map || m.material.transparent ? scene : statika).add(m); if (duom) { m.userData = duom; } ant.push(m); return m; };
 
   // Grindys su smulkiu akmens raštu
   const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -59,6 +68,7 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
 
   const siena = med(0xf1f3ef), lubos = new THREE.MeshBasicMaterial({ color: 0xf4f6f3 }), stiklas = med(0xbfd6d3, { transparent: true, opacity: 0.22, roughness: 0.1 }), remas = med(0x53645f);
   const blokas = (w, a, gl, m, p, sesel = true) => { const b = deze(w, a, gl, m, p); b.castShadow = sesel; return deti(b); };
+  const sviesiSiena = med(0xf1f3ef, { emissive: 0xf1f3ef, emissiveIntensity: 0.22 });
   // Koridoriaus lubos: dvi juostos ir šviesus stoglangis tarp jų
   for (const s of [-1, 1]) blokas(2.6, 0.2, ilgis, lubos, [s * 2.7, 5.3, (4 + GALAS) / 2], false);
   blokas(3.4, 0.05, ilgis, new THREE.MeshBasicMaterial({ color: 0xffffff }), [0, 5.7, (4 + GALAS) / 2], false);
@@ -72,22 +82,29 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
   for (const z of [-ZINGSNIS + 0, -ZINGSNIS * 2, GALAS + 2.2]) {
     const m = grupe(cilindras(0.75, 0.62, 0.55, 0xb9a88d, [0, 0.28, 0], undefined, 28), cilindras(0.68, 0.68, 0.02, 0x5c4a3a, [0, 0.55, 0], undefined, 28), cilindras(0.05, 0.08, 1.5, 0x7b6148, [0, 1.25, 0]));
     for (let i = 0; i < 9; i++) { const k = i * 2.4; const l = kunas(new THREE.IcosahedronGeometry(0.34 + rnd() * 0.2, 1), med([0x5f8a68, 0x6f9a74, 0x527a5e][i % 3], { flatShading: true }), [Math.cos(k) * 0.42, 1.9 + (i % 4) * 0.24, Math.sin(k) * 0.42]); m.add(l); }
-    m.position.z = z; scene.add(m); kliutys.push({ x: 0, z, r: 1.1 });
+    m.position.z = z; statika.add(m); kliutys.push({ x: 0, z, r: 1.1 });
   }
 
   // Suolai prie sienų, tarp parduotuvių
   for (const z of [-ZINGSNIS, -ZINGSNIS * 2]) for (const s of [-1, 1]) {
     const b = grupe(deze(0.5, 0.09, 1.5, 0xa9805a, [0, 0.46, 0]), deze(0.42, 0.42, 0.1, 0x53645f, [0, 0.21, 0.55]), deze(0.42, 0.42, 0.1, 0x53645f, [0, 0.21, -0.55]));
-    b.position.set(s * 3.3, 0, z); scene.add(b); kliutys.push({ x: s * 3.5, z, r: 0.85 });
+    b.position.set(s * 3.3, 0, z); statika.add(b); kliutys.push({ x: s * 3.5, z, r: 0.85 });
+  }
+  // Krypčių lentos skersai koridoriaus: rodo, kuri parduotuvė kairėje ir kuri dešinėje
+  for (let e = 0; e * 2 < parduotuves.length; e++) {
+    const [a, b] = [parduotuves[e * 2], parduotuves[e * 2 + 1]], z = -6 - ZINGSNIS * e + 0.4;
+    const l = lenta(4.6, 0.62, (g, w, A) => { for (const [p, x, l] of [[a, 0, 1], [b, w / 2 + 6, 0]]) { g.fillStyle = hex(p.spalva); g.fillRect(x, 0, w / 2 - 6, A); const y = A / 2, px = l ? 46 : w - 46, k = l ? 1 : -1; g.strokeStyle = '#fff'; g.lineWidth = 11; g.lineJoin = g.lineCap = 'round'; g.beginPath(); g.moveTo(px + k * 22, y - 26); g.lineTo(px - k * 4, y); g.lineTo(px + k * 22, y + 26); g.stroke(); rasyti(g, p.vardas, l ? 92 : w - 92, A * 0.67, 88, 640, '#ffffff', w / 2 - 130, l ? 'left' : 'right'); } }, true);
+    l.position.set(0, 4.05, z); scene.add(l); [e * 2, e * 2 + 1].forEach((i, k) => { const t = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.62), new THREE.MeshBasicMaterial({ visible: false })); t.position.set(k ? 1.15 : -1.15, 4.05, z + 0.01); t.userData = { parduotuve: i }; scene.add(t); ant.push(t); });
+    for (const x of [-1.9, 1.9]) statika.add(cilindras(0.015, 0.015, 1.1, remas, [x, 4.9, z], undefined, 6));
   }
   // Parduotuvės
   parduotuves.forEach((p, i) => {
     const s = i % 2 ? 1 : -1, zc = -6 - ZINGSNIS * Math.floor(i / 2), X = d => s * (PUSE + d), sukti = -s * Math.PI / 2;
-    const spalva = new THREE.Color(p.spalva), sviesi = spalva.clone().lerp(new THREE.Color(0xffffff), 0.58), viduj = spalva.clone().lerp(new THREE.Color(0xffffff), 0.5);
-    const gr = kunas(new THREE.PlaneGeometry(GYLIS, PLOTIS), med(sviesi), [X(GYLIS / 2), 0.003, zc], [-Math.PI / 2, 0, 0]); gr.castShadow = false; deti(gr);
-    blokas(0.2, AUKSTIS, PLOTIS, med(viduj), [X(GYLIS + 0.1), AUKSTIS / 2, zc], false);
+    const spalva = new THREE.Color(p.spalva), sviesi = spalva.clone().lerp(new THREE.Color(0xffffff), 0.58), viduj = spalva.clone().lerp(new THREE.Color(0xffffff), 0.62), svies = (m, k = 0.3) => { m.emissive = m.color.clone(); m.emissiveIntensity = k; return m; };
+    const gr = kunas(new THREE.PlaneGeometry(GYLIS, PLOTIS), svies(med(sviesi), 0.12), [X(GYLIS / 2), 0.003, zc], [-Math.PI / 2, 0, 0]); gr.castShadow = false; deti(gr);
+    blokas(0.2, AUKSTIS, PLOTIS, svies(med(viduj)), [X(GYLIS + 0.1), AUKSTIS / 2, zc], false);
     for (const k of [-1, 1]) {
-      blokas(GYLIS, AUKSTIS, 0.2, siena, [X(GYLIS / 2), AUKSTIS / 2, zc + k * (PLOTIS / 2 + 0.1)], false);
+      blokas(GYLIS, AUKSTIS, 0.2, sviesiSiena, [X(GYLIS / 2), AUKSTIS / 2, zc + k * (PLOTIS / 2 + 0.1)], false);
       const w = PLOTIS / 2 - DURYS, vid = zc + k * (DURYS + w / 2);
       blokas(0.05, 2.6, w, stiklas, [X(0.1), 1.45, vid], false);
       blokas(0.14, 0.15, w, remas, [X(0.1), 0.075, vid]);
@@ -98,9 +115,17 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
     blokas(GYLIS, 0.1, PLOTIS, lubos, [X(GYLIS / 2 + 0.3), AUKSTIS + 0.05, zc], false);
     const isk = lenta(5, 1.1, (g, w, a) => { rasyti(g, p.vardas, w / 2, a * 0.72, 210, 660, '#ffffff', w * 0.96, 'center'); });
     isk.position.set(X(-0.01), 3.7, zc); isk.rotation.y = sukti; deti(isk, { parduotuve: i });
-    // Statmena iškaba, matoma einant koridoriumi
-    const veliava = lenta(1.5, 0.46, (g, w, a) => { g.fillStyle = hex(p.spalva); g.fillRect(0, 0, w, a); rasyti(g, p.vardas, w / 2, a * 0.68, 66, 620, '#ffffff', w * 0.86, 'center'); });
-    veliava.position.set(X(-0.8), 3.05, zc + PLOTIS / 2 + 0.35); deti(veliava, { parduotuve: i });
+    // Vitrinos: šviečiantys plakatai su tikrais demo vaizdais; bakstelėjus nueinama prie pakylos
+    p.demo.slice(0, 2).forEach((d, k) => plakatas(d, p, X(0.42), zc + (k ? 1 : -1) * (DURYS + (PLOTIS / 2 - DURYS) / 2), sukti));
+    if (p.demo.length === 1) { const t = lenta(2.1, 1.75, (g, w, a) => { g.fillStyle = hex(p.spalva); g.fillRect(0, 0, w, a); const z = p.apie.replace(/\.$/, '').split(' '), pus = Math.ceil(z.length / 2); rasyti(g, z.slice(0, pus).join(' '), w / 2, a * 0.46, 74, 620, '#ffffff', w * 0.84, 'center'); rasyti(g, z.slice(pus).join(' '), w / 2, a * 0.64, 74, 620, '#ffffff', w * 0.84, 'center'); }); t.position.set(X(0.42), 1.62, zc + DURYS + (PLOTIS / 2 - DURYS) / 2); t.rotation.y = sukti; scene.add(t); }
+    // Stumdomos stiklinės durys: atsiveria priėjus
+    for (const k of [-1, 1]) { const dr = grupe(deze(0.03, 2.55, DURYS - 0.04, stiklas), deze(0.05, 0.07, DURYS - 0.04, remas, [0, -1.24, 0]), deze(0.05, 0.07, DURYS - 0.04, remas, [0, 1.24, 0]), deze(0.05, 0.5, 0.04, 0xf1f3ef, [0, -0.1, -k * (DURYS / 2 - 0.12)])); dr.position.set(X(0.2), 1.35, zc + k * DURYS / 2); scene.add(dr); durys.push({ dr, k, zc, x: X(0.2), a: 0 }); }
+    // Vidus: šviestuvai, grindjuostė, lentynos su kampiniu augalu
+    for (const a of [2.6, 5.6]) for (const k of [-1, 0, 1]) for (const l of [cilindras(0.2, 0.2, 0.03, new THREE.MeshBasicMaterial({ color: 0xffffff }), [X(a), AUKSTIS - 0.01, zc + k * 3.2], undefined, 24), cilindras(0.24, 0.24, 0.02, remas, [X(a), AUKSTIS - 0.005, zc + k * 3.2], undefined, 24)]) { l.castShadow = false; statika.add(l); }
+    statika.add(deze(0.04, 0.12, PLOTIS, remas, [X(GYLIS - 0.02), 0.06, zc]), deze(0.03, 0.05, PLOTIS - 1, new THREE.MeshBasicMaterial({ color: 0xffffff }), [X(GYLIS - 0.03), AUKSTIS - 0.35, zc]));
+    for (const k of [-1, 1]) { const f = grupe(cilindras(0.24, 0.19, 0.46, 0xe9ece6, [0, 0.23, 0], undefined, 24), cilindras(0.21, 0.21, 0.02, 0x5c4a3a, [0, 0.45, 0])); for (let j = 0; j < 11; j++) { const a = j * 2.4, l = kunas(new THREE.SphereGeometry(1, 7, 5), med([0x5f8a68, 0x6f9a74, 0x527a5e][j % 3], { flatShading: true }), [Math.cos(a) * 0.17, 0.78 + (j % 4) * 0.13, Math.sin(a) * 0.17], [Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5]); l.scale.set(0.07, 0.36, 0.025); f.add(l); } f.position.set(X(GYLIS - 0.6), 0, zc + k * (PLOTIS / 2 - 0.6)); statika.add(f); }
+    // Ant galinės sienos – demo vaizdai virš pakylų
+    if (p.demo.length < 3) p.demo.forEach((d, k) => { const n = p.demo.length, dz = n === 1 ? 2.7 : (k ? 1 : -1) * 3.2; for (const q of n === 1 ? [-1, 1] : [1]) plakatas(d, p, X(GYLIS - 0.06), zc + dz * q * (n === 1 ? 1 : s), sukti, n === 1 && q > 0 ? 'b' : ''); });
     const vid = lenta(4.6, 1, (g, w, a) => { rasyti(g, p.apie, w / 2, a * 0.6, 120, 560, '#1d2b2b', w * 0.95, 'center'); });
     vid.position.set(X(GYLIS - 0.02), 3.1, zc); vid.rotation.y = sukti; scene.add(vid);
 
@@ -122,11 +147,12 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
       pakylos.push({ demo: d, i, x, z, laik, kort, prie: [x - s * 2.8, z], yaw: sukti });
     });
   });
+  statika.updateMatrixWorld(true); scene.add(sulieti(statika)); scene.updateMatrixWorld(true);
   renderer.shadowMap.needsUpdate = true;
 
   // --- Vaikščiojimas ---
   const poz = new THREE.Vector3(0, AKYS, 3.2);
-  let yaw = 0, pitch = 0, kelias = [], pabaiga = null, galinisYaw = null, artima = null, veikia = false, tekejimas = 0;
+  const gr = { x: 0, z: 0 }; let yaw = 0, pitch = 0, kelias = [], pabaiga = null, galinisYaw = null, artima = null, veikia = false, tekejimas = 0;
   const klav = new Set(), svirtis = { x: 0, y: 0 };
   const kur = (x, z) => plotai.find(p => !p.durys && x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1)?.id ?? plotai.find(p => p.durys && x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1)?.id;
   const T = 0.35;
@@ -172,9 +198,11 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
     const pat = spind.intersectObjects(ant, false).find(h => h.object.material !== stiklas);
     if (!pat) return;
     const d = pat.object.userData;
+    if (d.demo) return eitiPriePakylos(pakylos.findIndex(p => p.demo.id === d.demo), baigti.has(d.demo));
     if (d.pakyla != null) return eitiPriePakylos(d.pakyla, baigti.has(pakylos[d.pakyla].demo.id));
     if (d.parduotuve != null) return iParduotuve(d.parduotuve);
-    let { x, z } = pat.point; const ats = Math.hypot(x - poz.x, z - poz.z);
+    let { x, z } = pat.point; let ats = Math.hypot(x - poz.x, z - poz.z);
+    if (pat.point.y > 0.3) { const f = Math.max(0, ats - 1.6) / ats; x = poz.x + (x - poz.x) * f; z = poz.z + (z - poz.z) * f; ats *= f; } // prie sienos neprisiglaudžiam
     for (let k = 0; k <= 20; k++) { const f = 1 - k / 20, tx = poz.x + (x - poz.x) * f, tz = poz.z + (z - poz.z) * f; if (galima(tx, tz) && !kliutys.some(q => Math.hypot(tx - q.x, tz - q.z) < q.r + 0.05)) { if (ats * f > 0.3) eiti(tx, tz); return; } }
   });
   function iParduotuve(i) { const v = vartai[i]; eiti(v.s * (PUSE + (camera.aspect < 1 ? 0.1 : 0.4)), v.zc, { yaw: v.zvilgsnis }); }
@@ -198,25 +226,29 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
     let fx = 0, fz = 0, greitis = 3.4;
     const pr = (klav.has('p') ? 1 : 0) - (klav.has('a') ? 1 : 0) - svirtis.y, sn = (klav.has('d') ? 1 : 0) - (klav.has('k') ? 1 : 0);
     yaw += ((klav.has('sk') ? 1 : 0) - (klav.has('sd') ? 1 : 0) - svirtis.x) * dt * 1.8;
+    if (!kelias.length) gr.x = gr.z = 0;
     if (pr || sn) { stabdyti(); const n = Math.max(1, Math.hypot(pr, sn)); fx = (-Math.sin(yaw) * pr + Math.cos(yaw) * sn) / n; fz = (-Math.cos(yaw) * pr - Math.sin(yaw) * sn) / n; judeti(fx * greitis * dt, fz * greitis * dt); }
     else if (kelias.length) {
       const [x, z] = kelias[0], dx = x - poz.x, dz = z - poz.z, a = Math.hypot(dx, dz); tekejimas += dt;
-      greitis = maziauJudesio ? 1e3 : 5; const zing = Math.min(a, greitis * dt);
-      if (a < 0.12 || tekejimas > 9) { kelias.shift(); tekejimas = 0; if (!kelias.length && galinisYaw == null) { pabaiga?.(); pabaiga = null; } }
-      else { judeti(dx / a * zing, dz / a * zing); if (!vilk) sukis(kelias.length === 1 && galinisYaw != null && a < 2 ? galinisYaw : Math.atan2(-dx, -dz), dt, 3.5); }
+      let liko = a; for (let i = 1; i < kelias.length; i++) liko += Math.hypot(kelias[i][0] - kelias[i - 1][0], kelias[i][1] - kelias[i - 1][1]);
+      // Įsibėgėja, posūkius užapvalina, prie tikslo sulėtėja
+      greitis = maziauJudesio ? 1e3 : Math.min(5.2, 0.7 + liko * 2.2); const tarp = kelias.length > 1, f = maziauJudesio ? 1 : 1 - Math.exp(-dt * 5); gr.x += (dx / (a || 1) * greitis - gr.x) * f; gr.z += (dz / (a || 1) * greitis - gr.z) * f;
+      if (a < (tarp && !maziauJudesio ? 0.7 : 0.12) || tekejimas > 9) { kelias.shift(); tekejimas = 0; if (!kelias.length && galinisYaw == null) { pabaiga?.(); pabaiga = null; } }
+      else { const v = Math.hypot(gr.x, gr.z), zi = Math.min(1, a / Math.max(1e-6, v * dt)); judeti(gr.x * dt * zi, gr.z * dt * zi); if (!vilk) sukis(kelias.length === 1 && galinisYaw != null && a < 2.6 ? galinisYaw : Math.atan2(-dx, -dz), dt, 3.2); }
     } else if (galinisYaw != null) { pitch += (-0.12 - pitch) * Math.min(1, dt * 4); if (sukis(galinisYaw, dt, maziauJudesio ? 100 : 6) < 0.05) { galinisYaw = null; const f = pabaiga; pabaiga = null; f?.(); } }
     // Artimiausia pakyla, į kurią žiūrima
     let nauja = null, maz = 3.3;
     if (veikia) for (const p of pakylos) { const dx = p.x - poz.x, dz = p.z - poz.z, a = Math.hypot(dx, dz); if (a < maz && (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / a > 0.6) { maz = a; nauja = p; } }
     if (nauja !== artima) { if (artima) artima.kort.visible = true; if (nauja) nauja.kort.visible = false; artima = nauja; arti(nauja?.demo ?? null); }
     if (!maziauJudesio) for (const p of pakylos) if (Math.abs(p.z - poz.z) < 14) p.laik.rotation.y = t0 * 0.35 + p.z;
+    for (const d of durys) { const t = Math.hypot(poz.x - d.x, poz.z - d.zc) < 3.6 ? 1 : 0; if (d.a !== t) { d.a = maziauJudesio ? t : THREE.MathUtils.clamp(d.a + (t ? 1 : -1) * dt * 1.9, 0, 1); const e = d.a * d.a * (3 - 2 * d.a); d.dr.position.z = d.zc + d.k * (DURYS / 2 + e * (DURYS - 0.08)); } }
     camera.position.copy(poz); camera.rotation.set(pitch, yaw, 0);
     renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(kadras);
   return {
-    svirtis, iParduotuve,
-    pradeti() { veikia = true; eiti(0, 0.4); },
+    svirtis, iParduotuve, renderer, scene,
+    pradeti() { veikia = true; eiti(0, 1.6); },
     veikti(v) { veikia = v; klav.clear(); if (!v) { stabdyti(); svirtis.x = svirtis.y = 0; } },
     pauze(p) { pries = performance.now(); renderer.setAnimationLoop(p ? null : kadras); },
     prieDemo(id) { const p = pakylos.find(p => p.demo.id === id); if (p) { stabdyti(); poz.set(p.prie[0], AKYS, p.prie[1]); yaw = p.yaw; pitch = -0.12; } },

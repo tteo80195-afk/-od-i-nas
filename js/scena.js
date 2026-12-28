@@ -102,3 +102,24 @@ export function apvaliDeze(w, a, g, n = 3, r = 0.02) {
   }
   return geo;
 }
+
+// Sulieja nejudančias paprastas detales į kelis kūnus (mažiau piešimo iškvietimų). Skaidrios ir raštuotos lieka atskiros.
+export function sulieti(saknis) {
+  saknis.updateMatrixWorld(true); const atv = saknis.matrixWorld.clone().invert(), krep = new Map(), lieka = grupe(), M = new THREE.Matrix4();
+  const visi = []; saknis.traverse(o => { if (o.isMesh) visi.push(o); });
+  for (const o of visi) {
+    const m = o.material; M.multiplyMatrices(atv, o.matrixWorld);
+    if (Array.isArray(m) || m.transparent || m.map || m.userData.palikti || o.morphTargetInfluences || !(m.isMeshStandardMaterial || m.isMeshBasicMaterial)) { const k = o.clone(false); k.matrixAutoUpdate = true; M.decompose(k.position, k.quaternion, k.scale); lieka.add(k); continue; }
+    const r = [m.type, m.roughness, m.metalness, m.flatShading, m.side, m.emissive?.getHex(), m.emissiveIntensity, o.castShadow, o.receiveShadow].join(); if (!krep.has(r)) krep.set(r, { m, o, d: [] });
+    let g = o.geometry.clone(); if (g.index) { const n = g.toNonIndexed(); g.dispose(); g = n; } g.applyMatrix4(M); if (!g.attributes.normal) g.computeVertexNormals();
+    if (M.determinant() < 0) for (const a of [g.attributes.position, g.attributes.normal]) for (let i = 0; i < a.count; i += 3) { const t = [a.getX(i), a.getY(i), a.getZ(i)]; a.setXYZ(i, a.getX(i + 1), a.getY(i + 1), a.getZ(i + 1)); a.setXYZ(i + 1, ...t); }
+    krep.get(r).d.push([g, m.color, m.vertexColors && g.attributes.color]);
+  }
+  for (const { m, o, d } of krep.values()) {
+    const n = d.reduce((a, [g]) => a + g.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3); let v = 0;
+    for (const [g, sp, vs] of d) { P.set(g.attributes.position.array, v * 3); N.set(g.attributes.normal.array, v * 3); for (let i = 0, k = g.attributes.position.count; i < k; i++, v++) { C[v * 3] = sp.r * (vs ? vs.getX(i) : 1); C[v * 3 + 1] = sp.g * (vs ? vs.getY(i) : 1); C[v * 3 + 2] = sp.b * (vs ? vs.getZ(i) : 1); } g.dispose(); }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(N, 3)); G.setAttribute('color', new THREE.BufferAttribute(C, 3));
+    const mm = m.clone(); mm.color.set(0xffffff); mm.vertexColors = true; const k = new THREE.Mesh(G, mm); k.castShadow = o.castShadow; k.receiveShadow = o.receiveShadow; lieka.add(k);
+  }
+  return lieka;
+}

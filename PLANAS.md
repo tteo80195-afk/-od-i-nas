@@ -70,7 +70,7 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 | 3 | Teo Shahedas | padaryta | 08:47–08:51 |
 | 4 | Sąmata iš IFC modelio | padaryta | 08:52–08:54 |
 | 5 | Rūšiavimas ir evakavimas | padaryta | 08:55–09:04 |
-| 6 | Prekybos centras | laukia | |
+| 6 | Prekybos centras | padaryta | 09:05–09:10 |
 | 7 | LT/EN perjungiklis visur | laukia | |
 | 8 | Kiti demo likusiu laiku | laukia | |
 
@@ -123,6 +123,16 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 **Silpna.** Požymių žodžiai, ribos ir laikai sugalvoti, medikas jų netikrino. Rūšiavimo ir evakavimo demo tarpusavyje nesujungti. Evakavimo siūlymas – paprasta paieška, ne įrodytas geriausias planas.
 
 **Toliau.** Perduoti rūšiavimo rezultatą į evakavimą, tikras žemėlapis, mediko patvirtintos taisyklės.
+
+### 6. Prekybos centras
+
+**Padaryta.** Iškabos nebesidubliuoja: vardas ant parduotuvės, o skersai koridoriaus kabo krypčių lentos („‹ Gynyba | Medicina ›“), jas galima ir bakstelėti. Vitrinose ir ant sienų – plakatai su tikrais demo vaizdais; paspaudus nueinama prie to demo. Ant pakylų – tie patys dronai ir žmonės kaip demo viduje. Stiklinės durys prasistumia priėjus, einama su įsibėgėjimu ir užapvalintais posūkiais, demo langas atsiranda švelniai. Įėjimo kortelė mažesnė ir nebedengia gynybos parduotuvės. Sąraše atsirado paveikslėliai. Viduje – šviestuvai, augalai, šviesesnės sienos.
+
+**Patikrinta.** 390, 844×390 ir 1280 px: bakstelėjimas į krypčių lentą, plakatą, sąrašo „Nueiti ten“, rodyklės, grįžimas iš demo – klaidų nėra. Nejudančios detalės sulietos: koridoriuje iki ~150 tūkst. trikampių ir ~240 piešimo kvietimų, parduotuvės viduje 25–60 kvietimų.
+
+**Silpna.** Koridoriuje matosi visos parduotuvės kartu, todėl ten kvietimų daugiausia; tikrame telefone greitis nematuotas. Plakatai yra nuotraukos: demo pasikeitus, jas reikia perdaryti.
+
+**Toliau.** Tolimos parduotuvės be smulkmenų, garsas, žmonių figūros koridoriuje.
 
 <!-- etapas2 -->
 
