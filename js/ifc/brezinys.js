@@ -16,6 +16,21 @@ export function ziniarastis(M, rez) {
   for (const x of s) x.zenklas = (x.rusis === 'durys' ? 'D' : kalba === 'en' ? 'W' : 'L') + ++nr[x.rusis]; return s;
 }
 
+// Aukštų lygiai. Imami faile įrašyti lygiai, jei jie su bent puse aukštų sutampa su sienų apačia; kitaip – pati sienų apačia.
+const VNT = [1, 0.001, 0.01, 0.3048, 0.0254];
+export function aukstuLygiai(M, rez) {
+  const r = []; for (const a of M.aukstai) { // sienų apačia, nuo kurios prasideda daugiausia sienų ilgio
+    if (!a.id) continue; const sv = new Map(); for (const s of M.sienos) if (s.aukstas === a.id) { const v = s.rib.min.y, k = Math.round(v * 20), x = sv.get(k) ?? { g: 0, v: 0 }, g = s.u1 - s.u0; x.g += g; x.v += v * g; sv.set(k, x); }
+    const did = [...sv.values()].sort((p, q) => q.g - p.g)[0]; if (did?.g > 0) r.push({ id: a.id, vardas: a.vardas, irasytas: a.irasytas, y: did.v / did.g });
+  }
+  if (!r.length) return r; let ger = null;
+  for (const m of VNT) for (const b of r) { const p = b.y - b.irasytas * m, n = r.filter(a => Math.abs(a.y - a.irasytas * m - p) < 0.06).length; if (n > (ger?.n ?? 0)) ger = { n, m, p }; }
+  const isFailo = ger.n * 2 >= r.length && new Set(r.map(a => a.irasytas)).size === r.length, nul = r.reduce((p, q) => Math.abs(q.irasytas) < Math.abs(p.irasytas) ? q : p);
+  if (isFailo) for (const a of r) a.y = ger.p + a.irasytas * ger.m; const y0 = nul.y; // pakėlus pastatą, aukščiau pjūvio esantys lygiai pakyla kartu
+  for (const a of r) { const k = y => y > M.py.vieta ? y + rez.pakelta : y; a.lygis = k(a.y) - k(y0); a.y = k(a.y); a.isFailo = isFailo; } return r.sort((p, q) => p.y - q.y);
+}
+export const lygioTekstas = v => (Math.abs(v) < 0.005 ? '±' : v > 0 ? '+' : '−') + skaicius(Math.abs(v), 2);
+
 export function fasadoBrezinys(M, rez, f, pavadinimas) {
   const [nx, nz] = KRYPTYS[f], ux = nz, uz = -nx, sar = [], zenklai = new Map(); for (const z of ziniarastis(M, rez)) for (const id of z.id) zenklai.set(id, z.zenklas);
   const pro = (s, u, d) => u * (s.u.x * ux + s.u.z * uz) + d * (s.n.x * ux + s.n.z * uz), gyl = (s, u, d) => u * (s.u.x * nx + s.u.z * nz) + d * (s.n.x * nx + s.n.z * nz);
@@ -51,7 +66,11 @@ export function fasadoBrezinys(M, rez, f, pavadinimas) {
   const mat = (su ? hor(xs, apa + tt * 1.9) : '') + hor([sienu.x0, sienu.x1], apa + tt * (su ? 3.7 : 1.9)) + (suY ? ver(ys, x0 - tt * 0.9) : '') + ver([y0, y1], x0 - tt * (suY ? 2.6 : 0.9));
   const zn = a => { // ženklas piešiamas kartu su anga, todėl priekinė siena uždengia ir jį
     if (!a) return ''; const d = Math.min(tx, (a.x1 - a.x0) * 100 / 1.7, (a.y1 - a.y0) * 100 * 0.8); return a.zenklas ? `<text class="zn" font-size="${R(d / 100)}" x="${R((a.x0 + a.x1) / 2)}" y="${R(-(a.y0 + a.y1) / 2 + d / 280)}" text-anchor="middle">${a.zenklas}</text>` : ''; };
-  const vb = [R(x0) - kr * 1.45, R(-y1) - tx * 2.6, W * 100 + kr * 1.45 + tx, H * 100 + tx * (su ? 7.2 : 5.4)].map(v => Math.round(v)), pav = String(pavadinimas).replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" role="img" aria-label="${pav.replaceAll('"', '&quot;')}" font-family="Commissioner,Arial,sans-serif" font-size="${R(tx / 100)}"><style>text{fill:#1d2b2b}.siena,.stogas,.stiklas,.langas,.durys{stroke-linejoin:round}.siena{fill:#efe6d6;stroke:#efe6d6;stroke-width:.6}.linija{stroke:#4c5b58;stroke-width:${R(tx / 1000)}}.stogas{fill:#b98a72;stroke:#b98a72;stroke-width:.8}.stiklas{fill:#9cc3cf;stroke:#9cc3cf;stroke-width:.6}.langas{fill:#cfe3ea;stroke:#1d2b2b;stroke-width:${R(tx / 900)}}.durys{fill:#c9a184;stroke:#1d2b2b;stroke-width:${R(tx / 900)}}.mat{stroke:#7a8986;stroke-width:${R(tx / 1300)};fill:none}.bruk{stroke:#1d2b2b;stroke-width:${R(tx / 650)}}.zn{font-weight:650}.pav{font-weight:650}</style><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#fff"/><text class="pav" x="${R(x0)}" y="${vb[1] + tx * 1.3}">${pav}</text>${keliai.map(k => `<path class="${k.kl}" d="${k.d}"/>${zn(k.ang)}`).join('')}${L(x0 - tt, apa, x1 + tt * 0.8, apa, 'bruk')}${mat}</svg>`;
+  // Aukštų lygiai dešinėje; per arti vienas kito esantys praleidžiami
+  const lyg = []; for (const a of aukstuLygiai(M, rez)) if (a.y > y0 - 0.3 && a.y < y1 - 0.3 && (!lyg.length || (a.y - lyg.at(-1).y) * 100 > tx * 2.3)) lyg.push({ ...a, pav: a.vardas.length > 20 ? a.vardas.slice(0, 19) + '…' : a.vardas, v: lygioTekstas(a.lygis) });
+  const sv = t => String(t).replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;'), desP = lyg.length ? tx * (1.6 + 0.56 * Math.max(...lyg.map(a => Math.max(a.pav.length * 0.85, a.v.length)))) : tx;
+  const lygS = lyg.map(a => { const x = x1 + tt * 0.9, y = -a.y, d = tt * 0.32; return L(x - d * 1.6, y, x + tt * 3.6, y) + `<path class="lyg" d="M${R(x)} ${R(y)}l${R(-d)} ${R(-d * 1.4)}h${R(2 * d)}Z"/><text x="${R(x + d * 1.9)}" y="${R(y - tt * 0.25)}">${a.v}</text><text x="${R(x + d * 1.9)}" y="${R(y + tt * 0.85)}" font-size="${R(tx * 0.85 / 100)}">${sv(a.pav)}</text>`; }).join('');
+  const vb = [R(x0) - kr * 1.45, R(-y1) - tx * 2.6, W * 100 + kr * 1.45 + desP, H * 100 + tx * (su ? 7.2 : 5.4)].map(v => Math.round(v)), pav = String(pavadinimas).replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" role="img" aria-label="${pav.replaceAll('"', '&quot;')}" font-family="Commissioner,Arial,sans-serif" font-size="${R(tx / 100)}"><style>text{fill:#1d2b2b}.siena,.stogas,.stiklas,.langas,.durys{stroke-linejoin:round}.siena{fill:#efe6d6;stroke:#efe6d6;stroke-width:.6}.linija{stroke:#4c5b58;stroke-width:${R(tx / 1000)}}.stogas{fill:#b98a72;stroke:#b98a72;stroke-width:.8}.stiklas{fill:#9cc3cf;stroke:#9cc3cf;stroke-width:.6}.langas{fill:#cfe3ea;stroke:#1d2b2b;stroke-width:${R(tx / 900)}}.durys{fill:#c9a184;stroke:#1d2b2b;stroke-width:${R(tx / 900)}}.mat{stroke:#7a8986;stroke-width:${R(tx / 1300)};fill:none}.bruk{stroke:#1d2b2b;stroke-width:${R(tx / 650)}}.lyg{fill:#1d2b2b}.zn{font-weight:650}.pav{font-weight:650}</style><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#fff"/><text class="pav" x="${R(x0)}" y="${vb[1] + tx * 1.3}">${pav}</text>${keliai.map(k => `<path class="${k.kl}" d="${k.d}"/>${zn(k.ang)}`).join('')}${L(x0 - tt, apa, x1 + tt * 0.8, apa, 'bruk')}${mat}${lygS}</svg>`;
   return { svg, ilgis: sienu.x1 - sienu.x0, aukstis: H, angu: ang.length };
 }

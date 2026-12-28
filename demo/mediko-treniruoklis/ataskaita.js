@@ -1,5 +1,5 @@
 // Ataskaitos dalys: laiko juosta ir kelių bandymų palyginimas (bandymai saugomi tik šiame įrenginyje).
-import { h, skaicius } from '../../js/ui.js';
+import { h, skaicius, pakeisti, pasirinkimas } from '../../js/ui.js';
 const RAKTAS = 'zpc-mediko-bandymai';
 const RAKTAS_T = 'zpc-mediko-taisykles', PRAD = { riba: 60, isj: [] };
 // Vertinimo nustatymai: per kiek sekundžių turi būti sustabdytas kraujavimas ir kurios taisyklės neskaičiuojamos
@@ -69,8 +69,15 @@ export function laikoJuosta(vieta, b, viso, laikas, riba = 60) {
   return zymeti;
 }
 
+// Diena ir sutemos lyginamos atskirai: kita situacija sunkesnė, todėl bendras pokytis klaidintų
 export function palyginimas(B, vardai, laikas, istrinti, pavyzdys = false) {
+  const sk = B.filter(x => x.sc).length; if (!sk || sk === B.length) return palyginti(B, vardai, laikas, istrinti, pavyzdys, B.length);
+  const vieta = h('div'), rodyti = v => pakeisti(vieta, palyginti(B.filter(x => v === 'visi' || (x.sc ?? 'diena') === v), vardai, laikas, istrinti, pavyzdys, B.length)), pr = B.at(-1).sc ?? 'diena'; rodyti(pr);
+  return h('div', { style: { display: 'grid', gap: '12px' } }, pasirinkimas([['diena', `Diena (${B.length - sk})`], ['sutemos', `Sutemos (${sk})`], ['visi', `Visi (${B.length})`]], pr, rodyti, 'Kuriuos bandymus lyginti'), vieta);
+}
+function palyginti(B, vardai, laikas, istrinti, pavyzdys, viso) {
   if (!B.length) return h('p.pilka', 'Išsaugotų bandymų nėra.');
+  if (B.length === 1 && viso > 1) return h('p.pran', 'Šioje situacijoje dar tik vienas bandymas, todėl nėra su kuo lyginti.');
   if (B.length === 1) return h('p.pran', 'Tai pirmas šio mokinio bandymas šiame įrenginyje. Pakartok sceną ir čia matysi, kas pasikeitė.');
   const a = B[0], z = B.at(-1), n = B.length, sk = (x, y, f, geriau) => { if (x == null || y == null) return y != null && x == null ? ['pavyko', 1] : x != null ? ['nepavyko', -1] : ['–', 0]; const d = y - x; return d === 0 ? ['tiek pat', 0] : [(d > 0 ? '+' : '−') + f(Math.abs(d)), d < 0 === geriau ? 1 : -1]; };
   const eil = (v, x, y, [t, g], f) => h('tr', h('td', v), h('td.sk', x == null ? 'ne' : f(x)), h('td.sk', y == null ? 'ne' : f(y)), h('td.sk', { style: { fontWeight: 650, color: g > 0 ? 'var(--zalia)' : g < 0 ? 'var(--blogai)' : '' } }, t));
@@ -83,8 +90,8 @@ export function palyginimas(B, vardai, laikas, istrinti, pavyzdys = false) {
       eil('Kraujavimas sustabdytas', a.sust, z.sust, sk(a.sust, z.sust, laikas, true), laikas), eil('Klaidų', a.blogai.length, z.blogai.length, sk(a.blogai.length, z.blogai.length, String, true), String), eil('Trukmė', a.t, z.t, [sk(a.t, z.t, laikas, true)[0], 0], laikas)),
     h('div.dvi', stulp('Klaidos pagal bandymą', q => q.blogai.length, String, dK), stulp('Kada sustabdytas kraujavimas', q => q.sust, laikas, dS)),
     issp.length > 0 && h('p', h('b', 'Išmokta: '), issp.map(i => vardai[i].toLowerCase()).join('; ') + '.'), liko.length > 0 && h('p', h('b', 'Vis dar klysta: '), liko.map(i => vardai[i].toLowerCase()).join('; ') + '.'), nauj.length > 0 && h('p', h('b', 'Nauja klaida: '), nauj.map(i => vardai[i].toLowerCase()).join('; ') + '.'),
-    B.some(x => x.sc) && h('p.pilka.maz', 'Sutemose: ' + B.map((x, i) => x.sc ? `${i + 1}` : '').filter(Boolean).join(', ') + ' bandymas. Kiti – dieną.'),
-    pavyzdys ? h('p.pilka.maz', 'Šis mokinys sugalvotas.') : h('p.pilka.maz', `Bandymų: ${n}. Jie saugomi tik šiame įrenginyje. `, h('button.nuor', { type: 'button', onclick: istrinti }, 'Ištrinti šio mokinio bandymus')));
+    B.some(x => x.sc) && B.some(x => !x.sc) && h('p.pilka.maz', 'Sutemose: ' + B.map((x, i) => x.sc ? `${i + 1}` : '').filter(Boolean).join(', ') + ' bandymas. Kiti – dieną.'),
+    pavyzdys ? h('p.pilka.maz', 'Šis mokinys sugalvotas.') : h('p.pilka.maz', `Bandymų: ${viso}. Jie saugomi tik šiame įrenginyje. `, h('button.nuor', { type: 'button', onclick: istrinti }, 'Ištrinti šio mokinio bandymus')));
 }
 
 // Sugalvota grupė peržiūrai: niekur nesaugoma

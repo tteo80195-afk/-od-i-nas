@@ -238,7 +238,7 @@ export function pritaikyti(M, par) {
   const ma = M.nam.getSize(new THREE.Vector3());
   kiek.matmenys = { ilgis: ma.x + par.ilgis, plotis: ma.z + par.plotis, aukstis: ma.y + par.aukstis };
   kiek.fasadasNeto = Object.values(kiek.fasadai).reduce((s, f) => s + f.neto, 0); kiek.fasadasBruto = Object.values(kiek.fasadai).reduce((s, f) => s + f.bruto, 0);
-  return { formos, perdarytos: pasalinti, sluoksniai, info, kiekiai: kiek };
+  return { formos, perdarytos: pasalinti, sluoksniai, info, kiekiai: kiek, pakelta: par.aukstis || 0 };
 }
 
 // Žmogaus pataisymas: ši siena (ne) išorinė. Kartu persiskaičiuoja ir jos langai bei durys
