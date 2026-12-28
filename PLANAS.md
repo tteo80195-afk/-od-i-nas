@@ -46,10 +46,13 @@ Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA param
 - Evakavimas: žemėlapis 2D (SVG), nes taip telefone aiškiau nei 3D; planą siūlo paprasta paieška, vietovė ir laikai išgalvoti.
 - Sąmata: ima tą patį pastatą, kuris paskutinis atidarytas IFC skaitytuve, su pakeistais matmenimis; kainos išgalvotos, pažymėtos ir keičiamos.
 - Rankos tikslumas: matuojama ekrano taškais (px), nes tikri milimetrai priklauso nuo įrenginio; liečiant žymeklis rodomas virš piršto.
-- Žiedas: STL milimetrais, kiekviena dalis uždara, bet dalys persidengia – sujungti turi meistras; metalo svoris apytikslis.
+- Žiedas: STL milimetrais, metalas – vienas uždaras kūnas (patikrinta kompiuteriu penkiems žiedams); metalo svoris apytikslis.
 - Šaldytuvas: 18 paprastų patiekalų, planas parenkamas paieška, kad pirmiausia būtų suvartota tai, kas greičiausiai genda; skaičiai apytiksliai.
 - Karo chirurgo naktis: visi žmonės išgalvoti, teisingo atsakymo nėra; kiekvienas iš trijų pasirinkimų keičia rytą.
 - IFC: stogu laikoma ir ta perdanga, kurią failas pažymi kaip ROOF; jei pastato nėra kur saugiai ištempti, slankiklio vietoje parodoma, kodėl.
+- Laikas treniruoklyje visur apvalinamas žemyn iki sekundės, kaip chronometre; taisyklė tikrinama pagal tą patį rodomą skaičių.
+- Ar apklotas gali uždengti turniketą, nesprendžiame patys: tai klausimas medikui.
+- Privati peržiūra atnaujinama vieną kartą darbo gale, nes kiekvienas atnaujinimas perkrauna atidarytą puslapį. Joje spausdinti iš puslapio neleidžiama, todėl lapai ten atsisiunčiami.
 - Jei įrenginys nespėja piešti (mažiau nei apie 22 kadrai per sekundę), raiška mažinama automatiškai.
 
 ## Tobulinimas (08:02–08:12, visiems kartu)
@@ -246,6 +249,15 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 | T. Peržiūra atnaujinama vieną kartą darbo gale | laikomasi |
 
 <!-- etapas2 -->
+
+### 14. Galutinė patikra (nuo 11:27)
+
+- Visi 11 demo atidaryti lietuviškai ir angliškai 390 ir 1280 px plotyje, gulsčiame telefone ir 320 px plotyje: klaidų nėra, niekas neišlenda.
+- 49 IFC failai perskaityti iš naujo: skaičiai nepasikeitė. Visuose pasirinkti langai, durys ir sienos (dideliuose failuose – atranka): klaidų nėra.
+- Atsitiktiniai paspaudimai visuose demo (keli tūkstančiai veiksmų): klaidų nerasta.
+- Sugadinti, tušti ir ne IFC failai: aiškus pranešimas abiem kalbomis, ankstesnis pastatas lieka.
+- Visi 11 demo atidaryti po du kartus tame pačiame puslapyje: atmintis neauga.
+- Perskaityti visi angliški tekstai; profesionalus vertėjas jų neskaitė.
 
 ## Kas nepatikrinta
 
