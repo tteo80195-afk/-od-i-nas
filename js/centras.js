@@ -1,6 +1,6 @@
 // 3D prekybos centras: koridorius, parduotuvės, pakylos ir vaikščiojimas.
 import * as THREE from 'three';
-import { med, kunas, deze, cilindras, rutulys, grupe } from './scena.js';
+import { med, kunas, deze, cilindras, rutulys, grupe, kokybe } from './scena.js';
 import { parduotuves, baigti } from './katalogas.js';
 import { miniatiuros } from './miniatiuros.js';
 import { maziauJudesio } from './ui.js';
@@ -75,6 +75,11 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
     m.position.z = z; scene.add(m); kliutys.push({ x: 0, z, r: 1.1 });
   }
 
+  // Suolai prie sienų, tarp parduotuvių
+  for (const z of [-ZINGSNIS, -ZINGSNIS * 2]) for (const s of [-1, 1]) {
+    const b = grupe(deze(0.5, 0.09, 1.5, 0xa9805a, [0, 0.46, 0]), deze(0.42, 0.42, 0.1, 0x53645f, [0, 0.21, 0.55]), deze(0.42, 0.42, 0.1, 0x53645f, [0, 0.21, -0.55]));
+    b.position.set(s * 3.3, 0, z); scene.add(b); kliutys.push({ x: s * 3.5, z, r: 0.85 });
+  }
   // Parduotuvės
   parduotuves.forEach((p, i) => {
     const s = i % 2 ? 1 : -1, zc = -6 - ZINGSNIS * Math.floor(i / 2), X = d => s * (PUSE + d), sukti = -s * Math.PI / 2;
@@ -114,7 +119,7 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
       const taikinys = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 2.1, 10), new THREE.MeshBasicMaterial({ visible: false }));
       taikinys.position.set(x, 1.05, z); taikinys.userData = { pakyla: pakylos.length }; scene.add(taikinys); ant.push(taikinys);
       kliutys.push({ x, z, r: 1.5 });
-      pakylos.push({ demo: d, i, x, z, laik, prie: [x - s * 2.8, z], yaw: sukti });
+      pakylos.push({ demo: d, i, x, z, laik, kort, prie: [x - s * 2.8, z], yaw: sukti });
     });
   });
   renderer.shadowMap.needsUpdate = true;
@@ -172,7 +177,7 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
     let { x, z } = pat.point; const ats = Math.hypot(x - poz.x, z - poz.z);
     for (let k = 0; k <= 20; k++) { const f = 1 - k / 20, tx = poz.x + (x - poz.x) * f, tz = poz.z + (z - poz.z) * f; if (galima(tx, tz) && !kliutys.some(q => Math.hypot(tx - q.x, tz - q.z) < q.r + 0.05)) { if (ats * f > 0.3) eiti(tx, tz); return; } }
   });
-  function iParduotuve(i) { const v = vartai[i]; eiti(v.s * (PUSE + (camera.aspect < 1 ? 0.7 : 1.2)), v.zc, { yaw: v.zvilgsnis }); }
+  function iParduotuve(i) { const v = vartai[i]; eiti(v.s * (PUSE + (camera.aspect < 1 ? 0.1 : 0.4)), v.zc, { yaw: v.zvilgsnis }); }
 
   const KL = { KeyW: 'p', ArrowUp: 'p', KeyS: 'a', ArrowDown: 'a', KeyA: 'k', KeyD: 'd', ArrowLeft: 'sk', ArrowRight: 'sd', KeyQ: 'sk' };
   addEventListener('keydown', e => {
@@ -186,9 +191,10 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
   const dydis = () => { const w = vieta.clientWidth, a = vieta.clientHeight; if (!w || !a) return; renderer.setSize(w, a, false); camera.aspect = w / a; camera.fov = w < a ? 76 : 60; camera.updateProjectionMatrix(); };
   new ResizeObserver(dydis).observe(vieta); dydis();
 
+  const tikrinti = kokybe(renderer);
   let pries = performance.now(), t0 = 0;
   function kadras() {
-    const t = performance.now(), dt = Math.min((t - pries) / 1000, 0.1); pries = t; t0 += dt;
+    const t = performance.now(), dt = Math.min((t - pries) / 1000, 0.1); tikrinti(t - pries); pries = t; t0 += dt;
     let fx = 0, fz = 0, greitis = 3.4;
     const pr = (klav.has('p') ? 1 : 0) - (klav.has('a') ? 1 : 0) - svirtis.y, sn = (klav.has('d') ? 1 : 0) - (klav.has('k') ? 1 : 0);
     yaw += ((klav.has('sk') ? 1 : 0) - (klav.has('sd') ? 1 : 0) - svirtis.x) * dt * 1.8;
@@ -202,7 +208,7 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
     // Artimiausia pakyla, į kurią žiūrima
     let nauja = null, maz = 3.3;
     if (veikia) for (const p of pakylos) { const dx = p.x - poz.x, dz = p.z - poz.z, a = Math.hypot(dx, dz); if (a < maz && (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / a > 0.6) { maz = a; nauja = p; } }
-    if (nauja !== artima) { artima = nauja; arti(nauja?.demo ?? null); }
+    if (nauja !== artima) { if (artima) artima.kort.visible = true; if (nauja) nauja.kort.visible = false; artima = nauja; arti(nauja?.demo ?? null); }
     if (!maziauJudesio) for (const p of pakylos) if (Math.abs(p.z - poz.z) < 14) p.laik.rotation.y = t0 * 0.35 + p.z;
     camera.position.copy(poz); camera.rotation.set(pitch, yaw, 0);
     renderer.render(scene, camera);

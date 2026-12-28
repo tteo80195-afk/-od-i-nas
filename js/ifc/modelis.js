@@ -47,7 +47,7 @@ export async function atidaryti(baitai, vardas) {
     });
     const sar = [...elementai.values()];
     if (!sar.length) throw new Error('Faile nerasta 3D geometrijos.');
-    for (const e of sar) if (e.rusis !== 'kita') { try { e.vardas = tekstas(a.GetLine(m, e.id)?.Name); } catch { /* pavadinimas nebūtinas */ } }
+    for (const e of sar) if (e.rusis !== 'kita') { try { const l = a.GetLine(m, e.id); e.vardas = tekstas(l?.Name); if (e.rusis === 'perdanga' && tekstas(l?.PredefinedType) === 'ROOF') e.rusis = 'stogas'; } catch { /* pavadinimas nebūtinas */ } }
     // Savybė „IsExternal“ ir angų ryšiai
     for (const id of sarasas(a.GetLineIDsWithType(m, W.IFCRELDEFINESBYPROPERTIES))) {
       try {

@@ -64,7 +64,7 @@ async function rodytiDemo(d) {
     uzdarytiDemo = modulis.default(turinys) || null;
   } catch (e) {
     console.error(e);
-    if (mano === eile) pakeisti(turinys, h('p.kraunama', 'Demo nepavyko atidaryti. Patikrink ryšį ir pabandyk dar kartą.'), h('p', { style: { padding: '0 20px' } }, h('button.mygt', { onclick: marsrutas }, 'Bandyti dar kartą')));
+    if (mano === eile) pakeisti(turinys, h('p.kraunama', yra3d() ? 'Demo nepavyko atidaryti. Patikrink ryšį ir pabandyk dar kartą.' : 'Šiam demo reikia 3D vaizdo, o ši naršyklė jo nerodo. Pabandyk kitą naršyklę ar įrenginį.'), h('p', { style: { padding: '0 20px' } }, h('button.mygt', { onclick: marsrutas }, 'Bandyti dar kartą')));
   }
 }
 
@@ -90,6 +90,8 @@ import('./centras.js').then(m => m.sukurtiCentra(vieta, { arti, atidaryti })).th
   const uzd = langas.childElementCount > 0; c.pauze(uzd); c.veikti(false);
 }).catch(e => {
   console.error(e);
-  pradzia.querySelector('p').textContent = 'Ši naršyklė nerodo 3D vaizdo, bet visus demo gali atidaryti iš sąrašo.';
+  pradzia.querySelector('p').textContent = 'Ši naršyklė nerodo 3D vaizdo, todėl iš sąrašo atsidarys tik tie demo, kuriems 3D nereikia.';
   pradzia.querySelector('.pagr').remove();
 });
+
+function yra3d() { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } }

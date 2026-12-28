@@ -14,6 +14,14 @@ const ZMONES = [
 ].map(([z, sv, kr, r], i) => ({ i, z: z.replace('Išnirusi', 'Išniręs'), sv, kr, reikia: r }));
 const VARDAI = Array.from({ length: 12 }, (_, i) => `Nr. ${i + 1}`);
 
+// Daugiausia kiek įmanoma išgelbėti pagal šio demo taisykles (perrenkamos visos pagalbos eilės)
+let geriausia = null;
+function geriausiaEile() {
+  if (geriausia) return geriausia; const kr = ZMONES.filter(z => z.kr > 0 && z.sv > 0 && z.sv - z.kr * PABAIGA <= 0), viso = ZMONES.filter(z => z.sv > 0).length; geriausia = { gyvi: -1, eile: [] };
+  (function eiti(t, eile, liko) { const mire = liko.filter(z => z.sv - z.kr * PABAIGA <= 0).length; if (viso - mire > geriausia.gyvi) geriausia = { gyvi: viso - mire, eile }; for (const z of liko) if (z.sv - z.kr * (t + 1) > 0 && t + 1 + z.reikia <= PABAIGA) eiti(t + 1 + z.reikia, [...eile, z.i], liko.filter(q => q !== z)); })(0, [], kr);
+  return geriausia;
+}
+
 export default function (vieta) {
   const scena = h('div.scena'), skyd = h('div.skyd');
   vieta.append(h('div.dalys', scena, skyd));
@@ -79,6 +87,7 @@ export default function (vieta) {
     pakeisti(skyd, h('h2', 'Pagalba atvyko'),
       h('div.rodikliai', h('div', h('b', `${gyvi} iš 12`), h('span', 'gyvi')), h('div', h('b', `${tiksl} iš 12`), h('span', 'spalva pagal demo taisykles')), h('div', h('b', String(b.zm.filter(z => z.padeta).length)), h('span', 'suteikta pagalba'))),
       galejo.length ? h('div', h('h3', 'Kam nespėta padėti'), h('table', galejo.map(z => h('tr', h('td', h('b', VARDAI[z.i]), h('br'), z.z), h('td', kasBuvo(z)))))) : h('p.pran', 'Visi, kuriuos dar buvo galima išgelbėti, sulaukė pagalbos.'),
+      (() => { const g = geriausiaEile(); return h('p.pran', gyvi >= g.gyvi ? 'Geriau pagal šio demo taisykles nebūtų pavykę.' : `Pagal šio demo taisykles buvo galima išgelbėti ${g.gyvi} iš 12. Viena iš tokių eilių: ${g.eile.map(i => VARDAI[i]).join(', ')}.`); })(),
       h('details', h('summary', { style: { cursor: 'pointer', padding: '8px 0', fontWeight: 600 } }, 'Visa eiga'), h('table', b.ivykiai.map(e => h('tr', h('td', { style: { width: '64px' } }, e[0] + ' min.'), h('td', { style: { color: e[2] ? 'var(--blogai)' : '' } }, e[1]))))),
       h('div.eile', h('button.mygt.pagr', { onclick: ivadas }, 'Bandyti kitaip')));
     skyd.scrollTop = 0;

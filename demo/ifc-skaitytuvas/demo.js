@@ -45,7 +45,7 @@ export default function (vieta) {
     pagr.scale.setScalar(r * 2.2); P.seseliuPlotas(r * 1.3); P.saule.position.set(r * 0.7, r * 1.6, r * 1.1); P.saule.shadow.normalBias = r * 0.007; 
     const k = P.camera.aspect < 1.15 ? 1.75 : 1.2; P.camera.position.set(r * 0.72 * k, r * 0.55 * k, r * 0.98 * k); P.valdymas.target.set(0, d.y * 0.3, 0); P.valdymas.maxDistance = r * 6;
     const kaip = M.isor.filter(s => s.kaip === 'savybė').length;
-    const sl = (vardas, raktas, pj, max, vnt = 'm') => slankiklis(vardas, { min: -Math.max(0, Math.floor(Math.min(pj.tarpas - 0.1, 3) * 10) / 10), max, step: 0.1, value: par[raktas], rodyti: v => m(kaMatm[raktas] + v), onchange: v => { par[raktas] = v; keista(); } });
+    const sl = (vardas, raktas, pj, max) => pj.tarpas < 0.05 ? h('p.pilka.maz', `${vardas}: ${m(kaMatm[raktas])}. Keisti negalima, nes nėra vietos be langų ir durų, kur pastatą būtų galima ištempti.`) : slankiklis(vardas, { min: -Math.max(0, Math.floor(Math.min(pj.tarpas - 0.1, 3) * 10) / 10), max, step: 0.1, value: par[raktas], rodyti: v => m(kaMatm[raktas] + v), onchange: v => { par[raktas] = v; keista(); } });
     const kaMatm = { ilgis: d.x, plotis: d.z, aukstis: d.y };
     pakeisti(turinys, h('h2', M.vardas), rodikliai,
       h('p.pilka.maz', M.isor.length ? (kaip === M.isor.length ? 'Išorinės sienos atpažintos pagal failo savybę „IsExternal“.' : kaip ? `Dalis sienų (${kaip}) atpažinta pagal failo savybę, kitos – pagal padėtį pastate. Verta patikrinti akimis.` : 'Faile sienos nepažymėtos kaip išorinės, todėl jos atpažintos pagal padėtį pastate. Verta patikrinti akimis.') : 'Šiame faile sienų neatpažinta. Matmenų keisti nepavyks, bet pastatą galima apžiūrėti.'),

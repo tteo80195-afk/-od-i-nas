@@ -9,6 +9,17 @@ export function isvalyti(objektas) {
   });
 }
 
+// Jei įrenginys nespėja piešti, po truputį mažina vaizdo raišką (bet ne mažiau kaip 0,75)
+export function kokybe(renderer) {
+  let n = 0, suma = 0;
+  return ms => {
+    if (ms > 1000) return; // kortelė buvo paslėpta arba kraunama
+    suma += ms; if (++n < 10) return;
+    const vid = suma / n, dab = renderer.getPixelRatio(); n = suma = 0;
+    if (vid > 45 && dab > 0.75) renderer.setPixelRatio(Math.max(0.75, dab * 0.75));
+  };
+}
+
 export function sukurtiPerziura(vieta, { kamera = [5, 4, 7], taikinys = [0, 0.8, 0], fonas = 0xdfe6e3, seseliai = true, fov = 45, min = 1.5, max = 40, lubos = 1.52 } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -41,9 +52,10 @@ export function sukurtiPerziura(vieta, { kamera = [5, 4, 7], taikinys = [0, 0.8,
   };
   const stebetojas = new ResizeObserver(dydis);
   stebetojas.observe(vieta); dydis();
+  const tikrinti = kokybe(renderer);
   let pries = performance.now();
   renderer.setAnimationLoop(() => {
-    const t = performance.now(), dt = Math.min((t - pries) / 1000, 0.1); pries = t;
+    const t = performance.now(), dt = Math.min((t - pries) / 1000, 0.1); tikrinti(t - pries); pries = t;
     for (const f of kadrai) f(dt, t / 1000);
     valdymas.update();
     if (plotis) renderer.render(scene, camera);

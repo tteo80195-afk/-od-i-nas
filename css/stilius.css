@@ -80,6 +80,8 @@ h1[tabindex]:focus{outline:none}
 .skyd p{max-width:62ch}
 .pilka{color:var(--pilka)} .maz{font-size:14px}
 @media(min-width:860px){.dalys{grid-template-rows:none;grid-template-columns:minmax(0,1fr) 400px}.skyd{padding:22px 22px 40px;border-left:1px solid var(--linija)}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:859px){.dalys{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(300px,44%)}.demo>header{padding-block:2px}.ispejimas{padding-block:3px;font-size:13px}.skyd{padding:12px 14px 24px}}
+@media(max-height:520px){.svirtis{bottom:20px}.pradzia{padding:14px}.pradzia>div{padding:18px}}
 .antscenos{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
 .antscenos>*{pointer-events:auto}
 .antscenos .mygt{padding:6px 12px;font-size:15px}
@@ -93,6 +95,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--linija);vertical-align:top}
 th{font-weight:600;color:var(--pilka);font-size:14px}
 .sk{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.skyd>*{flex-shrink:0}
 .pran{padding:10px 12px;border-radius:8px;background:var(--zalsva)}
 .pran.blogai{background:var(--blogai-fonas);color:#7c241e}
 .pran.ispeja{background:var(--ispeja-fonas);color:#6b390c}

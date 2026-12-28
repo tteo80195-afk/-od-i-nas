@@ -49,7 +49,24 @@ Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA param
 - Žiedas: STL milimetrais, kiekviena dalis uždara, bet dalys persidengia – sujungti turi meistras; metalo svoris apytikslis.
 - Šaldytuvas: 18 paprastų patiekalų, planas parenkamas paieška, kad pirmiausia būtų suvartota tai, kas greičiausiai genda; skaičiai apytiksliai.
 - Karo chirurgo naktis: visi žmonės išgalvoti, teisingo atsakymo nėra; kiekvienas iš trijų pasirinkimų keičia rytą.
+- IFC: stogu laikoma ir ta perdanga, kurią failas pažymi kaip ROOF; jei pastato nėra kur saugiai ištempti, slankiklio vietoje parodoma, kodėl.
+- Jei įrenginys nespėja piešti (mažiau nei apie 22 kadrai per sekundę), raiška mažinama automatiškai.
+
+## Tobulinimas (08:02–08:12, visiems kartu)
+
+- Centras: pakylos perstatytos, kad telefone matytųsi, pridėti suolai, automatinė raiška, aiškesni pranešimai, kai nėra 3D.
+- IFC: išbandyta su trimis viešais svetimais failais (vienbutis, dvibutis, klinika; į repoziciją nedėti). Vienbutyje sienos, pažymėtos vien pagal padėtį, sutapo su failo pavadinimais (8 išorinės, 5 vidinės).
+- Rūšiavimas: pabaigoje parodo, kiek daugiausia buvo galima išgelbėti ir kokia eile.
+- Telefonas horizontaliai: vaizdas ir valdymas šalia vienas kito.
+
+## Kas nepatikrinta
+
+- Tikri telefonai ir planšetės (bandyta tik naršyklės emuliacija 360, 390 ir 844 px pločiu).
+- Medicinos turinys – mediko nepatikrintas. Kainos, patiekalų kiekiai ir laikai – pavyzdiniai.
+- Žiedo STL – patikrinta tik kompiuteriu, juvelyras jo dar nematė.
 
 ## Kas toliau
 
-1. Kitas pagal eilę: silpniausių demo tobulinimas ir ataskaita
+1. Savininkas peržiūri ir sprendžia, ar kelti į `main`.
+2. Prieš AMALTEA terminą (sausio 27 d.) – IFC skaitytuvą išbandyti su savo pastato failu.
+3. Medicinos demo parodyti medikui, žiedo STL – juvelyrui.
