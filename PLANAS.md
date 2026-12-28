@@ -72,7 +72,7 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 | 5 | Rūšiavimas ir evakavimas | padaryta | 08:55–09:04 |
 | 6 | Prekybos centras | padaryta | 09:05–09:10 |
 | 7 | LT/EN perjungiklis visur | padaryta | 09:11–09:18 |
-| 8 | Kiti demo likusiu laiku | laukia | |
+| 8 | Kiti demo likusiu laiku | padaryta | 09:20–09:38 |
 
 ### 1. IFC skaitytuvas
 
@@ -145,6 +145,22 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 **Silpna.** Perjungus kalbą puslapis įkeliamas iš naujo, todėl pradėtas demo prasideda nuo pradžios. IFC faile esantys elementų vardai neverčiami. Anglų kalbos redaktorius neskaitė. Teisės ar medicinos terminų vertimas nepatikrintas.
 
 **Toliau.** Vertėjo peržiūra prieš paraišką; pridėjus naują tekstą – papildyti žodyną.
+
+### 8. Kiti demo
+
+**Padaryta.**
+- Karo chirurgo naktis: 11 scenų su tikromis žmonių figūromis, palapinė, lietus ir aušra už durų, žibintuvėlis, laikrodis, lietaus garsas (įjungiamas). Pabaigoje galima grįžti prie bet kurio sprendimo.
+- Dronų salonas: kiekvienas dronas rodomas ir darbe, mažoje vietovėje (miškas, miestelis, upė, kalnas), su trimis paspaudžiamais žingsniais. Tik vaizdas, jokių techninių duomenų.
+- Šaldytuvas: atpažįstami produktai, virtuvė, bakstelėjus produktą – kiekis, terminas ir kada jo prireiks; bakstelėjus patiekalą – jo produktai šaldytuve. „Be mėsos / pieno / kiaušinių“, pirkinių sąrašas (kopijuoti, atsisiųsti), šaldytuvas įsimenamas įrenginyje. 24 patiekalai.
+- Žiedas: akmens šviesos lūžis skaičiuojamas briaunoms, 5 pavyzdžiai, blizgus ir matinis paviršius, užrašas viduje, brėžinys meistrui (A4 SVG su tikro dydžio apskritimu), STL metalas – vienas uždaras kūnas.
+- Rankos tikslumas: trys pratimai (linija, siūlės, sekimas), dešinė ir kairė ranka, pažangos kreivė, milimetrai pagal banko kortelę, CSV.
+- Karkasas: pataisyta klaida, dėl kurios lėtame įrenginyje IFC ir sąmatos 3D langas galėjo likti tuščias, kol jo nepaliesi.
+
+**Patikrinta.** Visi penki pereiti 390 px ir kompiuterio dydžiu, lietuviškai ir (šaldytuvas, žiedas, ranka) angliškai, klaidų nėra. Žiedo STL: penkiuose pavyzdžiuose kiekviena briauna turi porą, tūris nuo dalių sumos skiriasi iki 3 % (dalys persidengia). Trikampiai: naktis iki 166 tūkst., salonas iki 91 tūkst., šaldytuvas 62 tūkst., žiedas 32 tūkst.
+
+**Silpna.** Žiedo užrašas į STL neįeina. STL paruošimas šiame kompiuteryje trunka 0,4–2,6 s, telefone gali trukti ilgiau. Šaldytuvo gramai ir terminai pavyzdiniai. Rankos balai sugalvoti, su chirurgais nelyginti.
+
+**Toliau.** Žiedą parodyti juvelyrui, pratimus – chirurgijos dėstytojui.
 
 <!-- etapas2 -->
 
