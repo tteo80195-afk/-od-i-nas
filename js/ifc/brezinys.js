@@ -66,8 +66,8 @@ export function fasadoBrezinys(M, rez, f, pavadinimas) {
   const mat = (su ? hor(xs, apa + tt * 1.9) : '') + hor([sienu.x0, sienu.x1], apa + tt * (su ? 3.7 : 1.9)) + (suY ? ver(ys, x0 - tt * 0.9) : '') + ver([y0, y1], x0 - tt * (suY ? 2.6 : 0.9));
   const zn = a => { // ženklas piešiamas kartu su anga, todėl priekinė siena uždengia ir jį
     if (!a) return ''; const d = Math.min(tx, (a.x1 - a.x0) * 100 / 1.7, (a.y1 - a.y0) * 100 * 0.8); return a.zenklas ? `<text class="zn" font-size="${R(d / 100)}" x="${R((a.x0 + a.x1) / 2)}" y="${R(-(a.y0 + a.y1) / 2 + d / 280)}" text-anchor="middle">${a.zenklas}</text>` : ''; };
-  // Aukštų lygiai dešinėje; per arti vienas kito esantys praleidžiami
-  const lyg = []; for (const a of aukstuLygiai(M, rez)) if (a.y > y0 - 0.3 && a.y < y1 - 0.3 && (!lyg.length || (a.y - lyg.at(-1).y) * 100 > tx * 2.3)) lyg.push({ ...a, pav: a.vardas.length > 20 ? a.vardas.slice(0, 19) + '…' : a.vardas, v: lygioTekstas(a.lygis) });
+  // Aukštų lygiai dešinėje; per arti vienas kito esantys praleidžiami, bet ±0,00 lieka visada
+  const lyg = []; for (const a of aukstuLygiai(M, rez).sort((p, q) => (q.lygis === 0) - (p.lygis === 0))) if (a.y > y0 - 0.3 && a.y < y1 - 0.3 && lyg.every(b => Math.abs(a.y - b.y) * 100 > tx * 2.3)) lyg.push({ ...a, pav: a.vardas.length > 20 ? a.vardas.slice(0, 19) + '…' : a.vardas, v: lygioTekstas(a.lygis) });
   const sv = t => String(t).replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;'), desP = lyg.length ? tx * (1.6 + 0.56 * Math.max(...lyg.map(a => Math.max(a.pav.length * 0.85, a.v.length)))) : tx;
   const lygS = lyg.map(a => { const x = x1 + tt * 0.9, y = -a.y, d = tt * 0.32; return L(x - d * 1.6, y, x + tt * 3.6, y) + `<path class="lyg" d="M${R(x)} ${R(y)}l${R(-d)} ${R(-d * 1.4)}h${R(2 * d)}Z"/><text x="${R(x + d * 1.9)}" y="${R(y - tt * 0.25)}">${a.v}</text><text x="${R(x + d * 1.9)}" y="${R(y + tt * 0.85)}" font-size="${R(tx * 0.85 / 100)}">${sv(a.pav)}</text>`; }).join('');
   const vb = [R(x0) - kr * 1.45, R(-y1) - tx * 2.6, W * 100 + kr * 1.45 + desP, H * 100 + tx * (su ? 7.2 : 5.4)].map(v => Math.round(v)), pav = String(pavadinimas).replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;');
