@@ -203,6 +203,7 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 - Atsisiunčiamame IFC paprastos sienos yra tikri kūnai su angomis, o ne trikampių tinklas. Keturi failai patikrinti „IfcOpenShell“: taisyklių klaidų 0, plotai sutampa (lentelė faile PATIKRA.md).
 - Lentelė „Aukštai“: kiekvieno aukšto fasado plotas, langai ir durys. Paspaudus aukštą rodomas tik jis. Atsisiunčiamame IFC aukštai išlieka.
 - Į pasirinktą išorinę sieną galima pridėti langą, o esamą langą ar duris pašalinti. Kiekiai, sąmata, brėžinys ir IFC failas persiskaičiuoja patys. Jei angos persidengia ar išlenda iš sienos, parodomas įspėjimas. „Atstatyti matmenis“ grąžina pradinius skaičius.
+- „Peržiūrėti abejotinas sienas“: programa po vieną parodo sienas, dėl kurių pati abejoja, o žmogus nusprendžia. Kiek tai padeda, išmatuota PATIKRA.md: dviejuose failuose pataiso viską, dviejuose – mažai.
 - Failų varduose nebeliko raidžių su ženklais, nes dalis naršyklių tokį vardą pakeičia į „download“.
 
 **Silpna.** Brėžinyje nėra kolonų, balkonų ir laiptų. ArchiCAD ir Revit programose failas nebandytas.

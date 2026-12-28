@@ -21,7 +21,7 @@ export default function (vieta) {
   P.camera.far = 1500; P.saule.shadow.mapSize.set(2048, 2048); P.scene.add(kunas(new THREE.CircleGeometry(1, 64), med(0xcdd5cb), [0, -0.03, 0], [-Math.PI / 2, 0, 0]));
   const pagr = P.scene.children.at(-1); pagr.castShadow = false;
   const vaizdas = pastatoVaizdas(P.scene), uzrasai = new THREE.Group(); P.scene.add(uzrasai);
-  let M = null, par = null, rez = null, rezimas = 'atpazinta', paz = null, aukst = null, gyvas = true, laukia = false, bandymas = 0;
+  let M = null, par = null, rez = null, rezimas = 'atpazinta', paz = null, aukst = null, eile = null, gyvas = true, laukia = false, bandymas = 0;
 
   const failas = h('input', { type: 'file', accept: '.ifc,.ifczip,.zip', hidden: true, onchange: () => { if (failas.files[0]) ikelti(failas.files[0]); failas.value = ''; } });
   const busena = h('p.pran', { role: 'status', hidden: true });
@@ -43,7 +43,7 @@ export default function (vieta) {
     busena.hidden = false; busena.className = 'pran'; eiga('Skaitomas pastatas'); ikeltiMyg.disabled = pavyzdMyg.disabled = revitMyg.disabled = true; stabdyti.hidden = false;
     try {
       const naujas = await f(eiga); if (!gyvas || nr !== bandymas) return; naujas.laikas ??= performance.now() - t0;
-      M = naujas; par = pradiniaiPar(); bendra.model = M; bendra.par = par; paz = aukst = null; busena.hidden = true; rodyti();
+      M = naujas; par = pradiniaiPar(); bendra.model = M; bendra.par = par; paz = aukst = eile = null; busena.hidden = true; rodyti();
     } catch (e) { if (nr !== bandymas) return; console.warn(e); if (gyvas) klaida('Pastato atidaryti nepavyko. ' + (e.message || '') + (M ? ' Ankstesnis pastatas liko ekrane.' : '')); }
     baigta();
   }
@@ -54,10 +54,11 @@ export default function (vieta) {
     const k = P.camera.aspect < 1.15 ? 1.75 : 1.2; if (kamera) { P.camera.position.set(r * 0.72 * k, r * 0.55 * k, r * 0.98 * k); P.valdymas.target.set(0, d.y * 0.3, 0); } P.valdymas.maxDistance = r * 6;
     patMyg.hidden = !M.sienos.some(s => s.nesutampa); if (patMyg.hidden && rezimas === 'patikra') { rezimas = 'atpazinta'; rezMyg.nustatyti(rezimas); }
     const sl = (vardas, raktas, pj, max) => pj.tarpas < 0.05 ? h('p.pilka.maz', `${vardas}: ${m(kaMatm[raktas])}. Keisti negalima, nes nėra vietos be langų ir durų, kur pastatą būtų galima ištempti.`) : slankiklis(vardas, { min: -Math.max(0, Math.floor(Math.min(pj.tarpas - 0.1, 3) * 10) / 10), max, step: 0.1, value: par[raktas], rodyti: v => m(kaMatm[raktas] + v), onchange: v => { par[raktas] = v; keista(true); } });
+    const nes = M.sienos.filter(s => s.nesutampa).length, perzM = h('div', nes > 0 && !eile && h('button.mygt', { type: 'button', onclick: pradetiEile }, `Peržiūrėti abejotinas sienas (${nes})`));
     const kaMatm = { ilgis: d.x, plotis: d.z, aukstis: d.y };
     pakeisti(turinys, h('h2', { style: { overflowWrap: 'anywhere' } }, M.vardas), rodikliai,
       h('p.pilka.maz', !M.isor.length ? 'Išorinių sienų neatpažinta. Matmenų keisti nepavyks, bet pastatą galima apžiūrėti.' : M.uzdaras ? 'Išorinė siena – ta, kurią pasiekia lauko oras. Jei programa suklydo, paspausk sieną ir pataisyk.' : 'Pastato kontūras neuždaras, todėl remtasi failo savybe „IsExternal“, o kur jos nėra – padėtimi.'),
-      angosPersp, paaisk, pasirinktas, ataskaita(),
+      angosPersp, paaisk, pasirinktas, perzM, ataskaita(),
       M.isor.length > 0 && [h('h3', 'Pastato matmenys'), sl('Ilgis', 'ilgis', M.px, 6), sl('Plotis', 'plotis', M.pz, 6), sl('Aukštis', 'aukstis', M.py, 2),
         slankiklis('Papildomas fasado sluoksnis', { min: 0, max: 30, step: 1, value: 0, rodyti: v => v + ' cm', onchange: v => { par.sluoksnis = v; keista(); } }),
         h('h3', 'Fasadai'), lentele, auksL, h('div.eile', h('button.mygt', { onclick: () => brezinys() }, 'Fasadų brėžiniai')),
@@ -99,15 +100,24 @@ export default function (vieta) {
   function rodytiAuksta(a) { aukst = a; paz = null; piesti(); skaiciuoti(); rodytiPasirinkta(); }
   const pranesti2 = t => { paaisk.hidden = !t; paaisk.textContent = t ?? ''; };
   function perziureti(o) { paz = o; rez = pritaikyti(M, par); piesti(); skaiciuoti(); rodytiPasirinkta(); }
+  // Abejotinos sienos (padėtis nesutampa su failo savybe) viena po kitos, nuo didžiausio ploto
+  function pradetiEile() { aukst = null; const pl = s => (s.u1 - s.u0) * (s.v1 - s.v0); eile = { s: M.sienos.filter(s => s.nesutampa).sort((a, b) => pl(b) - pl(a)), i: 0, matyta: new Set(), pradzia: rez.kiekiai.fasadasNeto }; rezimas = 'patikra'; rezMyg.nustatyti(rezimas); rodyti(false); eiti(0); }
+  function eiti(i) {
+    const s = eile.s[i]; eile.i = i; eile.matyta.add(s.id); paz = s; const rib = new THREE.Box3(), v = new THREE.Vector3(); for (const p of rez.formos.get(s)) for (let j = 0; j < p.length; j += 3) rib.expandByPoint(v.fromArray(p, j));
+    const c = rib.getCenter(new THREE.Vector3()), d = Math.max(7, (s.u1 - s.u0) * 1.25, (s.v1 - s.v0) * 2) * (P.camera.aspect < 1.15 ? 1.35 : 1); P.valdymas.target.copy(c); P.camera.position.copy(c).addScaledVector(s.n, d).addScaledVector(s.u, d * 0.35); P.camera.position.y += d * 0.45; piesti(); rodytiPasirinkta();
+  }
+  function baigtiEile() { const n = eile.matyta.size, viso = eile.s.length, buvo = eile.pradzia; eile = null; paz = null; rezimas = 'atpazinta'; rezMyg.nustatyti(rezimas); rodyti(); pranesti2(`Peržiūrėta sienų: ${n} iš ${viso}. Fasadas be angų: ${m2(buvo)} → ${m2(rez.kiekiai.fasadasNeto)}.`); }
+  const keistiB = () => h('button.mygt', { type: 'button', onclick: () => { pataisytiSiena(M, paz.id, !paz.isorine, par); const p = paz; rodyti(false); paz = p; keista(); rodytiPasirinkta(); } }, paz.isorine ? 'Tai ne išorinė siena' : 'Tai išorinė siena');
+  const eilesJuosta = () => eile && h('div', { style: { display: 'grid', gap: '8px', borderBottom: '1px solid var(--linija)', paddingBottom: '10px' } }, h('p', h('b', `Abejotina siena ${eile.i + 1} iš ${eile.s.length}`), h('br'), h('span.pilka.maz', 'Faile parašyta viena, o padėtis pastate rodo kita. Apžiūrėk ir nuspręsk.')), paz && h('div.eile', keistiB(), h('span.maz', paz.isorine ? 'Dabar: fasade' : 'Dabar: ne fasade')), h('div.eile', h('button.mygt', { type: 'button', disabled: eile.i === 0, onclick: () => eiti(eile.i - 1) }, 'Ankstesnė'), h('button.mygt.pagr', { type: 'button', disabled: eile.i === eile.s.length - 1, onclick: () => eiti(eile.i + 1) }, 'Kita siena'), h('button.mygt.tekst', { type: 'button', onclick: baigtiEile }, 'Baigti peržiūrą')));
   // Pasirinkto elemento skydelis
   function rodytiPasirinkta() {
     pranesti2('');
-    if (!paz) { pakeisti(pasirinktas, M?.isor.length ? h('p.pran', 'Paspausk langą, duris ar sieną, kad pamatytum ir pakeistum matmenis.') : null); return; }
+    if (!paz) { pakeisti(pasirinktas, eilesJuosta(), M?.isor.length ? h('p.pran', 'Paspausk langą, duris ar sieną, kad pamatytum ir pakeistum matmenis.') : null); return; }
     const i = rez.info.get(paz.id), pav = { siena: paz.isorine ? 'Išorinė siena' : 'Vidinė siena', sklypoSiena: 'Sklypo siena', stiklas: 'Stiklo fasadas', kita: 'Kita pastato dalis', sklypas: 'Sklypas', langas: 'Langas', durys: 'Durys', stogas: 'Stogas', perdanga: 'Perdanga' }[paz.rusis];
     const dal = [h('div.eile', { style: { justifyContent: 'space-between' } }, h('h3', pav), h('button.mygt.tekst', { onclick: () => { paz = null; piesti(); rodytiPasirinkta(); } }, 'Atžymėti'))];
     if (paz.vardas) dal.push(h('p.pilka.maz', { style: { overflowWrap: 'anywhere' } }, paz.vardas));
     if ((paz.rusis === 'siena' || paz.rusis === 'sklypoSiena' || paz.rusis === 'stiklas') && i) dal.push(h('table', [i.ilgis != null && ['Ilgis', m(i.ilgis)], ['Aukštis', m(i.aukstis)], i.storis != null && ['Storis', m(i.storis)], ['Plotas be angų', m2(i.neto)], M.uzdaras && ['Matoma iš lauko', skaicius(Math.round(paz.lauke * 100)) + ' %'], paz.savybe != null && ['Failo savybė', paz.savybe ? 'išorinė' : 'vidinė']].filter(Boolean).map(([a, b]) => h('tr', h('td', a), h('td.sk', b)))),
-      h('button.mygt', { onclick: () => { pataisytiSiena(M, paz.id, !paz.isorine, par); const p = paz; rodyti(false); paz = p; keista(); rodytiPasirinkta(); } }, paz.isorine ? 'Tai ne išorinė siena' : 'Tai išorinė siena'),
+      !eile && keistiB(),
       paz.rusis === 'siena' && paz.isorine && paz.taisoma && h('button.mygt', { onclick: () => { const o = pridetiLanga(M, paz, par); if (o) { par.angos.set(o.id, {}); perziureti(o); } else pranesti2('Šioje sienoje vietos naujam langui nėra.'); } }, 'Pridėti langą'));
     else if (i && paz.siena?.taisoma) {
       const s = rez.info.get(paz.siena.id), k = () => { let q = par.angos.get(paz.id); if (!q) par.angos.set(paz.id, q = {}); return q; }, ang = i.pradzia, W = ang.u1 - ang.u0, H = ang.v1 - ang.v0, kitos = M.angos.filter(o => o !== paz && o.rusis === paz.rusis && o.isorine === paz.isorine && Math.abs((o.a.u1 - o.a.u0) - (paz.a.u1 - paz.a.u0)) < 0.02 && Math.abs((o.a.v1 - o.a.v0) - (paz.a.v1 - paz.a.v0)) < 0.02);
@@ -118,7 +128,7 @@ export default function (vieta) {
         kitos.length > 0 && h('button.mygt', { onclick: () => { const q = k(); for (const o of kitos) par.angos.set(o.id, { ...(par.angos.get(o.id) || {}), w: q.w, h: q.h }); keista(); } }, `Tokį dydį ir kitoms ${paz.rusis === 'langas' ? 'langams' : 'durims'} (${kitos.length})`.replace('kitoms langams', 'kitiems langams')),
         galimaSalinti(M, paz) && h('button.mygt', { onclick: () => { const L = paz.rusis === 'langas'; pasalintiAnga(M, paz, par); perziureti(null); pranesti2(L ? 'Langas pašalintas, siena užmūryta. Grąžinti galima mygtuku „Atstatyti matmenis“.' : 'Durys pašalintos, siena užmūryta. Grąžinti galima mygtuku „Atstatyti matmenis“.'); } }, paz.rusis === 'langas' ? 'Pašalinti langą' : 'Pašalinti duris'));
     } else if (i?.w) dal.push(h('p.pilka', `Plotis ${m(i.w)}, aukštis ${m(i.h)}. ${paz.siena ? 'Šios sienos forma sudėtinga, todėl angos čia keisti negalima.' : 'Anga nepriskirta sienai, todėl jos keisti negalima.'}`));
-    pakeisti(pasirinktas, h('div', { style: { display: 'grid', gap: '8px', padding: '12px', border: '1px solid var(--linija)', borderRadius: '10px' } }, dal));
+    pakeisti(pasirinktas, h('div', { style: { display: 'grid', gap: '8px', padding: '12px', border: '1px solid var(--linija)', borderRadius: '10px' } }, eilesJuosta(), dal));
   }
   // Fasadų brėžiniai su matmenimis ir langų bei durų žiniaraštis
   function brezinys(f = Object.keys(rez.kiekiai.fasadai).sort()[0]) {

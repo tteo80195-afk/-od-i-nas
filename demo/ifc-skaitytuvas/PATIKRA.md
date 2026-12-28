@@ -92,6 +92,19 @@ Stulpelis „parapetas ar liukas“ – žemos sienelės ant stogo. Jos pavadint
 
 Viename faile (ys_Ifc4_Revit_ARC.ifc) po pataisos atsirado viena nauja klaida: 2 m² vidinė siena laikoma išorine.
 
+### Ar padeda žmogaus peržiūra
+
+Skaitytuvas gali po vieną parodyti sienas, kurių padėtis nesutampa su failo savybe „IsExternal“, pradėdamas nuo didžiausių. Išmatuota, kiek klaidų (pagal pavadinimus) taip pagautų žmogus:
+
+| Failas | Sienų, iš viso | Klaidų | Nesutampančių sienų | Klaidų tarp 10 / 20 / 40 didžiausių |
+|---|---|---|---|---|
+| dental_clinic.ifc | 1080 | 9 (201 m²) | 9 | 9 / 9 / 9 |
+| os_Jesse.1.ifc | 160 | 15 (343 m²) | 15 | 10 / 15 / 15 |
+| ISSUE_068_ARK_NUS_skolebygg.ifc | 1057 | 35 (347 m²) | 168 | 1 / 2 / 6 |
+| schependomlaan.ifc | 883 | 44 (137 m²) | 191 | 0 / 2 / 3 |
+
+Taigi dviejuose failuose peržiūrėjus kelias sienas pataisoma viskas, o kituose dviejuose nauda maža: ten pati savybė netiksli, todėl nesutampančių sienų per daug. Failuose be šios savybės peržiūros nėra. Bandyta ir kita idėja – rodyti tik iš dalies iš lauko matomas sienas. Ji atmesta: tarp jų buvo 4 iš 104 klaidų.
+
 ## Sklypo sienos
 
 Tvoros ir atraminės sienos, prie kurių iš abiejų pusių yra laukas ir virš kurių nėra stogo, dabar sudedamos į atskirą grupę „sklypo sienos“. Į fasado plotą ir sąmatą jos nepatenka. Atpažinus klaidingai, sieną galima vienu mygtuku grąžinti į fasadą.
