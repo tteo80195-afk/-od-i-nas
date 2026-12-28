@@ -3,7 +3,7 @@ import { t } from '../../js/kalba.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
-import { h, pakeisti, pasirinkimas, slankiklis, skaicius, maziauJudesio } from '../../js/ui.js';
+import { h, pakeisti, pasirinkimas, slankiklis, skaicius, maziauJudesio, issaugotiFaila } from '../../js/ui.js';
 import { sukurtiPerziura, kunas, med, isvalyti } from '../../js/scena.js';
 import { akmensKunas, akmensMedziaga } from './akmuo.js';
 import { juostosLaukas, kapsulesLaukas, ziedelioLaukas, apgaubti, uzdaras } from './vientisas.js';
@@ -74,7 +74,7 @@ export default function (vieta) {
   function akmensValdymas() {
     pakeisti(akmensDalis, p.forma !== 'nera' && [slankiklis('Akmens dydis', { min: 3, max: 9, step: 0.5, value: p.akmDydis, rodyti: v => skaicius(v, 1) + ' mm', onchange: v => { p.akmDydis = v; keista(); } }), pasirinkimas(Object.entries(AKMENYS).map(([k, v]) => [k, v[0]]), p.akmuo, v => { p.akmuo = v; keista(); }, 'Akmens spalva'), pasirinkimas([[4, '4 kojelės'], [6, '6 kojelės']], p.kojeles, v => { p.kojeles = v; keista(); }, 'Kojelių skaičius')]);
   }
-  const siusti = (d, v, t) => { const u = URL.createObjectURL(new Blob([d], { type: t })); h('a', { href: u, download: v }).click(); setTimeout(() => URL.revokeObjectURL(u), 3000); };
+  const siusti = (d, v, t) => issaugotiFaila(v, d, t);
   const vard = () => `ziedas-${p.dydis}-${p.profilis}`;
   function vientisas() { const rv = p.dydis / Math.PI / 2, R = rv + p.storis * 1.5 + 0.5, y1 = p.forma === 'nera' ? R : rv + p.storis + p.akmDydis * 1.1 + 1.6, z1 = Math.max(p.plotis / 2, p.storis, p.forma === 'nera' ? 0 : p.akmDydis * 0.75) + 1.1; return apgaubti(laukai, [[-R, -R, -z1], [R, y1, z1]], 0.13); }
   function stl(suAkmeniu) { const g = new THREE.Group(); g.add(new THREE.Mesh(vientisas())); if (suAkmeniu) for (const m of akmGr.children) { const c = new THREE.Mesh(m.geometry); c.position.copy(m.position); g.add(c); } g.rotation.x = Math.PI / 2; g.updateMatrixWorld(true); const d = new STLExporter().parse(g, { binary: true }); g.children[0].geometry.dispose(); return d; }

@@ -1,6 +1,6 @@
 // IFC skaitytuvas: įkelti pastatą, pamatyti atpažintą fasadą ir keisti jo matmenis.
 import * as THREE from 'three';
-import { h, pakeisti, slankiklis, pasirinkimas, skaicius } from '../../js/ui.js';
+import { h, pakeisti, slankiklis, pasirinkimas, skaicius, issaugotiFaila } from '../../js/ui.js';
 import { sukurtiPerziura, med, kunas, etikete } from '../../js/scena.js';
 import { atidaryti, nutraukti, gautiPavyzdi, pritaikyti, pradiniaiPar, pataisytiSiena, bendra } from '../../js/ifc/modelis.js';
 import { pastatoVaizdas, STILIAI } from '../../js/ifc/vaizdas.js';
@@ -21,7 +21,7 @@ export default function (vieta) {
   const vaizdas = pastatoVaizdas(P.scene), uzrasai = new THREE.Group(); P.scene.add(uzrasai);
   let M = null, par = null, rez = null, rezimas = 'atpazinta', paz = null, gyvas = true, laukia = false, bandymas = 0;
 
-  const failas = h('input', { type: 'file', accept: '.ifc,.ifczip', hidden: true, onchange: () => { if (failas.files[0]) ikelti(failas.files[0]); failas.value = ''; } });
+  const failas = h('input', { type: 'file', accept: '.ifc,.ifczip,.zip', hidden: true, onchange: () => { if (failas.files[0]) ikelti(failas.files[0]); failas.value = ''; } });
   const busena = h('p.pran', { role: 'status', hidden: true });
   const ikeltiMyg = h('button.mygt.pagr', { onclick: () => failas.click() }, 'Įkelti savo IFC');
   const pavyzdMyg = h('button.mygt', { onclick: () => krauti(() => gautiPavyzdi()) }, 'Mūsų pavyzdys'), revitMyg = h('button.mygt', { title: 'Viešas pavyzdys iš bim-whale-ifc-samples, MIT licencija', onclick: () => krauti(p => gautiPavyzdi('viesas-pavyzdys-revit.ifc', 'Viešas Revit pavyzdys', p)) }, 'Revit pavyzdys'), stabdyti = h('button.mygt', { hidden: true, onclick: () => { bandymas++; nutraukti(); baigta(); busena.hidden = true; } }, 'Nutraukti');
@@ -113,10 +113,9 @@ export default function (vieta) {
   function csv() {
     const s = x => String(x.toFixed(3)).replace('.', EN ? '.' : ','), e = [versti('Tipas;Pavadinimas;Fasadas;Plotis_ilgis_m;Aukstis_m;Plotas_be_angu_m2').replaceAll(';', SK)], tv = t => `"${String(t || '').replaceAll('"', '""').replace(/^[=+\-@]/, "'$&")}"`;
     for (const w of M.isor) { const i = rez.info.get(w.id); e.push([versti('Siena'), tv(w.vardas), w.fasadas, i.ilgis == null ? '' : s(i.ilgis), s(i.aukstis), s(i.neto)].join(SK)); for (const o of w.angos) { if (o.dubliuota) continue; const j = rez.info.get(o.id); e.push([versti(o.rusis === 'langas' ? 'Langas' : 'Durys'), tv(o.vardas), w.fasadas, s(j.w), s(j.h), s(j.w * j.h)].join(SK)); } }
-    siusti('fasado-matmenys.csv', '\ufeff' + e.join('\r\n'), 'text/csv;charset=utf-8');
+    issaugotiFaila('fasado-matmenys.csv', '\ufeff' + e.join('\r\n'), 'text/csv;charset=utf-8');
   }
-  const ifc = () => siusti('pakeistas-' + M.vardas.replace(/\.ifc(zip)?$/i, '').replace(/[^\p{L}\d_-]+/gu, '-') + '.ifc', ifcTekstas(M, rez), 'application/x-step');
-  function siusti(vardas, turinys, type) { const u = URL.createObjectURL(new Blob([turinys], { type })); h('a', { href: u, download: vardas }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+  const ifc = () => issaugotiFaila('pakeistas-' + M.vardas.replace(/\.ifc(zip)?$/i, '').replace(/[^\p{L}\d_-]+/gu, '-') + '.ifc', ifcTekstas(M, rez), 'application/x-step');
   // Paspaudimas ant elemento
   const drobe = P.renderer.domElement, sp = new THREE.Raycaster(); let pr = null;
   drobe.addEventListener('pointerdown', e => { pr = [e.clientX, e.clientY]; });

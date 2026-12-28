@@ -36,3 +36,23 @@ export function pasirinkimas(variantai, pradinis, onchange, etikete) {
 export const skaicius = (n, d = 0) => n.toLocaleString(VIETA, { minimumFractionDigits: d, maximumFractionDigits: d });
 export const eurai = n => skaicius(n, 0) + ' €';
 export const maziauJudesio = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Failo išsaugojimas. Privačioje claude.ai peržiūroje įprastas atsisiuntimas uždraustas, ten naudojamas jos langas;
+// jis nepriima .ifc plėtinio, todėl toks failas supakuojamas į .zip.
+const perziura = window.claude?.use?.('downloads').catch(() => null);
+export async function issaugotiFaila(vardas, turinys, type) {
+  let data = new Blob([turinys], { type }); const d = perziura && await Promise.race([perziura, new Promise(r => setTimeout(r, 3000, null))]);
+  if (d) {
+    if (/\.ifc$/i.test(vardas)) { data = await zip(vardas, data); vardas = vardas.replace(/\.ifc$/i, '.zip'); }
+    try { await d.save({ filename: vardas, data }); } catch (e) { console.warn('Failas neišsaugotas:', e?.code ?? e); } return;
+  }
+  const u = URL.createObjectURL(data); h('a', { href: u, download: vardas }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+export async function zip(vardas, blob) {
+  const zali = new Uint8Array(await blob.arrayBuffer()), sp = new Uint8Array(await new Response(blob.stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()), v = new TextEncoder().encode(vardas);
+  const L = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n; }); let crc = -1; for (const b of zali) crc = L[(crc ^ b) & 255] ^ crc >>> 8;
+  const dalis = n => new DataView(new ArrayBuffer(n)), bendra = (b, p) => { [[0, 20], [2, 0x800], [4, 8], [6, 0], [8, 33]].forEach(([o, x]) => b.setUint16(p + o, x, true)); b.setUint32(p + 10, crc ^ -1, true); b.setUint32(p + 14, sp.length, true); b.setUint32(p + 18, zali.length, true); b.setUint16(p + 22, v.length, true); };
+  const a = dalis(30), c = dalis(46), e = dalis(22); a.setUint32(0, 0x04034b50, true); bendra(a, 4); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); bendra(c, 6);
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, 1, true); e.setUint16(10, 1, true); e.setUint32(12, 46 + v.length, true); e.setUint32(16, 30 + v.length + sp.length, true);
+  return new Blob([a, v, sp, c, v, e], { type: 'application/zip' });
+}

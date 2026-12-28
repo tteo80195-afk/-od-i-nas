@@ -1,7 +1,7 @@
 // Rankos tikslumas: trys pratimai (linija, siūlės, sekimas), judesio kreivė, balas ir pažanga. Balo formulės – tik pavyzdys.
 import { t as versk } from '../../js/kalba.js';
 import { padelis, irankis, siule } from './laukas.js';
-import { h, pakeisti, pasirinkimas, slankiklis, skaicius, maziauJudesio } from '../../js/ui.js';
+import { h, pakeisti, pasirinkimas, slankiklis, skaicius, maziauJudesio, issaugotiFaila } from '../../js/ui.js';
 
 const N = 400, FORMOS = {
   pjuvis: ['Tiesi', t => [0.12 + 0.76 * t, 0.5]],
@@ -120,7 +120,7 @@ export default function (vieta) {
     const sk = eil.filter(([, v]) => v.length > 1).map(([r, v]) => { const d = v.at(-1).balas - v[0].balas; return h('p.pilka', h('span', RANKOS[r][0]), ': ', h('span', d === 0 ? 'balas nepakito' : d > 0 ? `balas pakilo ${d}` : `balas nukrito ${-d}`), '.'); });
     return h('div', h('h3', 'Pažanga'), eil.length > 1 && h('p.legenda', eil.map(([r]) => h('span', h('i', { style: { background: RANKOS[r][1] } }), RANKOS[r][0]))), S('svg', { viewBox: `0 0 ${w} ${a}`, style: 'width:100%;display:block', role: 'img', 'aria-label': versk('Pažanga') }, ...el), sk);
   }
-  function csv() { const q = v => /[;"\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v, d = (v, n) => v == null ? '' : skaicius(v, n), e = [['Data', 'Pratimas', 'Linija', 'Plotis', 'Ranka', 'Laikas, s', 'Vidutinė paklaida', 'Didžiausia paklaida', 'Matas', 'Balas'].map(x => versk(x)), ...kartai.map(k => [new Date(k.kada).toLocaleString('sv'), versk(PRATIMAI[k.pratimas][0]), k.forma ? versk(FORMOS[k.forma][0]) : '', versk(PLOCIAI[k.plotis][0]), versk(RANKOS[k.ranka][0]), d(k.trukme, 1), d(k.vid / (k.mm || 1), 2), d(k.did / (k.mm || 1), 2), k.mm ? 'mm' : 'px', k.balas])]; const u = URL.createObjectURL(new Blob(['\ufeff' + e.map(x => x.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); h('a', { href: u, download: versk('rankos-bandymai') + '.csv' }).click(); setTimeout(() => URL.revokeObjectURL(u), 3000); }
+  function csv() { const q = v => /[;"\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v, d = (v, n) => v == null ? '' : skaicius(v, n), e = [['Data', 'Pratimas', 'Linija', 'Plotis', 'Ranka', 'Laikas, s', 'Vidutinė paklaida', 'Didžiausia paklaida', 'Matas', 'Balas'].map(x => versk(x)), ...kartai.map(k => [new Date(k.kada).toLocaleString('sv'), versk(PRATIMAI[k.pratimas][0]), k.forma ? versk(FORMOS[k.forma][0]) : '', versk(PLOCIAI[k.plotis][0]), versk(RANKOS[k.ranka][0]), d(k.trukme, 1), d(k.vid / (k.mm || 1), 2), d(k.did / (k.mm || 1), 2), k.mm ? 'mm' : 'px', k.balas])]; issaugotiFaila(versk('rankos-bandymai') + '.csv', '\ufeff' + e.map(x => x.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8'); }
   let matAtv = false; function matas() { // tikras dydis pagal banko kortelę (trumpasis kraštas 54 mm)
     const j = h('div.kortele-mm', { style: { width: (mm || 3.78) * 54 + 'px' } }), sl = slankiklis('Juostos ilgis', { min: 120, max: 460, value: Math.round((mm || 3.78) * 54), rodyti: () => '', onchange: v => { mm = v / 54; j.style.width = v + 'px'; irasyti(); } });
     return h('details', { open: matAtv, ontoggle: e => { matAtv = e.target.open; } }, h('summary', 'Rodyti milimetrais'), h('p.pilka', 'Pridėk prie juostos banko kortelę trumpuoju kraštu ir sulygink ilgį.'), j, sl, mm ? h('button.mygt', { onclick: () => { mm = 0; irasyti(); rodyti(); } }, 'Vėl rodyti taškais') : null);

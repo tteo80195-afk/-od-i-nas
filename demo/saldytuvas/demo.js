@@ -1,7 +1,7 @@
 // Šaldytuvo likučiai: savaitės valgiaraštis iš to, kas jau yra, ir kiek maisto neišmesta.
 import * as THREE from 'three';
 import { t } from '../../js/kalba.js';
-import { h, pakeisti, slankiklis, skaicius } from '../../js/ui.js';
+import { h, pakeisti, slankiklis, skaicius, issaugotiFaila } from '../../js/ui.js';
 import { sukurtiPerziura, med, kunas, deze, cilindras, grupe, apvaliDeze, sulieti, etikete, isvalyti } from '../../js/scena.js';
 import { PRODUKTAI, spintele } from './produktai.js';
 
@@ -92,7 +92,7 @@ export default function (vieta) {
   }
   const prekes = () => Object.entries(rez.pirkti).sort((a, b) => b[1] - a[1]).map(([k, g]) => [k, Math.ceil(g / 50) * 50]), isSpint = () => ['aliejus', 'druska', ...new Set(planas.map(p => PATIEKALAI[p][2]).filter(Boolean))];
   const sarasas = () => [t('Pirkinių sąrašas'), '', ...prekes().map(([k, g]) => `- ${t(did(k))}: ${kg(g)}`), '', t('Pasitikrink spintelėje') + ': ' + isSpint().map(x => t(x)).join(', ')].join('\n');
-  function siusti() { const u = URL.createObjectURL(new Blob([sarasas().replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' })); h('a', { href: u, download: t('pirkiniu-sarasas') + '.txt' }).click(); setTimeout(() => URL.revokeObjectURL(u), 3000); }
+  function siusti() { issaugotiFaila(t('pirkiniu-sarasas') + '.txt', sarasas().replace(/\n/g, '\r\n'), 'text/plain;charset=utf-8'); }
   function rodyti() {
     const y = skyd.scrollTop, greit = Object.keys(sand).filter(k => sand[k].d < 7 && sand[k].g > 0), gv = greit.reduce((s, k) => s + sand[k].g, 0), gs = greit.reduce((s, k) => s + rez.sun[k], 0), lieka = greit.filter(k => sand[k].g - rez.sun[k] > sand[k].g * 0.08), pirk = prekes();
     const juosta = slankiklis('Kaip atrodys šaldytuvas', { min: 0, max: 7, value: diena, rodyti: d => d ? DIENOS[d - 1] + ', vakare' : 'Dabar', onchange: d => { diena = d; if (zymi?.valgis != null) { zymi = null; skyd.querySelectorAll('.valgis').forEach(e => e.setAttribute('aria-pressed', false)); } piesti(); } });

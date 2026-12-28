@@ -1,6 +1,6 @@
 // Sąmata iš pastato modelio: kiekiai iš IFC, kainos pavyzdinės ir keičiamos.
 import * as THREE from 'three';
-import { h, pakeisti, pasirinkimas, skaicius, eurai } from '../../js/ui.js';
+import { h, pakeisti, pasirinkimas, skaicius, eurai, issaugotiFaila } from '../../js/ui.js';
 import { sukurtiPerziura, med, kunas } from '../../js/scena.js';
 import { atidaryti, nutraukti, gautiPavyzdi, pritaikyti, pradiniaiPar, bendra } from '../../js/ifc/modelis.js';
 import { pastatoVaizdas, STILIAI } from '../../js/ifc/vaizdas.js';
@@ -23,7 +23,7 @@ export default function (vieta) {
   const saugoti = () => { try { Object.keys(kainos).length || savos.length ? localStorage.setItem(RAKTAS, JSON.stringify({ kainos, savos })) : localStorage.removeItem(RAKTAS); } catch { /* privatus langas */ } atst.hidden = !Object.keys(kainos).length; };
 
   const busena = h('p.pran', { role: 'status', hidden: true }), turinys = h('div', { style: { display: 'contents' } });
-  const failas = h('input', { type: 'file', accept: '.ifc,.ifczip', hidden: true, onchange: () => { if (failas.files[0]) ikelti(failas.files[0]); failas.value = ''; } });
+  const failas = h('input', { type: 'file', accept: '.ifc,.ifczip,.zip', hidden: true, onchange: () => { if (failas.files[0]) ikelti(failas.files[0]); failas.value = ''; } });
   const kainuF = h('input', { type: 'file', accept: '.csv,text/csv', hidden: true, onchange: async () => { const f = kainuF.files[0]; kainuF.value = ''; if (f) ikeltiKainas(await f.text()); } });
   const krMyg = [h('button.mygt', { onclick: () => failas.click() }, 'Įkelti IFC'), h('button.mygt', { onclick: () => krauti(p => gautiPavyzdi(undefined, undefined, p)) }, 'Mūsų pavyzdys'), h('button.mygt', { title: 'Viešas pavyzdys iš bim-whale-ifc-samples, MIT licencija', onclick: () => krauti(p => gautiPavyzdi('viesas-pavyzdys-revit.ifc', 'Viešas Revit pavyzdys', p)) }, 'Revit pavyzdys')], stab = h('button.mygt', { hidden: true, onclick: () => { bandymas++; nutraukti(); baigta(); busena.hidden = true; } }, 'Nutraukti');
   const atst = h('button.mygt', { hidden: !Object.keys(kainos).length, onclick: () => { kainos = {}; saugoti(); lentele(); } }, 'Grąžinti pavyzdines kainas');
@@ -95,7 +95,7 @@ export default function (vieta) {
   }
   // CSV: kablelis dešimtainėms, kabliataškis tarp stulpelių – taip failą teisingai atidaro lietuviška skaičiuoklė
   const n = (x, d = 2) => x == null ? '' : x.toFixed(d).replace('.', EN ? '.' : ','), tv = t => `"${String(t ?? '').replaceAll('"', '""').replace(/^[=+\-@]/, "'$&")}"`;
-  const siusti = (vardas, eilutes) => { const u = URL.createObjectURL(new Blob(['\ufeff' + eilutes.filter(x => x !== false).join('\r\n')], { type: 'text/csv;charset=utf-8' })); h('a', { href: u, download: vardas }).click(); setTimeout(() => URL.revokeObjectURL(u), 2000); };
+  const siusti = (vardas, eilutes) => issaugotiFaila(vardas, '\ufeff' + eilutes.filter(x => x !== false).join('\r\n'), 'text/csv;charset=utf-8');
   function csv() {
     const e = eil().filter(x => !be.has(x.d.id)), q = suma(e);
     siusti('pavyzdine-samata.csv', [versti('PAVYZDINĖ SĄMATA – kainos pavyzdinės, ne pasiūlymas').replaceAll(EN ? ',' : '\0', ''), versti('Pastatas') + SK + tv(versti(M.vardas)), '', csvEil('Kodas;Grupė;Darbo pavadinimas;Vnt.;Kiekis;Medžiaga EUR;Darbas EUR;Vieneto kaina EUR;Suma EUR;Kiekis iš modelio;Iš ko suskaičiuota'),

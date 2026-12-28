@@ -74,7 +74,7 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 | 7 | LT/EN perjungiklis visur | padaryta | 09:11–09:18 |
 | 8 | Kiti demo likusiu laiku | padaryta | 09:20–09:38 |
 | 9 | Peržiūros pastabos A–K | padaryta | 09:38–10:13 |
-| 10 | Privati peržiūra savininkui (L) | laukia | |
+| 10 | Privati peržiūra savininkui (L) | padaryta, atnaujinama | 10:12–10:21 |
 | 11 | IFC ir treniruoklio gilinimas | laukia | |
 
 ### 1. IFC skaitytuvas
@@ -186,6 +186,14 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 **Silpna.** Sklypo sienos atpažįstamos tik ten, kur faile yra stogas ar perdanga. Vis dar praleidžiamos 57 išorinės sienos. Išvalius naršyklės duomenis, dingsta ir mokinių bandymai; kelių įrenginių sujungti dar negalima.
 
 **Toliau.** Privati peržiūra savininkui, kelių įrenginių suvestinių sujungimas per CSV, lenktos tvoros.
+
+### 10. Privati peržiūra savininkui
+
+**Padaryta.** Iš šios šakos failų sukurta privati claude.ai peržiūra, matoma tik savininkui. Kopiją paruošia `irankiai/perziura.sh`. GitHub Pages neįjungta.
+
+**Patikrinta** vietiniame claude.ai peržiūros lango atitikmenyje: centras, vaikščiojimas, pavyzdinis ir savas IFC failas, LT/EN, atsisiuntimai. Pačios nuorodos iš savininko telefono ar kompiuterio atidaryti negalėjau.
+
+**Skiriasi nuo paprasto puslapio.** Peržiūra neatiduoda `.ifc` failų, todėl kopijoje pavyzdžiai vadinasi `.ifc.txt`, o pakeistas pastatas atsisiunčiamas kaip ZIP. Prieš kiekvieną didesnį atsisiuntimą klausiama leidimo. Mokinių bandymai ir kainos ten saugomi atskirai nuo paprasto puslapio.
 
 <!-- etapas2 -->
 
