@@ -1037,7 +1037,6 @@ Pagalba atvyko => Help has arrived
 gyvas => alive
 gyvi => alive
 spalva pagal demo taisykles => colour matches the demo rules
-suteikta pagalba => treated
 Geriau pagal šio demo taisykles nebūtų pavykę. => Under the rules of this demo it could not have gone better.
 Pagal šio demo taisykles buvo galima išgelbėti {} iš 12. => Under the rules of this demo {} of 12 could have been saved.
 Kas vyko per 40 minučių => What happened over the 40 minutes

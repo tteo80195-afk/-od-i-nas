@@ -111,7 +111,7 @@ export default function (vieta) {
     const visi = bandymai(); visi[sit] = [...(Array.isArray(visi[sit]) ? visi[sit] : []), [gyvi, tiksl, b.zm.filter(z => z.padeta).length]].slice(-6); atmintis = visi; try { localStorage.setItem(RAKTAS, JSON.stringify(visi)); } catch { /* privatus langas */ } const mano = visi[sit];
     const kasBuvo = z => { const p = b.darbai.filter(d => d.tipas === 'padeti' && d.nuo < z.mireT); return `Mirė ${z.mireT} min. ` + (!z.apziuretas ? 'Liko neapžiūrėtas.' : p.length ? 'Iki tol pagalba teikta: ' + p.map(d => VARDAI[d.i]).join(', ') + '.' : 'Iki tol pagalba niekam nepradėta.'); };
     pakeisti(skyd, h('h2', 'Pagalba atvyko'),
-      h('div.rodikliai', h('div', h('b', `${gyvi} iš 12`), h('span', zodis(gyvi, 'gyvas', 'gyvi', 'gyvų'))), h('div', h('b', `${tiksl} iš 12`), h('span', 'spalva pagal demo taisykles')), h('div', h('b', String(b.zm.filter(z => z.padeta).length)), h('span', 'suteikta pagalba'))),
+      h('div.rodikliai', h('div', h('b', `${gyvi} iš 12`), h('span', zodis(gyvi, 'gyvas', 'gyvi', 'gyvų'))), h('div', h('b', `${tiksl} iš 12`), h('span', 'spalva pagal demo taisykles')), h('div', h('b', String(b.zm.filter(z => z.padeta).length)), h('span', 'padėta'))),
       h('p.pran', gyvi >= g.gyvi ? 'Geriau pagal šio demo taisykles nebūtų pavykę.' : `Pagal šio demo taisykles buvo galima išgelbėti ${g.gyvi} iš 12.`),
       h('h3', 'Kas vyko per 40 minučių'), eigosDiagrama(b, gyvi < g.gyvi ? g.b : null, VARDAI, PABAIGA),
       galejo.length ? h('div', h('h3', 'Kam nespėta padėti'), h('table', galejo.map(z => h('tr', h('td', h('b', VARDAI[z.i]), h('br'), z.z), h('td', kasBuvo(z)))))) : h('p', 'Visi, kuriuos dar buvo galima išgelbėti, sulaukė pagalbos.'),
