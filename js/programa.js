@@ -54,8 +54,9 @@ async function rodytiDemo(d) {
   const mano = ++eile;
   const turinys = h('div.demo-turinys', h('p.kraunama', 'Kraunama…'));
   const atgal = h('button.mygt.tekst', { 'aria-label': 'Atgal į parduotuvę', onclick: () => { location.hash = iejo || !centras ? '' : 'sarasas'; } }, '← Atgal');
-  pakeisti(langas, h('div.demo', h('header', atgal, h('h1', d.vardas)), d.ispejimas && h('p.ispejimas', { role: 'note' }, d.ispejimas), turinys));
-  atgal.focus({ preventScroll: true });
+  const antr = h('h1', { tabIndex: -1 }, d.vardas);
+  pakeisti(langas, h('div.demo', h('header', atgal, antr), d.ispejimas && h('p.ispejimas', { role: 'note' }, d.ispejimas), turinys));
+  antr.focus({ preventScroll: true });
   try {
     const modulis = await import(`../demo/${d.id}/demo.js`);
     if (mano !== eile) return;

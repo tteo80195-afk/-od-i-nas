@@ -66,4 +66,15 @@ export function kunas(geometrija, medziaga, [x, y, z] = [0, 0, 0], [rx, ry, rz] 
 export const deze = (w, a, g, m, p, r) => kunas(new THREE.BoxGeometry(w, a, g), m, p, r);
 export const cilindras = (r1, r2, a, m, p, r, n = 20) => kunas(new THREE.CylinderGeometry(r1, r2, a, n), m, p, r);
 export const rutulys = (r, m, p) => kunas(new THREE.SphereGeometry(r, 24, 16), m, p);
-export const grupe = (...vaikai) => { const g = new THREE.Group(); g.add(...vaikai); return g; };
+export const grupe = (...vaikai) => { const g = new THREE.Group(); if (vaikai.length) g.add(...vaikai); return g; };
+// Užrašas erdvėje, visada atsuktas į žiūrovą
+export function etikete(tekstas, { dydis = 1, spalva = '#1d2b2b', fonas = '#f8faf9' } = {}) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), srf = '620 44px Commissioner, sans-serif';
+  g.font = srf; c.width = Math.ceil(g.measureText(tekstas).width) + 44; c.height = 72;
+  g.font = srf; g.fillStyle = fonas; g.beginPath(); g.roundRect(0, 0, c.width, 72, 16); g.fill();
+  g.fillStyle = spalva; g.textBaseline = 'middle'; g.fillText(tekstas, 22, 38);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, fog: false }));
+  s.scale.set(c.width / 72 * dydis, dydis, 1); s.renderOrder = 9;
+  return s;
+}

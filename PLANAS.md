@@ -17,8 +17,8 @@ užeina į vidų ir ant pakylų apžiūri bei išbando produktų demo. Tai demon
 
 | Eilė | Nr. | Parduotuvė | Demo | Aplankas | Būsena | Laikas (UTC) | Truko |
 |---|---|---|---|---|---|---|---|
-| 0 | – | – | Centro karkasas | `js/`, `css/` | veikia | 07:32–07:39 | 7 min |
-| 1 | 2 | Gynyba | „Teo Shahedas“ | `demo/teo-shahedas` | laukia | | |
+| 0 | – | – | Centro karkasas | `js/`, `css/` | veikia | 07:32–07:37 | 5 min |
+| 1 | 2 | Gynyba | „Teo Shahedas“ | `demo/teo-shahedas` | veikia | 07:37–07:39 | 2 min |
 | 2 | 4 | Medicina | Kovos mediko treniruoklis | `demo/mediko-treniruoklis` | laukia | | |
 | 3 | 7 | Statyba | IFC failo skaitytuvas | `demo/ifc-skaitytuvas` | laukia | | |
 | 4 | 1 | Gynyba | Gynybinių dronų salonas | `demo/dronu-salonas` | laukia | | |
@@ -34,8 +34,9 @@ Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA param
 
 ## Priimti sprendimai
 
-- Darbas keliamas į šaką `claude/zodziuno-prekybos-centras`, `main` nepaliestas, kol savininkas nepatvirtins.
+- Darbas keliamas į šaką `claude/zodziuno-prekybos-centras`, `main` nepaliestas, kol savininkas nepatvirtins.- Teo Shahedas: judėjimas nupieštas ranka, be fizikos skaičiavimų; prilipimas parodytas tik kaip susilietimas.
+- Kameros: iš šono, paskos, viršaus, griovio, visas vaizdas; patempus pele kamera tampa laisva.
 
 ## Kas toliau
 
-1. Karkasas, tada demo pagal eilę.
+1. Kitas pagal eilę: Kovos mediko treniruoklis
