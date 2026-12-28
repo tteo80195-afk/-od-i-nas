@@ -141,3 +141,13 @@ svg g.akt{filter:drop-shadow(0 0 0 #000) drop-shadow(0 1px 3px #0008)}
 .baigtiPr{position:absolute;right:12px;top:16px}
 .pabaiga{position:absolute;left:0;right:0;bottom:0;padding:90px 20px 30px;display:grid;gap:8px;justify-items:center;text-align:center;color:#fff;background:linear-gradient(#0d1d1c00,#0d1d1cd0 42%)}
 .pabaiga[hidden]{display:none}.pabaiga h2{font-size:clamp(34px,6vw,64px);line-height:1.1;margin:0;color:#fff}.pabaiga p{margin:0;max-width:34em;font-size:clamp(17px,2vw,21px)}.pabaiga .maz{font-size:15px;opacity:.9}.pabaiga .mygt{margin-top:10px}
+/* Sąmata */
+.sam{display:grid;grid-template-columns:24px 1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--linija);align-items:center}
+.sam .vardas{background:none;border:0;border-radius:6px;text-align:left;padding:8px 6px;margin:0 -6px;min-height:40px;cursor:pointer;font:inherit;font-weight:560;color:inherit}
+.sam .vardas::after{content:"";display:inline-block;width:7px;height:7px;margin-left:9px;border:solid var(--pilka);border-width:0 2px 2px 0;rotate:45deg;translate:0 -3px}
+.sam .vardas[aria-expanded=true]{background:var(--zalsva)}.sam .vardas[aria-expanded=true]::after{rotate:225deg;translate:0 1px}
+.sam input[type=number]{width:92px;min-height:40px}
+.jst{display:block;width:64px;height:8px;background:var(--linija);border-radius:4px;overflow:hidden}.jst i{display:block;height:100%}
+.sam .det{grid-column:1/-1;display:grid;gap:10px;padding:4px 0 10px}
+.trys{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.skl{display:grid;gap:4px;font-size:15px}.skl>span:last-child{display:flex;align-items:center;gap:6px}.skl input[type=number]{width:100%;min-width:0;flex:1}

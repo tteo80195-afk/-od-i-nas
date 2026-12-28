@@ -68,7 +68,7 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 | 1 | IFC skaitytuvas | padaryta | 08:13–08:37 |
 | 2 | Kovos mediko treniruoklis | padaryta | 08:38–08:47 |
 | 3 | Teo Shahedas | padaryta | 08:47–08:51 |
-| 4 | Sąmata iš IFC modelio | laukia | |
+| 4 | Sąmata iš IFC modelio | padaryta | 08:52–08:54 |
 | 5 | Rūšiavimas ir evakavimas | laukia | |
 | 6 | Prekybos centras | laukia | |
 | 7 | LT/EN perjungiklis visur | laukia | |
@@ -101,6 +101,16 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 **Silpna.** Piešimo kvietimų daug, silpname telefone gali sumažėti raiška. Garso ir vaizdo įrašo eksporto nėra. Idėjos veikimas nevertintas: tai tik nupieštas judesys.
 
 **Toliau.** Pristatymo įrašas į vaizdo failą, ramus garsas, vakaro šviesos variantas.
+
+### 4. Sąmata iš IFC modelio
+
+**Padaryta.** Kiekiai iš modelio dabar parodo, iš ko jie suskaičiuoti (pvz., fasado plotas minus langai ir durys, langų dydžiai). Paspaudus darbą, pastate nuspalvinami jo elementai. Pridėti penki iš modelio išvedami darbai: pastoliai, angokraščiai, lauko palangės, stogo langai ir stiklo fasadai. Todėl pavyzdinio namo suma pakito nuo 64 474 € iki 70 124 €. Kiekis, medžiaga ir darbas keičiami atskirai, galima pridėti savo eilučių, kainos lieka įrenginyje. CSV: išsami sąmata, kiekių žiniaraštis su GlobalId ir pataisytų kainų įkėlimas atgal. Jei skaitytuve pakeisti matmenys, matyti, kiek dėl to pasikeitė suma. Svetimas failas įkeliamas su eiga ir nutraukimu.
+
+**Patikrinta.** 390 px ir 1280 px: kainų ir kiekių keitimas, sava eilutė, CSV ten ir atgal, du svetimi failai (duplex, AC20-FZK-Haus). Klaidų nėra.
+
+**Silpna.** Visos kainos išgalvotos. Apvalių ir netaisyklingų langų plotas imamas kaip stačiakampio. Grindų plotas skaičiuojamas kartu su vieta po sienomis. Medžiagų iš IFC sluoksnių dar neskaitome, o CSV nebandytas tikroje „Excel“ programoje.
+
+**Toliau.** Tikros įmonės įkainiai, medžiagos iš IFC sluoksnių, XLSX ir spausdinama sąmata su įmonės duomenimis.
 
 <!-- etapas2 -->
 
