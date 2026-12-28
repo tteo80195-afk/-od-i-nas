@@ -685,6 +685,7 @@ Aukštas => Storey
 Paspausk aukštą, kad matytum tik jį. Aukštai tokie, kokie įrašyti faile. => Select a storey to see only that one. Storeys are as recorded in the file.
 Rodyti visus aukštus => Show all storeys
 Aukštas be pavadinimo => Unnamed storey
+Aukštas nenurodytas => No storey given
 Šio fasado sienų nupiešti nepavyko. => The walls of this façade could not be drawn.
 Atsisiųsti brėžinį (SVG) => Download drawing (SVG)
 Matmenys metrais. Kairėje – langų ir durų lygiai, apačioje – apatinio aukšto angos ir visas ilgis. => Dimensions in metres. Left: window and door levels. Bottom: openings of the lowest storey and the total length.

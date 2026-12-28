@@ -13,8 +13,8 @@ export function ifcTekstas(M, rez) {
   const vnt = nauja(`IFCUNITASSIGNMENT((${[nauja('IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.)'), nauja('IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.)'), nauja('IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.)'), nauja('IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.)')].join()}))`);
   const proj = nauja(`IFCPROJECT(${g()},${ow},${t(M.vardas)},$,$,$,$,(${kon}),${vnt})`), vt = nauja(`IFCLOCALPLACEMENT($,${as})`);
   const skl = nauja(`IFCSITE(${g()},${ow},'Sklypas',$,$,${vt},$,$,.ELEMENT.,$,$,$,$,$)`), pas = nauja(`IFCBUILDING(${g()},${ow},${t(M.vardas)},$,$,${vt},$,$,.ELEMENT.,$,$,$)`);
-  const auk = (M.aukstai.length ? M.aukstai : [{ id: null, vardas: 'Visas pastatas', lygis: 0 }]).map(a => ({ id: a.id, lygis: a.lygis, nr: nauja(`IFCBUILDINGSTOREY(${g()},${ow},${t(a.vardas)},$,$,${vt},$,$,.ELEMENT.,${n(a.lygis)})`), el: [] }));
-  const iAuksta = (x, id) => { const v = x?.rib?.min.y ?? 0; (auk.find(a => a.id === x?.aukstas) ?? auk.filter(a => a.lygis <= v + 0.5).at(-1) ?? auk[0]).el.push(id); }; // be aukšto – artimiausias iš apačios
+  const tikri = M.aukstai.filter(a => a.id), auk = (tikri.length ? tikri : [{ id: null, vardas: 'Visas pastatas', lygis: 0 }]).map(a => ({ id: a.id, lygis: a.lygis, nr: nauja(`IFCBUILDINGSTOREY(${g()},${ow},${t(a.vardas)},$,$,${vt},$,$,.ELEMENT.,${n(a.lygis)})`), el: [] }));
+  const iAuksta = (x, id) => { const v = x?.rib?.min.y ?? 0; (auk.find(a => x?.aukstas && a.id === x.aukstas) ?? auk.filter(a => a.lygis <= v + 0.5).at(-1) ?? auk[0]).el.push(id); }; // be aukšto – artimiausias iš apačios
   nauja(`IFCRELAGGREGATES(${g()},${ow},$,$,${proj},(${skl}))`); nauja(`IFCRELAGGREGATES(${g()},${ow},$,$,${skl},(${pas}))`); nauja(`IFCRELAGGREGATES(${g()},${ow},$,$,${pas},(${auk.map(a => a.nr).join()}))`);
   const savybes = { true: [], false: [] };
   const forma = (poz, idx) => {

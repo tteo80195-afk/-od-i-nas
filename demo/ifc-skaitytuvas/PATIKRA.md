@@ -136,7 +136,7 @@ Paprasta siena įrašoma kaip tikras kūnas su angomis: jos kontūras ištemptas
 | duplex.ifc | 39 | 18 | 4 | 0 | 0 |
 | AC20-FZK-Haus.ifc | 5 | 8 | 4 | 0 | 0 |
 
-Aukštai faile išlieka tokie, kokie buvo: patikrinti pavyzdinis namas (2) ir duplex.ifc (4). Aukštų fasado plotai, langai ir durys sudėti kartu duoda tą patį, ką visas pastatas (tikrinta 7 failuose, tarp jų schependomlaan ir HITOS).
+Aukštai faile išlieka tokie, kokie buvo: patikrinti pavyzdinis namas (2) ir duplex.ifc (4). Aukštų fasado plotai, langai ir durys sudėti kartu duoda tą patį, ką visas pastatas (tikrinta visuose lentelės failuose, kuriuose aukštai įrašyti; Ettenheim faile jų nėra). Elementai, kuriems aukštas nenurodytas, lentelėje rodomi atskira eilute.
 
 Trys paskutiniai atsisiųsti failai dar kartą atidaryti šiame skaitytuve: sienų, langų, durų skaičius ir fasado plotas liko tokie patys kaip pradinio failo.
 

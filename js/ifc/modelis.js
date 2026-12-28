@@ -142,8 +142,10 @@ export function analizuoti(duom, vardas, kartoti = false) {
   }
   for (const s of stiklai) delete s.pj;
   const spalvos = new Set(); for (const e of el) for (const d of e.dalys) spalvos.add(d.spalva.map(x => Math.round(x * 20)).join());
-  // Aukštai, kuriuose yra sienų, iš apačios į viršų; lygis – žemiausios to aukšto sienos apačia
-  const aukstai = duom.aukstai.map(a => { const v = sienos.filter(s => s.aukstas === a.id); return { id: a.id, vardas: a.vardas || 'Aukštas be pavadinimo', irasytas: +a.lygis || 0, lygis: Math.min(...v.map(s => s.v0)), sienu: v.length }; }).filter(a => a.sienu).sort((p, q) => p.irasytas - q.irasytas || p.lygis - q.lygis);
+  // Aukštai, kuriuose yra sienų ar angų, iš apačios į viršų; lygis – žemiausia jų vieta. 0 – elementai, kuriems faile aukštas nenurodytas
+  const auksto = [...sienos, ...stiklai, ...angos], aukstai = duom.aukstai.map(a => { const v = auksto.filter(s => s.aukstas === a.id), w = v.some(s => s.rusis === 'siena') ? v.filter(s => s.rusis === 'siena') : v; return { id: a.id, vardas: a.vardas || 'Aukštas be pavadinimo', irasytas: +a.lygis || 0, lygis: Math.min(...w.map(s => s.rib.min.y)), sienu: v.length }; }).filter(a => a.sienu).sort((p, q) => p.irasytas - q.irasytas || p.lygis - q.lygis);
+  const yraA = new Set(aukstai.map(a => a.id)); for (const e of el) if (!yraA.has(e.aukstas)) e.aukstas = 0;
+  if (aukstai.length && auksto.some(e => !e.aukstas)) aukstai.push({ id: 0, vardas: 'Aukštas nenurodytas', lygis: 0, sienu: auksto.filter(e => !e.aukstas).length });
   const isor = sienos.filter(s => s.isorine), suSav = sienos.filter(s => s.savybe != null);
   const M = { vardas, schema: duom.schema, programa: duom.programa, el, sienos, sklypoS, stiklai, angos, isor, aukstai, uzdaras, spalvota: spalvos.size > 2, nam, rib, duom, tinklelis: lauk && { c: lauk.c, pjuviai: lauk.pjuviai, vidus: lauk.vidus },
     sutapimas: { n: suSav.length, taip: suSav.filter(s => s.savybe === s.padetis).length } };
