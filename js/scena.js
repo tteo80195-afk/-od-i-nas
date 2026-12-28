@@ -17,7 +17,7 @@ export function kokybe(renderer) {
     if (ms > 1000) return; // kortelė buvo paslėpta arba kraunama
     suma += ms; if (++n < 10) return;
     const vid = suma / n, dab = renderer.getPixelRatio(); n = suma = 0;
-    if (vid > 45 && dab > 0.75) renderer.setPixelRatio(Math.max(0.75, dab * 0.75));
+    if (vid > 45 && dab > 0.75) { renderer.setPixelRatio(Math.max(0.75, dab * 0.75)); return true; } // drobė išvalyta, reikia piešti iš naujo
   };
 }
 
@@ -57,7 +57,7 @@ export function sukurtiPerziura(vieta, { kamera = [5, 4, 7], taikinys = [0, 0.8,
   const tikrinti = kokybe(renderer);
   let pries = performance.now();
   renderer.setAnimationLoop(() => {
-    const t = performance.now(), dt = Math.min((t - pries) / 1000, 0.1); if (!praleista) tikrinti(t - pries); pries = t;
+    const t = performance.now(), dt = Math.min((t - pries) / 1000, 0.1); if (!praleista && tikrinti(t - pries)) reikia = true; pries = t;
     for (const f of kadrai) f(dt, t / 1000);
     const juda = valdymas.update(); praleista = ramus && !juda && !reikia; if (praleista) return; reikia = false;
     if (plotis) renderer.render(scene, camera);
