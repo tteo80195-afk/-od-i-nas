@@ -1,6 +1,6 @@
 // Kur yra laukas? Pastatas pjaustomas horizontaliais pjūviais, kiekviename pjūvyje iš kraštų „užliejamas“ lauko oras.
 // Siena išorinė, jei bent vieną jos pusę pasiekia laukas. Veikia ir ne stačiakampiams pastatams, ir su niekaip nepažymėtomis sienomis.
-export function laukoPaieska({ sienos, angos = [], barjerai, dangos, rib }) {
+export function laukoPaieska({ sienos, angos = [], barjerai, stogai = [], dangos, rib }) {
   const kr = 1.5, x0 = rib.x0 - kr, z0 = rib.z0 - kr, plX = rib.x1 - rib.x0 + 2 * kr, plZ = rib.z1 - rib.z0 + 2 * kr;
   // Pjūvių aukščiai: kad kiekvieną sieną kirstų du pjūviai, o jų pačių būtų kuo mažiau
   const interv = []; for (const s of sienos) { const H = s.v1 - s.v0; interv.push([s.v0 + H * 0.12, s.v0 + H * 0.45], [s.v0 + H * 0.55, s.v0 + H * 0.88]); }
@@ -16,6 +16,7 @@ export function laukoPaieska({ sienos, angos = [], barjerai, dangos, rib }) {
     const y = Math.max(poz[a + 1], poz[b + 1], poz[q + 1]), i0 = Math.max(0, ix(Math.min(ax, bx, qx))), i1 = Math.min(W - 1, ix(Math.max(ax, bx, qx))), j0 = Math.max(0, iz(Math.min(az, bz, qz))), j1 = Math.min(H - 1, iz(Math.max(az, bz, qz)));
     for (let j = j0; j <= j1; j++) for (let k = i0; k <= i1; k++) { const px = x0 + (k + 0.5) * c, pz = z0 + (j + 0.5) * c, w1 = ((px - ax) * (qz - az) - (qx - ax) * (pz - az)) / det, w2 = ((bx - ax) * (pz - az) - (px - ax) * (bz - az)) / det; if (w1 >= -0.01 && w2 >= -0.01 && w1 + w2 <= 1.01 && danga[j * W + k] < y) danga[j * W + k] = y; }
   }
+  let zemiau = null, didzV = 0; // artimiausias žemesnis sandarus pjūvis
   const pjuviai = auksciai.map(y => {
     const kieno = new Int32Array(W * H), zym = (x, z, id) => { const i = ix(x), j = iz(z); if (i >= 0 && j >= 0 && i < W && j < H) kieno[j * W + i] = id; };
     const atkarpa = (ax, az, bx, bz, id) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / (c * 0.5)) || 1; for (let i = 0; i <= n; i++) zym(ax + (bx - ax) * i / n, az + (bz - az) * i / n, id); };
@@ -27,6 +28,7 @@ export function laukoPaieska({ sienos, angos = [], barjerai, dangos, rib }) {
       const nd = Math.ceil((s.d1 - s.d0) / (c * 0.5)) || 1; for (let i = 0; i <= nd; i++) { const d = s.d0 + (s.d1 - s.d0) * i / nd; atkarpa(s.ux * a + s.nx * d, s.uz * a + s.nz * d, s.ux * b + s.nx * d, s.uz * b + s.nz * d, s.id); }
     }
     // Išplečiam kliūtis per r langelių – užsidaro smulkūs plyšiai
+    const pildyti = kieno => {
     const stora = new Uint8Array(W * H), t = new Uint8Array(W * H);
     for (let j = 0; j < H; j++) { let liko = 0; for (let i = 0; i < W + r; i++) { if (i < W && kieno[j * W + i]) liko = 2 * r + 1; if (liko > 0) { if (i - r >= 0) t[j * W + i - r] = 1; liko--; } } }
     for (let i = 0; i < W; i++) { let liko = 0; for (let j = 0; j < H + r; j++) { if (j < H && t[j * W + i]) liko = 2 * r + 1; if (liko > 0) { if (j - r >= 0) stora[(j - r) * W + i] = 1; liko--; } } }
@@ -36,7 +38,15 @@ export function laukoPaieska({ sienos, angos = [], barjerai, dangos, rib }) {
     for (let j = 0; j < H; j++) for (const q of [j * W, j * W + W - 1]) if (!stora[q] && !lauke[q]) lieti(q, 1);
     let vidus = 0, dengta = 0; const kiemai = [];
     for (let p = 0; p < W * H; p++) if (!stora[p] && !lauke[p]) { const n = lieti(p, 2); let deng = 0; for (let k = 0; k < n; k++) if (danga[eil[k]] > y + 0.3) deng++; vidus += n; dengta += deng; if (deng < n * 0.12 && n * c * c > 9) kiemai.push(eil.slice(0, n)); }
-    return { y, kieno, lauke, vidus: vidus * c * c, dengta: dengta * c * c, kiemai };
+    return { y, kieno, lauke, vidus: vidus * c * c, dengta: dengta * c * c, kiemai }; };
+    let P = pildyti(kieno);
+    // Mansarda, arkinis ar iki grindų nusileidęs stogas: patalpas čia uždaro pats stogas, todėl pildoma dar kartą su juo.
+    // Vieta po stogo iškyša, kuri žemiau yra laukas, lieka laukas.
+    const st = stogai.filter(e => e.v0 <= y && e.v1 >= y); if (st.length) {
+      const k2 = kieno.slice(), atk = (ax, az, bx, bz) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / (c * 0.5)) || 1; for (let i = 0; i <= n; i++) { const q = ix(ax + (bx - ax) * i / n), j = iz(az + (bz - az) * i / n); if (q >= 0 && j >= 0 && q < W && j < H) k2[j * W + q] ||= -1; } }; for (const e of st) pjuvis(e.dalys, y, atk);
+      const S = pildyti(k2); if (S.vidus > P.vidus + 2) { let v = 0; for (let p = 0; p < W * H; p++) { if (P.lauke[p] === 1 && zemiau?.lauke[p] === 1) S.lauke[p] = 1; else if (S.lauke[p] === 2) v++; } S.kieno = kieno; S.vidus = v * c * c; S.dengta = Math.min(S.dengta, S.vidus); if (S.vidus > P.vidus + 2) P = S; }
+    }
+    didzV = Math.max(didzV, P.vidus); if (P.vidus > didzV * 0.45) zemiau = P; return P;
   });
   // Pjūvis nesandarus, jei gretimuose aukščiuose uždaro ploto gerokai daugiau (pvz., tarp aukštų ar ties parapetu)
   for (const p of pjuviai) { let d = 0; for (const q of pjuviai) if (Math.abs(q.y - p.y) < 3.6) d = Math.max(d, q.vidus); p.sandarus = p.vidus > d * 0.45; }

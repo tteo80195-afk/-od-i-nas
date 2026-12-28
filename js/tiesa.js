@@ -25,7 +25,7 @@ export const TIESA = {
     sugalvota: ["Balo formulė ir pratimai. Su chirurgų rezultatais jie nelyginti.", "Ryšys tarp šio balo ir tikrų chirurgijos įgūdžių neįrodytas."],
   },
   "ifc-skaitytuvas": {
-    tikra: ["Failas tikrai skaitomas naršyklėje ir niekur nesiunčiamas. Matmenys ir plotai skaičiuojami iš jo geometrijos.", "Išbandyta su viešais svetimais failais, rezultatai su klaidomis surašyti faile PATIKRA.md.", "Pakeistą pastatą galima atsisiųsti kaip IFC4 failą, o fasadus – kaip brėžinius su matmenimis."],
+    tikra: ["Failas tikrai skaitomas naršyklėje ir niekur nesiunčiamas. Matmenys ir plotai skaičiuojami iš jo geometrijos.", "Išbandyta su viešais svetimais failais, rezultatai su klaidomis surašyti faile PATIKRA.md.", "Pakeistą pastatą galima atsisiųsti kaip IFC4 failą, o fasadus – kaip brėžinius su matmenimis.", "Fasado sistemos parametrai imami tik iš failo: prie kiekvieno parodyta, iš kurio IFC elemento ir kaip jis rastas. Ko faile nėra, taip ir parašyta."],
     sugalvota: ["„Pavyzdinis namas“ sugeneruotas mūsų, tokio pastato nėra.", "Išorinės sienos atpažįstamos ne visada teisingai, todėl skaičius turi patikrinti žmogus.", "ArchiCAD ir Revit programose pakeistas failas nebandytas."],
   },
   "samata": {

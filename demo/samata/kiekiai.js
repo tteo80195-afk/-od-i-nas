@@ -42,7 +42,8 @@ export function kiekiai(M, rez) {
   R.durys = { kiek: q.durys.n, is: [['Bendras plotas', s1(q.durys.pl) + ' m²']] };
   R.stogas = { kiek: q.stogas, is: [['Stogo elementų', M.el.filter(e => e.rusis === 'stogas').length + ' vnt.']], past: 'Tikras nuožulnus paviršius, ne projekcija. Vienas po kitu esantys sluoksniai skaičiuojami vieną kartą.' };
   R.stoglangiai = { kiek: q.stogoLangai, is: [] };
-  R.vidaus = { kiek: q.vidSienos * 2, is: [['Vidinių sienų be angų', s1(q.vidSienos) + ' m²'], ['Pusių', '× 2']] };
+  // Dvigubos išorinės sienos vidinis sluoksnis dažomas tik iš kambario pusės, kita jo pusė yra sienos viduje
+  const sl = Math.min(q.vidSluoksnis, q.vidSienos); R.vidaus = { kiek: q.vidSienos * 2 - sl, is: [['Vidinių sienų be angų', s1(q.vidSienos - sl) + ' m²'], ['Pusių', '× 2'], ...(sl > 0.5 ? [['Išorinių sienų vidinis sluoksnis, viena pusė', s1(sl) + ' m²']] : [])] };
   R.vidurys = { kiek: q.vidDurys.n, is: [['Bendras plotas', s1(q.vidDurys.pl) + ' m²']] };
   R.grindys = { kiek: q.grindys, is: [...G.aukstai.map(a => [`Aukštas ${skaicius(a.lygis, 1)} m lygyje`, s1(a.plotas) + ' m²']), Math.abs(q.grindys - G.plotas) > 0.05 && ['Dėl pakeistų matmenų', (q.grindys > G.plotas ? '+' : '−') + s1(Math.abs(q.grindys - G.plotas)) + ' m²'], G.pastoge > 1 && ['Pastogė be langų ir vidinių sienų, neįskaičiuota', s1(G.pastoge) + ' m²'], G.viso > 0 && ['Panaudota plokščių iš faile esančių', `${G.plokstes.size} iš ${G.viso}`]].filter(Boolean),
     past: 'Plotas be vietos po sienomis. Viena ant kitos gulinčios plokštės skaičiuojamos vieną kartą. Terasos, pamatai ir stogas neįskaičiuoti.', abejones: G.abejones.map(a => ABEJONES[a]) };
