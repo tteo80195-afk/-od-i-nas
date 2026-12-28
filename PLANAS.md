@@ -111,7 +111,7 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 
 **Patikrinta.** 390 px ir 1280 px: kainų ir kiekių keitimas, sava eilutė, CSV ten ir atgal, du svetimi failai (duplex, AC20-FZK-Haus). Klaidų nėra.
 
-**Silpna.** Visos kainos išgalvotos. Apvalių ir netaisyklingų langų plotas imamas kaip stačiakampio. Grindų plotas skaičiuojamas kartu su vieta po sienomis. Medžiagų iš IFC sluoksnių dar neskaitome, o CSV nebandytas tikroje „Excel“ programoje.
+**Silpna.** Visos kainos išgalvotos. Apvalių ir netaisyklingų langų plotas imamas kaip stačiakampio. Grindų plotas skaičiuojamas kartu su vieta po sienomis. Medžiagos iš IFC sluoksnių rodomos skaitytuve, bet į sąmatą dar neįtrauktos, o CSV nebandytas tikroje „Excel“ programoje.
 
 **Toliau.** Tikros įmonės įkainiai, medžiagos iš IFC sluoksnių, XLSX ir spausdinama sąmata su įmonės duomenimis.
 
@@ -183,7 +183,7 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 
 **Patikrinta.** 390 px, 1100 ir 1280 px, lietuviškai ir angliškai: konsolėje klaidų nėra, neišversto teksto nėra.
 
-**Silpna.** Sklypo sienos atpažįstamos tik ten, kur faile yra stogas ar perdanga. Vis dar praleidžiamos 57 išorinės sienos. Išvalius naršyklės duomenis, dingsta ir mokinių bandymai; kelių įrenginių sujungti dar negalima.
+**Silpna.** Sklypo sienos atpažįstamos tik ten, kur faile yra stogas ar perdanga. Vis dar praleidžiamos 57 išorinės sienos. Išvalius naršyklės duomenis, dingsta ir mokinių bandymai.
 
 **Toliau.** Privati peržiūra savininkui, kelių įrenginių suvestinių sujungimas per CSV, lenktos tvoros.
 
@@ -204,6 +204,7 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 - Lentelė „Aukštai“: kiekvieno aukšto fasado plotas, langai ir durys. Paspaudus aukštą rodomas tik jis. Atsisiunčiamame IFC aukštai išlieka.
 - Į pasirinktą išorinę sieną galima pridėti langą, o esamą langą ar duris pašalinti. Kiekiai, sąmata, brėžinys ir IFC failas persiskaičiuoja patys. Jei angos persidengia ar išlenda iš sienos, parodomas įspėjimas. „Atstatyti matmenis“ grąžina pradinius skaičius.
 - Fasadų brėžiniuose dešinėje pažymėti aukštų lygiai. Imami faile įrašyti lygiai; jei jie nesutampa su pastatu, rodoma sienų apačia.
+- „Išorinių sienų sudėtis“: medžiagos ir storiai iš failo, kiek kvadratinių metrų kokios sienos, CSV, paspaudus matyti tik tos sienos. Su „IfcOpenShell“ palygintos 3336 sienos, skirtumų nėra. Eksportuotame IFC sudėtis išlieka.
 - Lentelė „Kas pakeista“: fasado plotas, langai, durys ir matmenys faile ir dabar. Rodoma tik tada, kai kas nors pakeista.
 - „Peržiūrėti abejotinas sienas“: programa po vieną parodo sienas, dėl kurių pati abejoja, o žmogus nusprendžia. Kiek tai padeda, išmatuota PATIKRA.md: dviejuose failuose pataiso viską, dviejuose – mažai.
 - Failų varduose nebeliko raidžių su ženklais, nes dalis naršyklių tokį vardą pakeičia į „download“.
@@ -221,7 +222,7 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 - Vertinimo taisyklės keičiamos: instruktorius pažymi, kas vertinama, ir nustato, per kiek laiko turi būti sustabdytas kraujavimas (0:15–3:00). Seni bandymai perskaičiuojami. Taip mediko pataisymams nereikės programuotojo.
 - Bandymo peržiūra ataskaitoje: instruktorius slankikliu ar mygtuku „Leisti eigą“ mato, kaip scena atrodė kiekvieną sekundę. Peržiūra galima tik iškart po bandymo, ji neišsaugoma.
 
-**Silpna.** Abi situacijos ir taisyklės sugalvotos, medikas jų netikrino. Pirmas ir paskutinis bandymas lyginami net tada, kai jų situacijos skirtingos (tai parašoma po lentele).
+**Silpna.** Abi situacijos ir taisyklės sugalvotos, medikas jų netikrino.
 
 <!-- etapas2 -->
 

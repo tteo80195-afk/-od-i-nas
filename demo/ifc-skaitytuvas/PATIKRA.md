@@ -117,6 +117,25 @@ Tvoros ir atraminės sienos, prie kurių iš abiejų pusių yra laukas ir virš 
 
 Kituose failuose sklypo sienų nerasta. Taisyklė veikia tik tada, kai faile yra stogas ar perdanga, o sienoje nėra langų. Lenktų tvorų ji neieško.
 
+## Iš ko sudarytos išorinės sienos
+
+Skaitytuvas parodo sienų medžiagas ir storius, jei jie įrašyti faile. Palyginta su „IfcOpenShell“ (visos sienos, medžiagų pavadinimai ir storiai 0,1 mm tikslumu):
+
+| Failas | Sienų palyginta | Skiriasi | Kas įrašyta faile |
+|---|---|---|---|
+| ISSUE_068_ARK_NUS_skolebygg.ifc | 1057 | 0 | sluoksniai ir storiai |
+| dental_clinic.ifc | 1080 | 0 | sluoksniai ir storiai |
+| schependomlaan.ifc | 883 | 0 | daugiausia tik medžiaga, storio nėra; 4 sienos be medžiagos |
+| FM_ARC_DigitalHub.ifc | 178 | 0 | sluoksniai ir storiai |
+| duplex.ifc | 57 | 0 | sluoksniai ir storiai |
+| os_4351.ifc | 43 | 0 | sluoksniai ir storiai (pėdomis) |
+| ys_Ifc4_Revit_ARC.ifc | 33 | 0 | sluoksniai ir storiai |
+| ys_Ifc4_SampleHouse.ifc | 5 | 0 | tik medžiagos |
+
+ISSUE_034_HouseZ faile medžiagų nėra, todėl lentelė nerodoma. „Nakties siutas“ faile l-150 medžiagos vietoje įrašyta tik „Išorinė siena“, taigi iš jo sudėties nesužinosi.
+
+Lentelė padeda pamatyti ir atpažinimo klaidas. dental_clinic faile atskira eilutė „gipsas + karkasas + gipsas“ (80 m²) – tai kaip tik tos 5 vidinės pertvaros, kurios klaidingai pateko į fasadą.
+
 ## Kodėl schependomlaan faile 51 siena nerodoma
 
 Tai ne sienos „be formos“. Failas turi 934 sienas, ir tik 4 iš jų neturi savo formos aprašo (Body): jų forma sudėta į atskiras dalis. Kitų 51 forma aprašyta, bet iš jos nieko nelieka arba jos nepavyko sukurti: anga, įrašyta tokioje sienoje, didesnė už pačią sieną ir ją visą išpjauna. Dažniausiai tai langų rėmai, faile įrašyti kaip sienos.
@@ -180,7 +199,7 @@ Paties konfigūratoriaus rodomas fasado plotas kitoks: 210,3, 135,5 ir 343,5 m²
 - Perdangos kraštas (juosta tarp aukštų) į fasado plotą neįskaičiuojamas.
 - Sklypo sienos atpažįstamos tik ten, kur faile yra stogas ar perdanga. Lenktos tvoros nepatikrintos.
 - Keičiant pastato matmenis, jis „perpjaunamas“ vietoje be langų. Kai tokios vietos nėra, matmens keisti neleidžiama.
-- Pakeistame IFC4 faile sienos nebeturi savo sluoksnių. ArchiCAD ir Revit programose failas nebandytas.
+- Sienų medžiagos perskaitomos ir perrašomos, bet programa nenustato, kuri sluoksnių pusė yra lauke. Eksporte dingsta sluoksnių rinkinio pavadinimas. ArchiCAD ir Revit programose failas nebandytas.
 - Fasado brėžinyje rodomos tik sienos, langai, durys, stiklo fasadai ir stogas. Kolonų, balkonų, laiptų ir lenktų sienų angų matmenų jame nėra.
 
 ## Iš kur failai

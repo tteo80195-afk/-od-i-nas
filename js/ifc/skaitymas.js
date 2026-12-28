@@ -86,6 +86,25 @@ export function skaityti(a, W, baitai, pranesti = () => {}) {
     for (const id of eile('IFCRELDEFINESBYTYPE')) saugiai(() => { const r = L(id), k = [r.RelatedObjects].flat().map(nr).filter(reikia); if (!k.length) return; for (const p of L(nr(r.RelatingType))?.HasPropertySets || []) { const v = isRinkinio(nr(p)); if (v != null) k.forEach(o => savybe.set(o, [v, 'tipo'])); } });
     for (const id of eile('IFCRELDEFINESBYPROPERTIES')) saugiai(() => { const r = L(id), k = [r.RelatedObjects].flat().map(nr).filter(reikia); if (!k.length) return; for (const p of [r.RelatingPropertyDefinition].flat()) { const v = isRinkinio(nr(p)); if (v != null) k.forEach(o => savybe.set(o, [v, 'elemento'])); } });
     for (const [id, [v]] of savybe) { const e = el.get(id); if (e) e.savybe = v; }
+    // Sienų medžiagos: pirma tipo, tada pačios sienos (pastaroji svarbesnė). Storiai faile – jo ilgio vienetais, čia verčiami metrais
+    const ilgis = saugiai(() => { for (const id of eile('IFCUNITASSIGNMENT')) for (const u of L(id).Units) { const v = L(nr(u)); if (tekstas(v.UnitType) !== 'LENGTHUNIT') continue; if (v.ConversionFactor) return +tekstas(L(nr(v.ConversionFactor)).ValueComponent) || null; return { MILLI: 0.001, CENTI: 0.01, DECI: 0.1, KILO: 1000 }[tekstas(v.Prefix)] ?? 1; } return null; }) ?? 1;
+    const medz = new Map(), vard = id => id == null ? null : saugiai(() => tekstas(L(id)?.Name)), medziagos = id => { // [[pavadinimas, storis arba null]…]
+      if (id == null) return null; if (medz.has(id)) return medz.get(id); medz.set(id, null); const l = L(id), sar1 = x => [x ?? []].flat().map(nr); let q = null;
+      switch (tipas(id)) {
+        case 'IFCMATERIALLAYERSETUSAGE': q = medziagos(nr(l.ForLayerSet)); break;
+        case 'IFCMATERIALLAYERSET': q = sar1(l.MaterialLayers).map(L).map(s => [vard(nr(s.Material)) ?? tekstas(s.Name), (+tekstas(s.LayerThickness) || 0) * ilgis]).filter(s => s[1] > 0); break;
+        case 'IFCMATERIALLAYER': q = [[vard(nr(l.Material)), (+tekstas(l.LayerThickness) || 0) * ilgis]]; break;
+        case 'IFCMATERIAL': q = [[tekstas(l.Name), null]]; break;
+        case 'IFCMATERIALLIST': q = sar1(l.Materials).map(x => [vard(x), null]); break;
+        case 'IFCMATERIALCONSTITUENTSET': q = sar1(l.MaterialConstituents).map(L).map(s => [vard(nr(s.Material)) ?? tekstas(s.Name), null]); break;
+      }
+      if (!q?.length) q = null; medz.set(id, q); return q;
+    };
+    const medzTipo = new Map(), arSiena = id => el.get(id)?.rusis === 'siena'; for (const id of eile('IFCRELASSOCIATESMATERIAL')) saugiai(() => { const r = L(id), q = nr(r.RelatingMaterial); for (const o of [r.RelatedObjects].flat()) medzTipo.set(nr(o), q); });
+    if (medzTipo.size) {
+      for (const id of eile('IFCRELDEFINESBYTYPE')) saugiai(() => { const r = L(id), q = medzTipo.get(nr(r.RelatingType)); if (q != null) for (const o of [r.RelatedObjects].flat().map(nr)) if (arSiena(o) && !medzTipo.has(o)) medzTipo.set(o, q); });
+      for (const e of el.values()) if (e.rusis === 'siena') saugiai(() => { const q = medziagos(medzTipo.get(e.id)); if (q) e.medziagos = q; });
+    }
     // Anga sienoje ↔ langas ar durys joje
     const anga = new Map(); for (const id of eile('IFCRELVOIDSELEMENT')) saugiai(() => { const r = L(id); anga.set(nr(r.RelatedOpeningElement), nr(r.RelatingBuildingElement)); });
     let suRysiu = 0; for (const id of eile('IFCRELFILLSELEMENT')) saugiai(() => { const r = L(id), e = el.get(nr(r.RelatedBuildingElement)); let h = anga.get(nr(r.RelatingOpeningElement)); if (e && h != null) { e.seimininkas = kam(h); e.seimTipas = tipas(h); suRysiu++; } });

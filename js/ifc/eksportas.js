@@ -55,6 +55,13 @@ export function ifcTekstas(M, rez) {
   for (const [op, o] of uzpildai) if (idPagal.has(o)) nauja(`IFCRELFILLSELEMENT(${g()},${ow},$,$,${op},${idPagal.get(o)})`);
   for (const s of rez.sluoksniai) iAuksta(null, irasyti('siena', 'Papildomas fasado sluoksnis', null, [forma(s.getAttribute('position').array, s.index?.array)]));
   for (const v of ['true', 'false']) if (savybes[v].length) nauja(`IFCRELDEFINESBYPROPERTIES(${g()},${ow},$,$,(${savybes[v].join()}),${nauja(`IFCPROPERTYSET(${g()},${ow},'Pset_WallCommon',$,(${nauja(`IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(${v === 'true' ? '.T.' : '.F.'}),$)`)}))`)})`);
+  // Sienų medžiagos perrašomos tokios, kokios buvo faile
+  const mdz = new Map(), rink = new Map(), mm = x => Math.round(x * 1e6) / 1e6, medziaga = v => { const k = v || 'Nenurodyta'; if (!mdz.has(k)) mdz.set(k, nauja(`IFCMATERIAL(${t(k)},$,$)`)); return mdz.get(k); };
+  for (const [x, id] of idPagal) if (x.medziagos) { const k = JSON.stringify(x.medziagos); if (!rink.has(k)) rink.set(k, { q: x.medziagos, id: [] }); rink.get(k).id.push(id); }
+  for (const { q, id } of rink.values()) {
+    const d = q.every(s => s[1] != null) ? nauja(`IFCMATERIALLAYERSET((${q.map(s => nauja(`IFCMATERIALLAYER(${medziaga(s[0])},${n(mm(s[1]))},$,$,$,$,$)`)).join()}),$,$)`) : q.length === 1 ? medziaga(q[0][0]) : nauja(`IFCMATERIALCONSTITUENTSET($,$,(${q.map((s, i) => nauja(`IFCMATERIALCONSTITUENT(${t(`${i + 1}. ${s[0] || 'Nenurodyta'}`)},$,${medziaga(s[0])},$,$)`)).join()}))`);
+    nauja(`IFCRELASSOCIATESMATERIAL(${g()},${ow},$,$,(${id.join()}),${d})`);
+  }
   for (const a of auk) if (a.el.length) nauja(`IFCRELCONTAINEDINSPATIALSTRUCTURE(${g()},${ow},$,$,(${a.el.join()}),${a.nr})`);
   return `ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]'),'2;1');\nFILE_NAME(${t(M.vardas + '.ifc')},'${new Date().toISOString().slice(0, 19)}',('Naudotojas'),('Demonstracija'),'web-ifc','IFC skaitytuvas (demonstracija)','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n${e.join('\n')}\nENDSEC;\nEND-ISO-10303-21;\n`;
 }

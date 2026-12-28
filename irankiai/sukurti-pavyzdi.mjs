@@ -23,7 +23,8 @@ jung(past, aukstai.map(a => a.id));
 const kunai = (...k) => e(`IFCPRODUCTDEFINITIONSHAPE($,$,(${e(`IFCSHAPEREPRESENTATION(${kont},'Body','SweptSolid',(${k.join(',')}))`)}))`);
 const dezute = (cx, cy, w, g, h, z = 0) => e(`IFCEXTRUDEDAREASOLID(${e(`IFCRECTANGLEPROFILEDEF(.AREA.,$,${e(`IFCAXIS2PLACEMENT2D(${T(cx, cy)},$)`)},${f(w)},${f(g)})`)},${A3([0, 0, z])},${ZZ},${f(h)})`);
 const kontur = (tsk, pl, gylis) => { const p = tsk.map(t => T(...t)); return e(`IFCEXTRUDEDAREASOLID(${e(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,${e(`IFCPOLYLINE((${[...p, p[0]].join(',')}))`)})`)},${pl},${ZZ},${f(gylis)})`); };
-const savybe = (id, isor) => e(`IFCRELDEFINESBYPROPERTIES(${G()},${OH},$,$,(${id}),${e(`IFCPROPERTYSET(${G()},${OH},'Pset_WallCommon',$,(${e(`IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(.${isor ? 'T' : 'F'}.),$)`)}))`)})`);
+const sienos = { true: [], false: [] };
+const savybe = (id, isor) => { sienos[isor].push(id); return e(`IFCRELDEFINESBYPROPERTIES(${G()},${OH},$,$,(${id}),${e(`IFCPROPERTYSET(${G()},${OH},'Pset_WallCommon',$,(${e(`IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(.${isor ? 'T' : 'F'}.),$)`)}))`)})`); };
 function anga(a, siena, lpSiena, st, [tipas, x, sl, w, h]) {
   const lp = LP(lpSiena, [x, 0, sl]), op = e(`IFCOPENINGELEMENT(${G()},${OH},'Anga',$,$,${lp},${kunai(dezute(w / 2, 0, w, st + 200, h))},$,.OPENING.)`);
   e(`IFCRELVOIDSELEMENT(${G()},${OH},$,$,${siena},${op})`);
@@ -54,5 +55,10 @@ for (const [vardas, x] of [['Išorinė siena, skydas kairėje', 0], ['Išorinė 
   const id = e(`IFCWALL(${G()},${OH},'${vardas}',$,$,${LP(v.lp, [0, 0, H])},${kunai(kontur([[0, 0], [P, 0], [P / 2, 2600]], A3([x, 0, 0], XX, YY), S))},$,.STANDARD.)`); v.el.push(id); savybe(id, true);
 }
 v.el.push(e(`IFCROOF(${G()},${OH},'Dvislaitis stogas',$,$,${LP(v.lp, [0, 0, H])},${kunai(kontur([[-600, -390], [P / 2, 2600], [P + 600, -390], [P + 600, -110], [P / 2, 2880], [-600, -110]], A3([-500, 0, 0], XX, YY), L + 1000))},$,.GABLE_ROOF.)`));
+// Išgalvota sienų sudėtis: medžiaga ir storis milimetrais
+for (const [isor, sl] of [[true, [['Tinkas', 15], ['Keraminiai blokeliai', 250], ['Mineralinė vata', 120], ['Fasado tinkas', 15]]], [false, [['Tinkas', 15], ['Keraminiai blokeliai', 120], ['Tinkas', 15]]]]) {
+  const md = new Map(sl.map(([v]) => [v, null])); for (const v of md.keys()) md.set(v, e(`IFCMATERIAL('${v}',$,$)`));
+  e(`IFCRELASSOCIATESMATERIAL(${G()},${OH},$,$,(${sienos[isor].join(',')}),${e(`IFCMATERIALLAYERSET((${sl.map(([v, s]) => e(`IFCMATERIALLAYER(${md.get(v)},${f(s)},$,$,$,$,$)`)).join(',')}),'${isor ? 'Išorinė siena' : 'Vidinė siena'}',$)`)})`);
+}
 aukstai.forEach(a => e(`IFCRELCONTAINEDINSPATIALSTRUCTURE(${G()},${OH},$,$,(${a.el.join(',')}),${a.id})`));
 console.log(`ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');\nFILE_NAME('pavyzdys.ifc','2026-12-28T00:00:00',(''),(''),'','Zodziuno prekybos centras','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n${eil.join('\n')}\nENDSEC;\nEND-ISO-10303-21;`);
