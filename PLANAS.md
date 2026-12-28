@@ -27,7 +27,7 @@ užeina į vidų ir ant pakylų apžiūri bei išbando produktų demo. Tai demon
 | 7 | 8 | Statyba | Sąmata iš modelio | `demo/samata` | veikia | 07:53–07:53 | 1 min |
 | 8 | 6 | Medicina | Rankos tikslumas | `demo/rankos-tikslumas` | veikia | 07:54–07:55 | 1 min |
 | 9 | 9 | Juvelyrika | Žiedo konfigūratorius | `demo/ziedas` | veikia | 07:55–07:57 | 2 min |
-| 10 | 10 | Maistas | Šaldytuvo likučiai | `demo/saldytuvas` | laukia | | |
+| 10 | 10 | Maistas | Šaldytuvo likučiai | `demo/saldytuvas` | veikia | 07:57–07:59 | 2 min |
 | 11 | 11 | Žaidimai | Karo chirurgo naktis | `demo/chirurgo-naktis` | laukia | | |
 
 Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA paramos terminas – sausio 27 d.).
@@ -47,7 +47,8 @@ Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA param
 - Sąmata: ima tą patį pastatą, kuris paskutinis atidarytas IFC skaitytuve, su pakeistais matmenimis; kainos išgalvotos, pažymėtos ir keičiamos.
 - Rankos tikslumas: matuojama ekrano taškais (px), nes tikri milimetrai priklauso nuo įrenginio; liečiant žymeklis rodomas virš piršto.
 - Žiedas: STL milimetrais, kiekviena dalis uždara, bet dalys persidengia – sujungti turi meistras; metalo svoris apytikslis.
+- Šaldytuvas: 18 paprastų patiekalų, planas parenkamas paieška, kad pirmiausia būtų suvartota tai, kas greičiausiai genda; skaičiai apytiksliai.
 
 ## Kas toliau
 
-1. Kitas pagal eilę: Šaldytuvo likučiai
+1. Kitas pagal eilę: Karo chirurgo naktis
