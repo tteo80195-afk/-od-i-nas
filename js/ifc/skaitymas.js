@@ -76,6 +76,8 @@ export function skaityti(a, W, baitai, pranesti = () => {}) {
     for (const e of el.values()) if (e.rusis !== 'kita') saugiai(() => { const l = L(e.id); e.vardas = tekstas(l?.Name); e.guid = tekstas(l?.GlobalId); if (e.rusis === 'perdanga' && /ROOF/.test(tekstas(l?.PredefinedType) ?? '')) e.rusis = 'stogas'; if (e.rusis === 'langas' || e.rusis === 'durys') { e.plotisIrasytas = tekstas(l?.OverallWidth); e.aukstisIrasytas = tekstas(l?.OverallHeight); } });
     // Aukštai
     const aukstai = []; for (const id of eile('IFCBUILDINGSTOREY')) saugiai(() => { const l = L(id); aukstai.push({ id, vardas: tekstas(l.Name), lygis: tekstas(l.Elevation) }); });
+    const arAukstas = new Set(aukstai.map(x => x.id)), ikiAuksto = p => { let n = 0; while (p != null && n++ < 12) { if (arAukstas.has(p)) return p; p = tevas.get(p); } return null; };
+    for (const id of eile('IFCRELCONTAINEDINSPATIALSTRUCTURE')) saugiai(() => { const r = L(id), s = ikiAuksto(nr(r.RelatingStructure)); if (s != null) for (const o of [r.RelatedElements].flat()) { const e = el.get(kam(nr(o))); if (e && (e.aukstas == null || e.id === nr(o))) e.aukstas = s; } });
     // IsExternal: pirma tipo, tada paties elemento savybė (pastaroji svarbesnė)
     const reikia = id => { const r = rusisId.get(id); return r && r !== 'perdanga' && r !== 'stogas'; }, rinkinys = new Map(), savybe = new Map();
     const isRinkinio = id => { if (rinkinys.has(id)) return rinkinys.get(id); let v = null; saugiai(() => { const ps = L(id); for (const p of ps?.HasProperties || []) { const s = L(nr(p)); if (tekstas(s?.Name) === 'IsExternal') { v = tiesa(s.NominalValue); break; } } }); rinkinys.set(id, v); return v; };
@@ -92,6 +94,7 @@ export function skaityti(a, W, baitai, pranesti = () => {}) {
       const dalys = []; geometrija(a.GetFlatMesh(m, an), dalys); if (!dalys.length) return;
       const l = L(o), h = anga.get(an); el.set(o, { id: o, tipas: tipas(o), rusis, dalys, sudetis: 0, isAngos: true, vardas: tekstas(l?.Name), guid: tekstas(l?.GlobalId), savybe: savybe.get(o)?.[0], seimininkas: h == null ? null : kam(h), seimTipas: h == null ? null : tipas(h) }); isAngos++;
     });
+    for (const e of el.values()) if (e.aukstas == null) e.aukstas = el.get(e.seimininkas)?.aukstas ?? ikiAuksto(tevas.get(e.id)); // langas be savo aukšto – toks pat kaip sienos
     const kiekFaile = Object.fromEntries(Object.entries(faile).map(([r, s]) => [r, s.length]));
     const beGeometrijos = Object.fromEntries(Object.entries(faile).map(([r, s]) => [r, s.filter(id => !el.has(id) && kam(id) === id).length]));
     return { schema: schema ?? a.GetModelSchema(m), programa, el: [...el.values()], aukstai, tekste, dydis: baitai.length, kiekFaile, beGeometrijos, trikampiu: trik, savybiu: savybe.size, suRysiu, isAngos, isp };

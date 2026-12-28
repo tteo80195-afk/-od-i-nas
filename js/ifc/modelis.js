@@ -142,8 +142,10 @@ export function analizuoti(duom, vardas, kartoti = false) {
   }
   for (const s of stiklai) delete s.pj;
   const spalvos = new Set(); for (const e of el) for (const d of e.dalys) spalvos.add(d.spalva.map(x => Math.round(x * 20)).join());
+  // Aukštai, kuriuose yra sienų, iš apačios į viršų; lygis – žemiausios to aukšto sienos apačia
+  const aukstai = duom.aukstai.map(a => { const v = sienos.filter(s => s.aukstas === a.id); return { id: a.id, vardas: a.vardas || 'Aukštas be pavadinimo', irasytas: +a.lygis || 0, lygis: Math.min(...v.map(s => s.v0)), sienu: v.length }; }).filter(a => a.sienu).sort((p, q) => p.irasytas - q.irasytas || p.lygis - q.lygis);
   const isor = sienos.filter(s => s.isorine), suSav = sienos.filter(s => s.savybe != null);
-  const M = { vardas, schema: duom.schema, programa: duom.programa, el, sienos, sklypoS, stiklai, angos, isor, uzdaras, spalvota: spalvos.size > 2, nam, rib, duom, tinklelis: lauk && { c: lauk.c, pjuviai: lauk.pjuviai, vidus: lauk.vidus },
+  const M = { vardas, schema: duom.schema, programa: duom.programa, el, sienos, sklypoS, stiklai, angos, isor, aukstai, uzdaras, spalvota: spalvos.size > 2, nam, rib, duom, tinklelis: lauk && { c: lauk.c, pjuviai: lauk.pjuviai, vidus: lauk.vidus },
     sutapimas: { n: suSav.length, taip: suSav.filter(s => s.savybe === s.padetis).length } };
   return Object.assign(M, pjuviai(el, isor, angos, nam));
 }
@@ -196,8 +198,9 @@ export function pritaikyti(M, par) {
     if (k && e.siena && info.has(e.id)) { const { u: U } = e.siena, d = info.get(e.id), q = d.pradzia; for (const r of poz) for (let i = 0; i < r.length; i += 3) { v.fromArray(r, i); const u = v.dot(U), nu = d.u0 + (u - q.u0) / (q.u1 - q.u0) * d.w; v.addScaledVector(U, nu - u); v.y = d.v0 + (v.y - q.v0) / (q.v1 - q.v0) * d.h; v.toArray(r, i); } }
     formos.set(e, poz);
   }
-  const kiek = { fasadai: {}, vidSienos: 0, stogas: 0, perdangos: 0, langai: { n: 0, pl: 0 }, durys: { n: 0, pl: 0 }, vidDurys: { n: 0, pl: 0 }, stiklas: { n: 0, pl: 0 }, stogoLangai: 0, sklypoSienos: { n: 0, pl: 0 } }, pasalinti = new Map();
+  const kiek = { fasadai: {}, vidSienos: 0, stogas: 0, perdangos: 0, langai: { n: 0, pl: 0 }, durys: { n: 0, pl: 0 }, vidDurys: { n: 0, pl: 0 }, stiklas: { n: 0, pl: 0 }, stogoLangai: 0, sklypoSienos: { n: 0, pl: 0 }, aukstai: new Map(M.aukstai.map(a => [a.id, { neto: 0, langai: 0, durys: 0, stiklas: 0, vidSienos: 0 }])) }, pasalinti = new Map();
   const fasadas = r => (kiek.fasadai[r] ??= { sienu: 0, bruto: 0, langai: 0, durys: 0, stiklas: 0, neto: 0 });
+  const auk = (e, r, x) => { const a = kiek.aukstai.get(e.aukstas); if (a) a[r] += x; };
   for (const s of M.sienos) {
     const kont = s.konturas.map(p => { const w = S(taskas(s, p.x, p.y, s.d1)); return V2(w.dot(s.u), w.y); });
     const br = plotas(kont), tikros = s.angos.filter(o => !o.dubliuota), an = tikros.map(o => info.get(o.id)), d1 = S(taskas(s, s.u0, s.v0, s.d1)).dot(s.n), d0 = d1 - (s.d1 - s.d0);
@@ -206,8 +209,8 @@ export function pritaikyti(M, par) {
     const anPl = an.reduce((q, a) => q + a.w * a.h, 0) + pap, pokytis = br - plotas(s.konturas);
     const netoV = s.plokscia && (s.taisoma || s.ismatuotas > br) ? Math.max(0, br - anPl) : Math.max(0, s.ismatuotas + pokytis), brV = s.plokscia ? br : netoV + anPl;
     info.set(s.id, { kont, d0, d1, bruto: brV, neto: netoV, angos: anPl, ilgis: s.plokscia ? Math.max(...kont.map(p => p.x)) - Math.min(...kont.map(p => p.x)) : null, aukstis: Math.max(...kont.map(p => p.y)) - Math.min(...kont.map(p => p.y)), storis: s.plokscia ? s.d1 - s.d0 : null, matoma: s.lauke });
-    if (s.isorine) { const f = fasadas(s.fasadas), k = !M.uzdaras || s.lauke > 0.8 || par.rankiniu?.has(s.id) ? 1 : s.lauke; f.sienu++; f.neto += netoV * k; f.bruto += netoV * k; } // iš dalies uždengtos sienos skaičiuojama tik matoma dalis
-    else kiek.vidSienos += netoV;
+    if (s.isorine) { const f = fasadas(s.fasadas), k = !M.uzdaras || s.lauke > 0.8 || par.rankiniu?.has(s.id) ? 1 : s.lauke; f.sienu++; f.neto += netoV * k; f.bruto += netoV * k; auk(s, 'neto', netoV * k); } // iš dalies uždengtos sienos skaičiuojama tik matoma dalis
+    else { kiek.vidSienos += netoV; auk(s, 'vidSienos', netoV); }
     const keista = s.angos.some(o => par.angos.has(o.id));
     const plokste = (nuo, gylis, kont) => {
       const f = new THREE.Shape(kont), ap = Math.min(...kont.map(p => p.y)), kr = Math.min(...kont.map(p => p.x)), de = Math.max(...kont.map(p => p.x)), vi = Math.max(...kont.map(p => p.y)), e = 0.005;
@@ -221,12 +224,12 @@ export function pritaikyti(M, par) {
     }
   }
   for (const s of M.sklypoS) { info.set(s.id, { bruto: s.ismatuotas, neto: s.ismatuotas, angos: 0, ilgis: s.u1 - s.u0, aukstis: s.v1 - s.v0, storis: s.d1 - s.d0, matoma: 1 }); kiek.sklypoSienos.n++; kiek.sklypoSienos.pl += s.ismatuotas; }
-  for (const s of M.stiklai) { const pl = plotas(s.konturas.map(p => { const w = S(taskas(s, p.x, p.y, s.d1)); return V2(w.dot(s.u), w.y); })); info.set(s.id, { bruto: pl, neto: pl, angos: 0, ilgis: s.u1 - s.u0, aukstis: s.v1 - s.v0, storis: s.d1 - s.d0, matoma: s.lauke }); if (s.isorine) { const f = fasadas(s.fasadas); f.stiklas += pl; f.bruto += pl; kiek.stiklas.n++; kiek.stiklas.pl += pl; } }
+  for (const s of M.stiklai) { const pl = plotas(s.konturas.map(p => { const w = S(taskas(s, p.x, p.y, s.d1)); return V2(w.dot(s.u), w.y); })); info.set(s.id, { bruto: pl, neto: pl, angos: 0, ilgis: s.u1 - s.u0, aukstis: s.v1 - s.v0, storis: s.d1 - s.d0, matoma: s.lauke }); if (s.isorine) { const f = fasadas(s.fasadas); f.stiklas += pl; f.bruto += pl; kiek.stiklas.n++; kiek.stiklas.pl += pl; auk(s, 'stiklas', pl); } }
   for (const o of M.angos) {
     if (o.dubliuota || o.sklypo) continue; if (o.stoge) { if (o.rusis === 'langas') kiek.stogoLangai++; continue; }
     let i = info.get(o.id); if (!i) { const d = o.rib.getSize(v); i = { w: Math.max(d.x, d.z), h: d.y }; info.set(o.id, i); }
     const pl = i.w * i.h, L = o.rusis === 'langas';
-    if (o.isorine) { const q = kiek[L ? 'langai' : 'durys'], s = o.fasSiena ?? o.siena; q.n++; q.pl += pl; if (s && s.rusis !== 'stiklas') { const f = fasadas(s.fasadas); f[L ? 'langai' : 'durys'] += pl; f.bruto += pl; } }
+    if (o.isorine) { const q = kiek[L ? 'langai' : 'durys'], s = o.fasSiena ?? o.siena; q.n++; q.pl += pl; auk(o, L ? 'langai' : 'durys', 1); if (s && s.rusis !== 'stiklas') { const f = fasadas(s.fasadas); f[L ? 'langai' : 'durys'] += pl; f.bruto += pl; } }
     else if (!L) { kiek.vidDurys.n++; kiek.vidDurys.pl += pl; }
   }
   for (const e of M.el) if (e.rusis === 'stogas' || e.rusis === 'perdanga') trikampiai(e, (n, pl) => { if (e.rusis === 'stogas' ? n.y > 0.15 : n.y > 0.95) kiek[e.rusis === 'stogas' ? 'stogas' : 'perdangos'] += pl; }, formos.get(e));

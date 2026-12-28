@@ -201,9 +201,10 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 - Mygtukas „Fasadų brėžiniai“: kiekvieno fasado vaizdas su angų ir ilgio matmenimis, atsisiunčiamas SVG. Brėžinys atnaujinamas pagal pakeistus matmenis.
 - Langų ir durų žiniaraštis su ženklais (L1, D1), dydžiais ir kiekiais pagal fasadą, atsisiunčiamas CSV.
 - Atsisiunčiamame IFC paprastos sienos yra tikri kūnai su angomis, o ne trikampių tinklas. Keturi failai patikrinti „IfcOpenShell“: taisyklių klaidų 0, plotai sutampa (lentelė faile PATIKRA.md).
+- Lentelė „Aukštai“: kiekvieno aukšto fasado plotas, langai ir durys. Paspaudus aukštą rodomas tik jis. Atsisiunčiamame IFC aukštai išlieka.
 - Failų varduose nebeliko raidžių su ženklais, nes dalis naršyklių tokį vardą pakeičia į „download“.
 
-**Silpna.** Brėžinyje nėra kolonų, balkonų ir laiptų. ArchiCAD ir Revit programose failas nebandytas. Visi elementai sudedami į vieną aukštą.
+**Silpna.** Brėžinyje nėra kolonų, balkonų ir laiptų. ArchiCAD ir Revit programose failas nebandytas.
 
 ### 12. Mediko treniruoklio gilinimas
 
