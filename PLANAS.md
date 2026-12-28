@@ -20,7 +20,7 @@ užeina į vidų ir ant pakylų apžiūri bei išbando produktų demo. Tai demon
 | 0 | – | – | Centro karkasas | `js/`, `css/` | veikia | 07:32–07:37 | 5 min |
 | 1 | 2 | Gynyba | „Teo Shahedas“ | `demo/teo-shahedas` | veikia | 07:37–07:39 | 2 min |
 | 2 | 4 | Medicina | Kovos mediko treniruoklis | `demo/mediko-treniruoklis` | veikia | 07:39–07:42 | 3 min |
-| 3 | 7 | Statyba | IFC failo skaitytuvas | `demo/ifc-skaitytuvas` | laukia | | |
+| 3 | 7 | Statyba | IFC failo skaitytuvas | `demo/ifc-skaitytuvas` | veikia | 07:42–07:47 | 5 min |
 | 4 | 1 | Gynyba | Gynybinių dronų salonas | `demo/dronu-salonas` | laukia | | |
 | 5 | 5 | Medicina | Sužeistųjų rūšiavimas | `demo/rusiavimas` | laukia | | |
 | 6 | 3 | Gynyba | Evakavimo planuotojas | `demo/evakavimas` | laukia | | |
@@ -38,7 +38,10 @@ Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA param
 - Teo Shahedas: judėjimas nupieštas ranka, be fizikos skaičiavimų; prilipimas parodytas tik kaip susilietimas.
 - Kameros: iš šono, paskos, viršaus, griovio, visas vaizdas; patempus pele kamera tampa laisva.
 - Mediko treniruoklis: visos ribos ir taisyklės sugalvotos demonstracijai; tikrą turinį turi parengti medikai.
+- IFC skaitymui naudojama web-ifc biblioteka (repozicijoje, apie 5 MB, kraunama tik atidarius šį demo), nes savo rašytas skaitytuvas tikrų failų nesuprastų.
+- Išorinės sienos atpažįstamos pagal savybę IsExternal, o jos nesant – pagal padėtį (ar už sienos yra kita siena).
+- Pastato ilgis, plotis ir aukštis keičiami „ištempiant“ per vietą, kur nėra langų ir durų; langai keičiami po vieną. Atgal į IFC failą kol kas neįrašoma, tik į CSV.
 
 ## Kas toliau
 
-1. Kitas pagal eilę: IFC failo skaitytuvas
+1. Kitas pagal eilę: Gynybinių dronų salonas
