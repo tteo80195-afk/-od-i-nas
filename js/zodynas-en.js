@@ -339,6 +339,10 @@ Parodyti, kaip veikia => Show how it works
 Pasirink droną => Choose a drone
 Ką daro => What it does
 Kur praverstų => Where it would help
+Ant pakylos => On the stand
+Darbe => At work
+Kur rodyti droną => Where to show the drone
+Tęsti => Continue
 Pakyla sukasi pati => The stand turns by itself
 Tempk vaizdą, kad pasuktum, dviem pirštais arba ratuku priartink. Modeliai stilizuoti: tai idėjos, ne esami gaminiai. => Drag to turn the view, zoom with two fingers or the wheel. The models are stylised: they are ideas, not existing products.
 

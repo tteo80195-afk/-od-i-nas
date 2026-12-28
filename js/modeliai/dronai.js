@@ -69,7 +69,7 @@ export function stebejimo() {
   const akis = grupe(rutulys(0.17, 0x26333a), cilindras(0.085, 0.085, 0.05, med(0x6fb0c4, { roughness: 0.15 }), [0, 0, 0.155], [Math.PI / 2, 0, 0])); akis.position.set(0, -0.24, 0.32);
   const spindulys = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.9, 40, 1, true), new THREE.MeshBasicMaterial({ color: 0x7cc3d6, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })); spindulys.position.set(0, -0.95, 0); const sp = grupe(spindulys); sp.rotation.x = -0.75; akis.add(sp);
   const g = grupe(suapvalinta(0.62, 0.26, 0.95, 0xe8ebe6, [0, 0, 0], 0.22), suapvalinta(0.36, 0.1, 0.5, 0x6d8a97, [0, 0.16, -0.08], 0.14), keturiSraigtai(1.05, 0.95, 0.12, 0.52), akis, kojeles(0.7, 0.8, 0.42));
-  g.userData.veikti = (k, t) => { sp.visible = k > 0.02; spindulys.scale.set(k, k, k); spindulys.position.y = -0.95 * k; akis.rotation.y = Math.sin(t * 0.9) * 0.6 * k; }; return g;
+  g.userData.veikti = (k, t) => { sp.visible = k > 0.02; const q = g.userData.ilgis || 1; if (q > 1) sp.rotation.x = 0.12; spindulys.scale.set(k * (1 + (q - 1) * 0.6), k * q, k * (1 + (q - 1) * 0.6)); spindulys.position.y = -0.95 * k * q; akis.rotation.y = Math.sin(t * 0.9) * 0.6 * k; }; return g;
 }
 export function tinklo() {
   const n = 10, geo = new THREE.BufferGeometry(), tsk = new Float32Array((n + 1) * n * 2 * 2 * 3); geo.setAttribute('position', new THREE.BufferAttribute(tsk, 3));
@@ -85,7 +85,7 @@ export function medicininis() {
   const virve = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, -1, 0)]), new THREE.LineBasicMaterial({ color: 0x35434a }));
   const g = grupe(suapvalinta(0.6, 0.24, 1.15, 0xf3f4ef, [0, 0.05, 0], 0.2), suapvalinta(0.4, 0.08, 0.6, 0x2f7a6b, [0, 0.2, 0], 0.16), keturiSraigtai(1.3, 1.2, 0.18, 0.6), kojeles(1.05, 1, 0.62), deg, virve);
   for (const s of [-1, 1]) g.add(sraigtas(s * 1.32, 0.18, 0, 0.6), deze(1.3, 0.06, 0.09, TAMSI, [s * 0.66, 0.12, 0]));
-  g.userData.veikti = k => { deg.position.y = -0.32 - k * 0.95; virve.position.y = -0.05; virve.scale.y = 0.05 + 0.2 + k * 0.95; }; return g;
+  g.userData.veikti = k => { const q = (g.userData.ilgis || 1) * 0.95; deg.position.y = -0.32 - k * q; virve.position.y = -0.05; virve.scale.y = 0.05 + 0.2 + k * q; }; g.userData.dezute = v => { deg.visible = v; }; return g;
 }
 export function rysio() {
   const bangos = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 8, 64), new THREE.MeshBasicMaterial({ color: 0xc9812f, transparent: true, depthWrite: false })); m.rotation.x = Math.PI / 2; return m; });

@@ -157,3 +157,7 @@ svg g.akt{filter:drop-shadow(0 0 0 #000) drop-shadow(0 1px 3px #0008)}
 .sam .det{grid-column:1/-1;display:grid;gap:10px;padding:4px 0 10px}
 .trys{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
 .skl{display:grid;gap:4px;font-size:15px}.skl>span:last-child{display:flex;align-items:center;gap:6px}.skl input[type=number]{width:100%;min-width:0;flex:1}
+/* Dronų salonas: darbo žingsniai */
+.darbai{display:grid;gap:8px;margin-top:8px}
+.darbai .mygt{justify-content:flex-start;text-align:left}
+.darbai .mygt[aria-current]{background:var(--zalsva);border-color:var(--zalia);color:var(--zalia-tamsi);font-weight:640}
