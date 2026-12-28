@@ -27,7 +27,7 @@ export default function (vieta) {
   const busena = h('p.pran', { role: 'status', hidden: true });
   const ikeltiMyg = h('button.mygt.pagr', { onclick: () => failas.click() }, 'Įkelti savo IFC');
   const pavyzdMyg = h('button.mygt', { onclick: () => krauti(() => gautiPavyzdi()) }, 'Mūsų pavyzdys'), revitMyg = h('button.mygt', { title: 'Viešas pavyzdys iš bim-whale-ifc-samples, MIT licencija', onclick: () => krauti(p => gautiPavyzdi('viesas-pavyzdys-revit.ifc', 'Viešas Revit pavyzdys', p)) }, 'Revit pavyzdys'), stabdyti = h('button.mygt', { hidden: true, onclick: () => { bandymas++; nutraukti(); baigta(); busena.hidden = true; } }, 'Nutraukti');
-  const turinys = h('div', { style: { display: 'contents' } }), pasirinktas = h('div'), rodikliai = h('div.rodikliai'), lentele = h('div'), auksL = h('div'), angosPersp = h('p.pran.blogai', { role: 'status', hidden: true }), paaisk = h('p.pran', { role: 'status', hidden: true });
+  const turinys = h('div', { style: { display: 'contents' } }), pasirinktas = h('div'), rodikliai = h('div.rodikliai'), lentele = h('div'), auksL = h('div'), pakL = h('div'), angosPersp = h('p.pran.blogai', { role: 'status', hidden: true }), paaisk = h('p.pran', { role: 'status', hidden: true });
   skyd.append(h('div.eile', ikeltiMyg, pavyzdMyg, revitMyg, stabdyti, failas), h('p.pilka.maz', 'Failas skaitomas tik tavo įrenginyje ir niekur nesiunčiamas.'), busena, turinys);
   const rezMyg = pasirinkimas([['atpazinta', 'Atpažinta'], ['visas', 'Visas'], ['fasadas', 'Fasadas'], ['patikra', 'Patikrinti']], rezimas, r => { rezimas = r; piesti(); }, 'Vaizdas');
   scena.append(h('div.antscenos', rezMyg)); const patMyg = rezMyg.lastChild;
@@ -53,6 +53,7 @@ export default function (vieta) {
     pagr.scale.setScalar(r * 2.2); P.seseliuPlotas(r * 1.3); P.saule.position.set(r * 0.7, r * 1.6, r * 1.1); P.saule.shadow.normalBias = r * 0.007; 
     const k = P.camera.aspect < 1.15 ? 1.75 : 1.2; if (kamera) { P.camera.position.set(r * 0.72 * k, r * 0.55 * k, r * 0.98 * k); P.valdymas.target.set(0, d.y * 0.3, 0); } P.valdymas.maxDistance = r * 6;
     patMyg.hidden = !M.sienos.some(s => s.nesutampa); if (patMyg.hidden && rezimas === 'patikra') { rezimas = 'atpazinta'; rezMyg.nustatyti(rezimas); }
+    M.pradzia ??= { k: pritaikyti(M, pradiniaiPar()).kiekiai, isor: M.isor.length, n: M.angos.length }; // kiekiai tokie, kokie buvo faile
     const sl = (vardas, raktas, pj, max) => pj.tarpas < 0.05 ? h('p.pilka.maz', `${vardas}: ${m(kaMatm[raktas])}. Keisti negalima, nes nėra vietos be langų ir durų, kur pastatą būtų galima ištempti.`) : slankiklis(vardas, { min: -Math.max(0, Math.floor(Math.min(pj.tarpas - 0.1, 3) * 10) / 10), max, step: 0.1, value: par[raktas], rodyti: v => m(kaMatm[raktas] + v), onchange: v => { par[raktas] = v; keista(true); } });
     const nes = M.sienos.filter(s => s.nesutampa).length, perzM = h('div', nes > 0 && !eile && h('button.mygt', { type: 'button', onclick: pradetiEile }, `Peržiūrėti abejotinas sienas (${nes})`));
     const kaMatm = { ilgis: d.x, plotis: d.z, aukstis: d.y };
@@ -61,7 +62,7 @@ export default function (vieta) {
       angosPersp, paaisk, pasirinktas, perzM, ataskaita(),
       M.isor.length > 0 && [h('h3', 'Pastato matmenys'), sl('Ilgis', 'ilgis', M.px, 6), sl('Plotis', 'plotis', M.pz, 6), sl('Aukštis', 'aukstis', M.py, 2),
         slankiklis('Papildomas fasado sluoksnis', { min: 0, max: 30, step: 1, value: 0, rodyti: v => v + ' cm', onchange: v => { par.sluoksnis = v; keista(); } }),
-        h('h3', 'Fasadai'), lentele, auksL, h('div.eile', h('button.mygt', { onclick: () => brezinys() }, 'Fasadų brėžiniai')),
+        h('h3', 'Fasadai'), lentele, pakL, auksL, h('div.eile', h('button.mygt', { onclick: () => brezinys() }, 'Fasadų brėžiniai')),
         h('div.eile', h('button.mygt', { onclick: csv }, 'Atsisiųsti matmenis (CSV)'), h('button.mygt', { onclick: ifc }, 'Atsisiųsti pakeistą IFC'), h('button.mygt', { onclick: () => { atstatytiAngas(M); par = pradiniaiPar(); bendra.par = par; paz = aukst = null; rodyti(); } }, 'Atstatyti matmenis'))]);
     keista(); rodytiPasirinkta();
   }
@@ -92,6 +93,9 @@ export default function (vieta) {
     const bl = blogosAngos(M, rez, par); angosPersp.hidden = !bl; angosPersp.textContent = 'Angos užlipa viena ant kitos arba išlenda iš sienos. Sumažink ar pastumk, kad plotai būtų teisingi.';
     const f = Object.entries(k.fasadai).sort();
     pakeisti(lentele, h('table', h('tr', h('th', 'Fasadas'), h('th.sk', 'Visas'), h('th.sk', 'Langai'), h('th.sk', 'Durys'), h('th.sk', 'Be angų')), f.map(([r, q]) => h('tr', h('td', `${r}, ${FAS[r]}`), ...['bruto', 'langai', 'durys', 'neto'].map(x => h('td.sk', skaicius(q[x], 1))))), h('tr', h('td', h('b', 'Iš viso')), ...['bruto', 'langai', 'durys', 'neto'].map(x => h('td.sk', h('b', skaicius(f.reduce((s, [, q]) => s + q[x], 0), 1)))))), h('p.pilka.maz', 'Plotai kvadratiniais metrais.'));
+    // Kas pasikeitė, palyginti su atidarytu failu
+    const p0 = M.pradzia.k, sk0 = (a, b, f, d) => { const x = b - a; return h('td.sk', Math.abs(x) < d ? '–' : (x > 0 ? '+' : '−') + f(Math.abs(x))); }, vnt = x => skaicius(x), eilP = [['Fasadas be angų', p0.fasadasNeto, k.fasadasNeto, m2, 0.05], ['Išorinės sienos', M.pradzia.isor, M.isor.length, vnt, 0.5], ['Langai', p0.langai.n, k.langai.n, vnt, 0.5], ['Langų plotas', p0.langai.pl, k.langai.pl, m2, 0.05], ['Lauko durys', p0.durys.n, k.durys.n, vnt, 0.5], ['Ilgis', p0.matmenys.ilgis, k.matmenys.ilgis, m, 0.005], ['Plotis', p0.matmenys.plotis, k.matmenys.plotis, m, 0.005], ['Aukštis', p0.matmenys.aukstis, k.matmenys.aukstis, m, 0.005]].filter(([, a, b, , d]) => Math.abs(a - b) >= d);
+    pakeisti(pakL, eilP.length > 0 && [h('h3', 'Kas pakeista'), h('table', h('tr', h('th', ''), h('th.sk', 'Faile'), h('th.sk', 'Dabar'), h('th.sk', 'Pokytis')), eilP.map(([v, a, b, f, d]) => h('tr', h('td', v), h('td.sk', f(a)), h('td.sk', h('b', f(b))), sk0(a, b, f, d)))), par.sluoksnis > 0 && h('p.pilka.maz', `Papildomas ${par.sluoksnis} cm sluoksnis į plotus neįskaičiuotas.`)]);
     pakeisti(auksL, M.aukstai.length > 1 && [h('h3', 'Aukštai'), h('p.pilka.maz', 'Paspausk aukštą, kad matytum tik jį. Aukštai tokie, kokie įrašyti faile.'), h('div', h('table', h('tr', h('th', 'Aukštas'), h('th.sk', 'Be angų'), h('th.sk', 'Langai'), h('th.sk', 'Durys')), M.aukstai.map(a => { const q = k.aukstai.get(a.id); return h('tr', h('td', h('button.nuor', { type: 'button', 'aria-pressed': aukst === a.id, style: { textAlign: 'left', overflowWrap: 'break-word', fontWeight: aukst === a.id ? 700 : 400 }, onclick: () => rodytiAuksta(aukst === a.id ? null : a.id) }, a.vardas)), h('td.sk', m2(q.neto)), h('td.sk', String(q.langai)), h('td.sk', String(q.durys))); }))), aukst != null && h('button.mygt', { type: 'button', onclick: () => rodytiAuksta(null) }, 'Rodyti visus aukštus')]);
     uzrasai.traverse(o => { o.material?.map?.dispose(); o.material?.dispose(); }); uzrasai.clear();
     const d = k.matmenys, r = Math.max(d.ilgis, d.plotis), t = r * 0.055;

@@ -1,7 +1,9 @@
 // Sugeneruoja pavyzdinį dviejų aukštų namo IFC4 failą (matmenys milimetrais, namas išgalvotas).
 // Paleidimas: node irankiai/sukurti-pavyzdi.mjs > demo/ifc-skaitytuvas/pavyzdys.ifc
 const eil = []; let n = 0, gid = 0;
-const e = t => { eil.push(`#${++n}=${t};`); return '#' + n; };
+// Lietuviškos raidės IFC faile rašomos \\X2\\…\\X0\\
+const kod = t => t.replace(/[^\x20-\x7e]+/g, x => '\\X2\\' + [...x].map(c => c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')).join('') + '\\X0\\');
+const e = t => { eil.push(`#${++n}=${kod(t)};`); return '#' + n; };
 const G = () => "'" + ('0ZodziunoPavyzdys' + (++gid).toString(36).toUpperCase().padStart(5, '0')).slice(0, 22) + "'";
 const f = x => Number.isInteger(x) ? x + '.' : String(x);
 const T = (...p) => e(`IFCCARTESIANPOINT((${p.map(f).join(',')}))`), K = (...p) => e(`IFCDIRECTION((${p.map(f).join(',')}))`);
@@ -16,7 +18,7 @@ const lpS = LP('$', [0, 0, 0]), sklypas = e(`IFCSITE(${G()},${OH},'Sklypas',$,$,
 const jung = (t, v) => e(`IFCRELAGGREGATES(${G()},${OH},$,$,${t},(${v.join(',')}))`);
 jung(proj, [sklypas]); jung(sklypas, [past]);
 const L = 12000, P = 8000, S = 400, H = 3000;
-const aukstai = [0, 1].map(i => { const lp = LP(lpP, [0, 0, i * H]); return { lp, z: i * H, id: e(`IFCBUILDINGSTOREY(${G()},${OH},'${i + 1} aukstas',$,$,${lp},$,$,.ELEMENT.,${f(i * H)})`), el: [] }; });
+const aukstai = [0, 1].map(i => { const lp = LP(lpP, [0, 0, i * H]); return { lp, z: i * H, id: e(`IFCBUILDINGSTOREY(${G()},${OH},'${i + 1} aukštas',$,$,${lp},$,$,.ELEMENT.,${f(i * H)})`), el: [] }; });
 jung(past, aukstai.map(a => a.id));
 const kunai = (...k) => e(`IFCPRODUCTDEFINITIONSHAPE($,$,(${e(`IFCSHAPEREPRESENTATION(${kont},'Body','SweptSolid',(${k.join(',')}))`)}))`);
 const dezute = (cx, cy, w, g, h, z = 0) => e(`IFCEXTRUDEDAREASOLID(${e(`IFCRECTANGLEPROFILEDEF(.AREA.,$,${e(`IFCAXIS2PLACEMENT2D(${T(cx, cy)},$)`)},${f(w)},${f(g)})`)},${A3([0, 0, z])},${ZZ},${f(h)})`);
@@ -38,17 +40,17 @@ const plokste = (a, vardas, tipas, z, st) => a.el.push(e(`IFCSLAB(${G()},${OH},'
 const l = (x, w = 1200, h = 1400, sl = 900) => ['langas', x, sl, w, h];
 aukstai.forEach((a, i) => {
   plokste(a, i ? 'Perdanga' : 'Pamatine plokste', i ? 'FLOOR' : 'BASESLAB', i ? -250 : 0, i ? 250 : 200);
-  siena(a, 'Isorine siena, priekis', 0, S / 2, XX, L, S, true, i ? [l(1300), l(3900), l(6900), l(9500)] : [l(1300, 1800), ['durys', 5450, 200, 1100, 2200], l(8900, 1800)]);
-  siena(a, 'Isorine siena, galas', 0, P - S / 2, XX, L, S, true, i ? [l(1300), l(5400), l(9500)] : [['durys', 1500, 200, 2600, 2200], l(5400), l(9500)]);
-  siena(a, 'Isorine siena, desine', L - S / 2, S, YY, P - 2 * S, S, true, [l(1200), l(4800)]);
-  siena(a, 'Isorine siena, kaire', S / 2, S, YY, P - 2 * S, S, true, i ? [l(3000)] : []);
+  siena(a, 'Išorinė siena, priekis', 0, S / 2, XX, L, S, true, i ? [l(1300), l(3900), l(6900), l(9500)] : [l(1300, 1800), ['durys', 5450, 200, 1100, 2200], l(8900, 1800)]);
+  siena(a, 'Išorinė siena, galas', 0, P - S / 2, XX, L, S, true, i ? [l(1300), l(5400), l(9500)] : [['durys', 1500, 200, 2600, 2200], l(5400), l(9500)]);
+  siena(a, 'Išorinė siena, dešinė', L - S / 2, S, YY, P - 2 * S, S, true, [l(1200), l(4800)]);
+  siena(a, 'Išorinė siena, kairė', S / 2, S, YY, P - 2 * S, S, true, i ? [l(3000)] : []);
   const v = i ? 0 : 200;
-  siena(a, 'Vidine siena', S, 4400, XX, L - 2 * S, 150, false, [['durys', 4900, 0, 900, 2100]], H - 250 - v, v);
-  siena(a, 'Vidine siena', 7400, S, YY, 4400 - S - 75, 150, false, [['durys', 1500, 0, 900, 2100]], H - 250 - v, v);
+  siena(a, 'Vidinė siena', S, 4400, XX, L - 2 * S, 150, false, [['durys', 4900, 0, 900, 2100]], H - 250 - v, v);
+  siena(a, 'Vidinė siena', 7400, S, YY, 4400 - S - 75, 150, false, [['durys', 1500, 0, 900, 2100]], H - 250 - v, v);
 });
 const v = aukstai[1];
-plokste(v, 'Pastoges perdanga', 'FLOOR', H - 250, 250);
-for (const [vardas, x] of [['Isorine siena, skydas kaire', 0], ['Isorine siena, skydas desine', L - S]]) {
+plokste(v, 'Pastogės perdanga', 'FLOOR', H - 250, 250);
+for (const [vardas, x] of [['Išorinė siena, skydas kairėje', 0], ['Išorinė siena, skydas dešinėje', L - S]]) {
   const id = e(`IFCWALL(${G()},${OH},'${vardas}',$,$,${LP(v.lp, [0, 0, H])},${kunai(kontur([[0, 0], [P, 0], [P / 2, 2600]], A3([x, 0, 0], XX, YY), S))},$,.STANDARD.)`); v.el.push(id); savybe(id, true);
 }
 v.el.push(e(`IFCROOF(${G()},${OH},'Dvislaitis stogas',$,$,${LP(v.lp, [0, 0, H])},${kunai(kontur([[-600, -390], [P / 2, 2600], [P + 600, -390], [P + 600, -110], [P / 2, 2880], [-600, -110]], A3([-500, 0, 0], XX, YY), L + 1000))},$,.GABLE_ROOF.)`));
