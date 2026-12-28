@@ -231,9 +231,77 @@ Ta pati klaida buvo ir stoge: jei faile vienas po kitu nubraižyti keli stogo sl
 | duplex.ifc | 132,9 | 132,9 | 132,9 |
 | Ifc4_Revit_ARC.ifc | 244,3 | 244,3 | 244,3 |
 
+## Parametrai fasado sistemai
+
+Skydelis iš failo ištraukia fasadų ilgį, aukštį ir kryptį, perdangas, kolonas, pastato aukštį, šiaurę ir vietą. JSON failo aprašas – `PARAMETRAI.md`. Bandymus galima pakartoti pagal `irankiai/fasado-parametrai/README.md`.
+
+### Žinomų matmenų pastatai
+
+Sukurta 12 pastatų. Tikrieji dydžiai paimti iš braižymo skaičių, ne išmatuoti. Pastatai: vieno aukšto stačiakampis, L ir U formos planai, planas nestačiais kampais su atitrauktu ketvirtu aukštu, frontonai, atviras karkasas be sienų, stiklo fasadas, lenkta siena, dvigubos sienos, rūsys su įtrauktu cokoliu, plane pasuktas pastatas LKS-94 koordinatėse. Sienos nubraižytos skirtingai: ištempimu, trikampiais, BRep, su įvairiai suvestais kampais. Vienetai: milimetrai, metrai, pėdos. Formatai: IFC2X3 ir IFC4.
+
+| Kas | Rasta teisingai | Didžiausias nuokrypis |
+|---|---|---|
+| Fasadai (ilgis, aukštis, kryptis) | 59 iš 59 | 0,04 mm; 0,0005° |
+| Perdangos (ilgis, plotis, storis, lygis) | 37 iš 37 | 0,04 mm |
+| Kolonos (vieta, aukštis, skerspjūvis) | 50 iš 50 | 0,05 mm |
+| Bendras aukštis, aukštis virš ±0,00, šiaurė, platuma, ilguma (arba teisingai parašyta, kad nėra) | 60 iš 60 | 0,02 mm |
+
+Šie pastatai švarūs ir sukurti mūsų, todėl rezultatas geresnis nei tikruose failuose. Pagal juos programa ir taisyta.
+
+### Tikri failai, palyginti su IfcOpenShell
+
+Tuos pačius dydžius iš 56 viešų failų išmatavo kita programa kitu varikliu. Sutampa, jei visi elemento matmenys skiriasi mažiau nei 5 mm.
+
+| Kas | Sutampa |
+|---|---|
+| Perdangos | 1571 iš 1618 (97 %), dar 3 mūsų sąraše nėra |
+| Kolonos | 1068 iš 1078 (99 %) |
+| Pastato aukštis | 54 iš 56 failų |
+| Šiaurė | 54 iš 56 failų |
+| Platuma ir ilguma | 56 iš 56 failų |
+
+Kodėl nesutampa:
+
+- Perdangos, nubraižytos keliais sluoksniais (schependomlaan, Nordic Housing): mes matuojame visą storį iki žemiausio didelio sluoksnio, patikros programa – iki didžiausio. Kitur skiriasi pavienės nestačiakampės plokštės.
+- Šiaurė `bS_Building_4.0` ir `4.3` failuose: TrueNorth nėra, bet yra IfcMapConversion. Mes imame jį ir pažymime, kad tai žemėlapio tinklelio šiaurė.
+- Aukštis: `bS_wall_window` neturi projekto įrašo ir patikros programa nesupranta milimetrų; `06-03-01_windows_in_curved_wall` lenktos sienos mūsų variklis nesukuria.
+- Kolonos: 7 iš 10 nesutapimų – vieno failo kolonos su nupjautu galu. Mes imame kolonos vidurio pjūvį, patikros programa – apačią, todėl skiriasi iki 9 cm. Kitos 3 – apvali kolona, kurią patikros programa sudaro iš mažiau kampų.
+- 5 failai yra senos IFC2X versijos, 1 faile yra sintaksės klaida, todėl IfcOpenShell jų neatidarė.
+
+Visi rasti fasadai, perdangos ir kolonos turi GlobalId (62 failai, be išimčių). Laikas nuo failo iki rezultato, įskaitant patį skaitymą: mediana apie 2–3 s, ilgiausiai 27 s (74 MB failas). Matuota bandymų kompiuteryje, kai jame dirbo ir kitos programos. Telefone nematuota.
+
+### Fasadai nematytuose failuose
+
+Pirma programa parašyta, o tik tada parsisiųsta 14 naujų viešų failų. Kas yra išorinė siena, nustatė atskira programa: iš kiekvienos sienos pusės ji leido spindulius ir žiūrėjo, ar matyti dangus. Laisvai stovinčios atraminės sienos ir tvoros čia neskaičiuojamos.
+
+| Failas | Rasta išorinių sienų | Pagal plotą | Vidinių per klaidą |
+|---|---|---|---|
+| Esplanades | 106 iš 113 | 99 % | 0 iš 627 |
+| Gymzaal | 18 iš 18 | 100 % | 0 iš 59 |
+| Nordic Housing | 63 iš 65 | 100 % | 0 iš 242 |
+| Predio | 120 iš 120 | 100 % | 0 iš 690 |
+| racadvanced | 14 iš 14 | 100 % | 0 iš 116 |
+| jBasic | 20 iš 21 → 21 iš 21 | 95 → 100 % | 0 iš 14 |
+| racbasic | 12 iš 13 | 93 % | 15 iš 38 → 3 iš 38 |
+
+Rodyklė – prieš pataisą ir po jos. racbasic faile viršutinį aukštą iš šonų uždaro pats stogas, o programa to nesuprato. Po pataisos šis failas nebėra „nematytas“.
+
+Neįvertinti: Molio (74 MB, spinduliai neskaičiuoti), Floor1 (vienas aukštas be stogo, dangus matomas iš visur), seed, RE1 ir Nordic Office (pastato kontūras neuždaras arba sienų nėra), racbasic4 (beveik tas pats kaip racbasic). BIMcollab faile formų nėra, todėl jis neatidaromas ir taip parašoma.
+
+Anksčiau matytame schependomlaan faile rezultatas silpnesnis: rasta 397 iš 439 išorinių sienų, per klaidą įtrauktos 44 vidinės iš 361. Tai dvigubos sienos ir rūsys.
+
+Po stogo pataisos kai kurių failų lentelėje „Kiek teisingai atpažįstamas fasadas“ išorinių sienų randama mažiau, nes vidinės pertvaros nebelaikomos išorinėmis: Ettenheim 1365 → 1049, schependomlaan 498 → 482, ISSUE_159 44 → 38, Jesse 59 → 54, C20 46 → 44, ISSUE_126 33 → 31. Pavadinimų lentelė po šios pataisos iš naujo neskaičiuota.
+
+### Ko dar nemoka
+
+- Vieną sudėtingą pastatą gali suskaidyti į daug fasadų (HouseZ – 32, schependomlaan – 32). Taip yra, kai sienos tikrai stovi skirtingose plokštumose.
+- Atviro karkaso fasadas imamas iš perdangų kraštų, todėl balkonas gali tapti fasado dalimi. Pasitikėjimas ten visada „Abejotina“.
+- Fasadas be sienų, perdangų ir stiklo (tik kolonos ir sijos, `ISSUE_021_Mini_Project`) nenustatomas ir taip parašoma.
+- Kolonos, kurios yra ne IfcColumn, o, pavyzdžiui, IfcMember, į kolonų sąrašą nepatenka.
+
 ## Kas dar silpna
 
-- Vidinių sienų dažymas skaičiuojamas iš abiejų pusių. Kur dviguba išorinė siena nubraižyta dviem atskiromis sienomis, vidinis jos sluoksnis irgi dažomas iš abiejų pusių, nors turėtų iš vienos. Tarp 10 tikrintų failų taip yra dviejuose: schependomlaan (101 iš 1422 m²) ir HITOS (53 iš 5016 m²).
+- Dvigubos išorinės sienos vidinis sluoksnis sąmatoje dažomas iš vienos pusės (pataisyta). Tai veikia tik ten, kur programa sluoksnį atpažįsta.
 - Tai demonstracija: jokiam realiam užsakymui kiekių naudoti negalima, kol jų nepatikrino žmogus.
 - Lietuviškų projektų failų tarp bandytų nėra.
 - Lenktos ir L formos sienos rodomos, jų plotas skaičiuojamas, bet angų jose keisti negalima.
@@ -256,3 +324,4 @@ Ta pati klaida buvo ir stoge: jei faile vienas po kitu nubraižyti keli stogo sl
 - [youshengCode/IfcSampleFiles](https://github.com/youshengCode/IfcSampleFiles): Ifc4_Revit_ARC.ifc, Ifc4_SampleHouse.ifc
 - [xBimTeam/XbimSamples](https://github.com/xBimTeam/XbimSamples): SampleHouse.ifc
 - [buildingSMART/Sample-Test-Files](https://github.com/buildingSMART/Sample-Test-Files): Building_2.3.ifc, Building_4.0.ifc, Building_4.3.ifc, wall_window.ifc
+- Parametrų patikrai papildomai: [buildingsmart-community/Community-Sample-Test-Files](https://github.com/buildingsmart-community/Community-Sample-Test-Files), [kazmi-y/Sample-IFC-Files](https://github.com/kazmi-y/Sample-IFC-Files), [backblaze-b2-samples/ifcopenshell-bim-archive](https://github.com/backblaze-b2-samples/ifcopenshell-bim-archive), [flinker-app/ifc-sample-files](https://github.com/flinker-app/ifc-sample-files), [jul-ls/sample-ifc-files](https://github.com/jul-ls/sample-ifc-files), [marwiss/IFC-Examples](https://github.com/marwiss/IFC-Examples)

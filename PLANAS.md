@@ -10,7 +10,7 @@ Kuris demo kuriai paraiškai tinka – darbinis pasiūlymas. Kvietimų sąlygos 
 | Kam | Ką rodyti | Ko trūksta | Kas nepatikrinta |
 |---|---|---|---|
 | DEFINE (sausio 10 d.) | **Kovos mediko treniruoklis**: dvi situacijos, ataskaita, grupės suvestinė. Šalia – sužeistųjų rūšiavimas ir evakavimo planuotojas | Mediko atsakymų į lapą „Klausimai medikui“ (`dokumentai/`), bandymo su tikrais mokiniais | Visos devynios taisyklės, laikai ir ribos sugalvoti. Ar treniruoklis ko nors išmoko – nežinoma |
-| AMALTEA (sausio 27 d.) | **IFC skaitytuvas** ir **sąmata iš modelio** | Tikro lietuviško projekto failo ir statybininko, užpildžiusio bandymo lapą (`dokumentai/`); tikrų kainų | Fasadas ne visuose failuose tikslus (lentelė `demo/ifc-skaitytuvas/PATIKRA.md`). Pakeisto failo įkėlimas į ArchiCAD ir Revit nebandytas |
+| AMALTEA (sausio 27 d.) | **IFC skaitytuvas**, jame skydelis **„Parametrai fasado sistemai“** su JSON žurnalu, ir **sąmata iš modelio** | Tikro lietuviško projekto failo ir statybininko, užpildžiusio bandymo lapą (`dokumentai/`); fasado sistemos kūrėjo atsakymo, ar jam tinka JSON sandara; tikrų kainų | Sudėtinguose pastatuose fasadai skaidomi smulkiai, dvigubose sienose dar pasitaiko klaidų (`demo/ifc-skaitytuvas/PATIKRA.md`). Pakeisto failo įkėlimas į ArchiCAD ir Revit nebandytas |
 | EUDIS | **„Teo Shahedas“** kaip idėja (20 s pristatymas), šalia – dronų salonas ir evakavimo planuotojas | Specialisto vertinimo, ar mintis įmanoma, ir partnerio su bandymų patirtimi | Viskas nupiešta, ne apskaičiuota. Jokių bandymų nedaryta |
 
 Kiti demo (rankos tikslumas, žiedas, šaldytuvas, karo chirurgo naktis) veikia, bet šioms trims paraiškoms nėra pagrindiniai.
@@ -290,6 +290,31 @@ Po peržiūros atnaujinimo rasta ir pataisyta ta pati dvigubo skaičiavimo klaid
 
 **Silpna.** Grindys: jei faile po patalpomis nėra plokštės arba pastato kontūras neuždaras, plotas netikslus, tada prie eilutės rašoma „Pasitikrink“. Evakavimas: paieška atsitiktinė, todėl geriausias planas neįrodytas, tik nerastas geresnis.
 
+### 16. AMALTEA: parametrai fasado sistemai
+
+Pastaba S („naujų IFC funkcijų nebepridėk“) prižiūrėtojo panaikinta tik šiam darbui.
+
+| Kas prašyta | Būsena |
+|---|---|
+| Kiekvieno fasado ilgis, aukštis, kryptis pagal šiaurę | padaryta, su keturių kampų koordinatėmis ir nestačiakampio fasado forma |
+| Perdangų ilgis, plotis, storis, lygis | padaryta, su tikru kontūru |
+| Kolonų x, y, skerspjūvis | padaryta |
+| TrueNorth, IfcSite platuma ir ilguma | padaryta; jei nėra, taip ir parašoma |
+| Kiekvieno dydžio radimo būdas, pasitikėjimas ir GlobalId | padaryta, paspaudus eilutę elementas parodomas modelyje |
+| JSON failas | padaryta, aprašas `demo/ifc-skaitytuvas/PARAMETRAI.md` |
+
+12 žinomų matmenų pastatų: visi 206 dydžių rinkiniai rasti, didžiausias nuokrypis 0,05 mm. Tikri failai palyginti su IfcOpenShell, o 14 iš jų parsisiųsta tik po to, kai programa buvo parašyta. Visi skaičiai ir silpnos vietos – `demo/ifc-skaitytuvas/PATIKRA.md`, bandymų programos – `irankiai/fasado-parametrai/`.
+
+Tikrinant rasta ir pataisyta: stogas, nusileidęs iki grindų, neuždarydavo patalpų ir vidinės pertvaros patekdavo į fasadą; kai kurių kolonų centras pasislinkdavo arba kolona klaidingai rodyta kaip pasvirusi; dvigubos sienos vidinis sluoksnis sąmatoje buvo dažomas iš abiejų pusių.
+
+Prižiūrėtojas pats rašo nepriklausomą Python variantą. Šis kodas prie jo nederintas.
+
+### 17. Demo gilinimas (gruodžio 28 d.)
+
+Dirbo pagalbinės sesijos, kiekviena tik savo demo. Skaičiavimai tikrinti atskira programa, ne tuo pačiu kodu.
+
+- **Evakavimas.** Kelias gali užsidaryti jau vykdant planą, tada perplanuojama nuo tos minutės ir vietos. Savo planas rodomas greta siūlomo. 14 147 planų laikai perskaičiuoti Python programa, neatitikimų nėra. Pataisyta: laikrodis ir slankiklis kartais rodė skirtingą minutę.
+- **Rūšiavimas.** Vienas arba du medikai, ataskaita instruktoriui su laiko juosta, CSV ir lapas spausdinti, kartoti bandymai lyginami. Geriausia eiga randama perrinkus visas eiles ir patikrinta 60 situacijų. Silpna: vaikščiojimas tarp sužeistųjų laiko neužima, o antras medikas šiose situacijose sutaupo tik laiką, ne gyvybes.
 ## Kas nepatikrinta
 
 - Tikri telefonai ir planšetės (bandyta tik naršyklės emuliacija 360, 390 ir 844 px pločiu).
@@ -299,6 +324,6 @@ Po peržiūros atnaujinimo rasta ir pataisyta ta pati dvigubo skaičiavimo klaid
 ## Kas toliau
 
 1. Savininkas peržiūri ir sprendžia, ar kelti į `main`.
-2. Prieš AMALTEA terminą (sausio 27 d.) – IFC skaitytuvą išbandyti su savo pastato failu.
+2. Prieš AMALTEA terminą (sausio 27 d.) – IFC skaitytuvą išbandyti su savo pastato failu, o jo JSON parodyti fasado sistemos kūrėjui.
 3. Medikui duoti lapą „Klausimai medikui“ (iki DEFINE sausio 10 d.), o žiedo STL parodyti juvelyrui.
 4. Statybininkui duoti bandymo lapą ir jo paties failą.
