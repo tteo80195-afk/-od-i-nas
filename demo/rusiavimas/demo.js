@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { h, zodis, pakeisti } from '../../js/ui.js';
 import { sukurtiPerziura, med, kunas, deze, grupe, etikete } from '../../js/scena.js';
-import { zmogus, vientisas } from '../../js/modeliai/zmogus.js';
+import { zmogus, vientisas, supaprastinti } from '../../js/modeliai/zmogus.js';
 import { dangus, zeme, zole, medziai, maisai, atsit } from '../../js/modeliai/aplinka.js';
 import { eigosDiagrama } from './eiga.js';
 
@@ -47,9 +47,13 @@ const pozymiai = z => z.mire ? [['Kvėpavimas', 'nekvėpuoja', 2], ['Pulsas', 'n
 // Figūros: viena geometrija kiekvienai pozai, žmonės skiriasi atspalviu
 const LAIKO = { rieszas: [0.13, 1.19, 0.2], alkune: [0.27, 1.2, 0.06] }, GEO = {};
 const FIG = { stovi: [{}, 0], laiko: [{ desine: LAIKO, kaire: { rieszas: [0.02, 1.16, 0.22], alkune: [0.26, 1.18, 0.05] } }, 0], guli: [{ poza: 'guli', kaire: { kelis: [0.15, 0.52, 0.12], kulksnis: [0.16, 0.16, 0] } }, 0.125], sonu: [{ poza: 'sonu', salmas: null }, 0.17], sedi: [{ poza: 'sedi' }, -0.81], laikoSedi: [{ poza: 'sedi', desine: { rieszas: [-0.15, 1.2, 0.24], alkune: [0.27, 1.2, 0.12] } }, -0.81], tupi: [{ poza: 'tupi' }, -0.43], eina: [{ kaire: { kelis: [0.1, 0.52, 0.13], kulksnis: [0.11, 0.12, 0.08], rieszas: [0.25, 0.94, -0.12] }, desine: { kelis: [0.1, 0.51, 0.02], kulksnis: [0.11, 0.14, -0.2], rieszas: [0.25, 0.95, 0.18] } }, 0] };
+// Telefone figūros paprastesnės, o šešėlį meta dar paprastesnis jų pakaitalas
+const TELEFONAS = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600, SES = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 function figura(poza, medikas) {
   const rak = poza + (medikas ? 'M' : ''); GEO[rak] ??= vientisas(zmogus({ zg: 0.031, liemene: null, ...(medikas ? { svarkas: [0x2f7a6b, 0x2a6e60, 0x378575], salmas: 0xf0f0ea } : {}), ...FIG[poza][0] })).geometry;
+  if (TELEFONAS && !GEO[rak].seselis) { const g = GEO[rak]; GEO[rak] = supaprastinti(g, y => y > 1.52 ? 0.016 : 0.036); GEO[rak].seselis = supaprastinti(g, () => 0.07); g.dispose(); }
   const m = new THREE.Mesh(GEO[rak], new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide })), y = FIG[poza][1]; m.castShadow = m.receiveShadow = true; m.morphTargetInfluences = [0]; m.position.y = y;
+  if (GEO[rak].seselis) { m.castShadow = false; const s = new THREE.Mesh(GEO[rak].seselis, SES); s.castShadow = true; m.add(s); }
   if (poza === 'guli') { m.rotation.x = -Math.PI / 2; m.position.z = 0.9; } if (poza === 'sonu') { m.rotation.set(-Math.PI / 2, Math.PI / 2 * 0.94, 0); m.position.z = 0.9; } return m;
 }
 
@@ -61,7 +65,7 @@ export default function (vieta) {
   if (camera.aspect < 1.2) camera.position.multiplyScalar(1.2);
   const nelygu = (x, z) => { const r = Math.hypot(x, z); return r < 6.5 ? 0 : Math.min(1, (r - 6.5) / 6) * (Math.sin(x * 0.35) * 0.3 + Math.cos(z * 0.3 + x * 0.17) * 0.35); };
   const vietos = [[-3.3, -2], [-1.1, -2.3], [1.1, -2], [3.3, -2.2], [-3.5, 0.5], [-1.2, 0.3], [1.2, 0.5], [3.4, 0.3], [-3.2, 2.9], [-1.1, 3], [1.2, 2.9], [3.3, 3]];
-  scene.add(dangus({ r: 120 }), zeme({ dydis: 90, d: 110, h: nelygu, spalvos: ['#b3b184', '#a5a878', '#c2b48a'] }), zole({ n: 700, plotas: 13, h: nelygu, tuscia: (x, z) => vietos.some(v => Math.hypot(v[0] - x, v[1] - z) < 1.15), dydis: 0.16 }), medziai({ n: 30, r1: 15, r2: 30, h: nelygu, det: 1 }), maisai([[-6.4, -1.5], [-5.9, -3.6], [-4.2, -4.9]], 4), maisai([[5.6, -4.4], [6.6, -2.8], [6.8, -1]], 3));
+  scene.add(dangus({ r: 120 }), zeme({ dydis: 90, d: TELEFONAS ? 64 : 110, h: nelygu, spalvos: ['#b3b184', '#a5a878', '#c2b48a'] }), zole({ n: 700, plotas: 13, h: nelygu, tuscia: (x, z) => vietos.some(v => Math.hypot(v[0] - x, v[1] - z) < 1.15), dydis: 0.16 }), medziai({ n: 30, r1: 15, r2: 30, h: nelygu, det: 1 }), maisai([[-6.4, -1.5], [-5.9, -3.6], [-4.2, -4.9]], 4), maisai([[5.6, -4.4], [6.6, -2.8], [6.8, -1]], 3));
   // Medikų palapinė
   const pf = new THREE.Shape([[-1.5, 0], [1.5, 0], [1.35, 1], [0, 1.75], [-1.35, 1]].map(q => new THREE.Vector2(...q))), palap = grupe(kunas(new THREE.ExtrudeGeometry(pf, { depth: 2.4, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 }), med(0x76855f, { roughness: 1 }), [0, 0, -2.4]), kunas(new THREE.ShapeGeometry(new THREE.Shape([[-0.55, 0], [0.55, 0], [0, 1.35]].map(q => new THREE.Vector2(...q)))), med(0x2f3a2c), [0, 0.01, 0.04]), kunas(new THREE.CircleGeometry(0.24, 30), med(0x2f7d5b), [0, 1.42, 0.045]), deze(0.28, 0.08, 0.01, 0xf6f6f0, [0, 1.42, 0.05]), deze(0.08, 0.28, 0.01, 0xf6f6f0, [0, 1.42, 0.05])); palap.position.set(0, 0, -4.7); scene.add(palap);
 

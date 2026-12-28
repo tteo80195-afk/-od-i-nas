@@ -58,6 +58,18 @@ export function vientisas(z) {
   const g = new THREE.BufferGeometry(), at = a => new THREE.Float32BufferAttribute(a, 3); g.setAttribute('position', at(P)); g.setAttribute('normal', at(N)); g.setAttribute('color', at(C)); g.setIndex(I); g.morphAttributes.position = [at(F)]; g.morphTargetsRelative = true;
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; return m;
 }
+// Paprastesnis tinklas telefonui: artimos viršūnės sujungiamos į vieną. l(y) – kaip stambiai jungti tame aukštyje
+export function supaprastinti(geo, l) {
+  const p = geo.getAttribute('position'), n = geo.getAttribute('normal'), c = geo.getAttribute('color'), f = geo.morphAttributes.position?.[0], gr = new Map(), kur = new Int32Array(p.count), S = [];
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i), d = l(y), k = [d, Math.round(p.getX(i) / d), Math.round(y / d), Math.round(p.getZ(i) / d), c.getX(i) - c.getY(i) > 0.08, y > 1.52 && n.getX(i) * p.getX(i) + n.getY(i) * (y - 1.69) + n.getZ(i) * (p.getZ(i) + 0.02) > 0].join(); // oda nuo audinio ir šalmo išorė nuo vidaus nesuliejama
+    let g = gr.get(k); if (g == null) { gr.set(k, g = S.length); S.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); } kur[i] = g;
+    const q = S[g]; q[0]++; q[1] += p.getX(i); q[2] += y; q[3] += p.getZ(i); q[4] += n.getX(i); q[5] += n.getY(i); q[6] += n.getZ(i); q[7] += c.getX(i); q[8] += c.getY(i); q[9] += c.getZ(i); if (f) q[10] += f.getZ(i);
+  }
+  const I = [], yra = new Set(), ix = geo.index.array; for (let i = 0; i < ix.length; i += 3) { const a = kur[ix[i]], b = kur[ix[i + 1]], d = kur[ix[i + 2]]; if (a === b || b === d || a === d) continue; const k = [a, b, d].sort((x, y) => x - y).join(); if (yra.has(k)) continue; yra.add(k); I.push(a, b, d); }
+  const g = new THREE.BufferGeometry(), at = h => new THREE.Float32BufferAttribute(S.flatMap(h), 3); g.setAttribute('position', at(q => [q[1] / q[0], q[2] / q[0], q[3] / q[0]])); g.setAttribute('normal', at(q => { const m = len(q[4], q[5], q[6]) || 1; return [q[4] / m, q[5] / m, q[6] / m]; })); g.setAttribute('color', at(q => [q[7] / q[0], q[8] / q[0], q[9] / q[0]]));
+  g.morphAttributes.position = [at(q => [0, 0, q[10] / q[0]])]; g.morphTargetsRelative = true; g.setIndex(I); return g;
+}
 // Sukuria figūrą. Kairė ir dešinė pusės gali turėti skirtingas pozas (kaire / desine perrašo bendrą).
 export function zmogus({ poza = 'stovi', kaire = {}, desine = {}, oda = 0xd8ae8c, svarkas = [0x66745a, 0x56634b, 0x77846a], kelnes = [0x5f6c54, 0x515d47, 0x6f7c62], batai = 0x3b372f, salmas = 0x59664f, plaukai = 0x4a3728, liemene = 0x4c5944, dirzas = 0x3f3a2e, zg = 0.013, seselis = true } = {}) {
   const K = { ...POZOS[poza], ...kaire }, D = Object.fromEntries(Object.entries({ ...POZOS[poza], ...desine }).map(([k, p]) => [k, [-p[0], p[1], p[2]]])), g = new THREE.Group(), pus = [K, D];
