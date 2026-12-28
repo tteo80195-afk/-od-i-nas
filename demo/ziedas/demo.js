@@ -1,4 +1,5 @@
 // Žiedo konfigūratorius. Visi matmenys milimetrais; STL failas taip pat milimetrais.
+import { t } from '../../js/kalba.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
@@ -87,7 +88,7 @@ export default function (vieta) {
       slankiklis('Storis', { min: 1.2, max: 3, step: 0.1, value: p.storis, rodyti: v => skaicius(v, 1) + ' mm', onchange: v => { p.storis = v; keista(); } })));
   const siaur = slankiklis('Siaurėja link apačios', { min: 0, max: 60, step: 5, value: p.siaurejimas, rodyti: v => v + ' %', onchange: v => { p.siaurejimas = v; keista(); } }); skyd.append(siaur);
   skyd.append(sek('Akmuo', pasirinkimas(Object.entries(FORMOS), p.forma, v => { p.forma = v; akmensValdymas(); keista(); }, 'Akmens forma'), akmensDalis),
-    sek('Meistrui', h('div.eile', h('button.mygt.pagr', { onclick: () => siusti(stl(suAk.checked), vard() + '.stl', 'model/stl') }, 'Atsisiųsti STL'), h('button.mygt', { onclick: () => siusti(aprasas(), vard() + '.txt', 'text/plain;charset=utf-8') }, 'Atsisiųsti aprašymą')), h('label.zyma', suAk, 'Įtraukti akmenį į STL'), h('p.pilka.maz', 'Dydis yra vidinis žiedo apskritimas milimetrais. STL tinka peržiūrai ir pavyzdžiui spausdinti; prieš liejimą meistras turi dalis sujungti ir patikrinti.')));
+    sek('Meistrui', h('div.eile', h('button.mygt.pagr', { onclick: () => siusti(stl(suAk.checked), vard() + '.stl', 'model/stl') }, 'Atsisiųsti STL'), h('button.mygt', { onclick: () => siusti(aprasas().split('\n').map(e => t(e.trim())).join('\r\n'), vard() + '.txt', 'text/plain;charset=utf-8') }, 'Atsisiųsti aprašymą')), h('label.zyma', suAk, 'Įtraukti akmenį į STL'), h('p.pilka.maz', 'Dydis yra vidinis žiedo apskritimas milimetrais. STL tinka peržiūrai ir pavyzdžiui spausdinti; prieš liejimą meistras turi dalis sujungti ir patikrinti.')));
   akmensValdymas(); kurti(); P.camera.lookAt(P.valdymas.target);
   let sukasi = !maziauJudesio; P.renderer.domElement.addEventListener('pointerdown', () => { sukasi = false; });
   P.kadras(dt => { if (sukasi) ziedas.rotation.y += dt * 0.3; });

@@ -1,4 +1,5 @@
 // Bendra 3D peržiūra demo langams: scena, kamera, šviesos, valdymas ir tvarkingas išvalymas.
+import { t as versti } from './kalba.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -83,6 +84,7 @@ export const rutulys = (r, m, p) => kunas(new THREE.SphereGeometry(r, 24, 16), m
 export const grupe = (...vaikai) => { const g = new THREE.Group(); if (vaikai.length) g.add(...vaikai); return g; };
 // Užrašas erdvėje, visada atsuktas į žiūrovą
 export function etikete(tekstas, { dydis = 1, spalva = '#1d2b2b', fonas = '#f8faf9' } = {}) {
+  tekstas = versti(String(tekstas));
   const c = document.createElement('canvas'), g = c.getContext('2d'), srf = '620 44px Commissioner, sans-serif';
   g.font = srf; c.width = Math.ceil(g.measureText(tekstas).width) + 44; c.height = 72;
   g.font = srf; g.fillStyle = fonas; g.beginPath(); g.roundRect(0, 0, c.width, 72, 16); g.fill();

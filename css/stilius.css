@@ -40,7 +40,9 @@ button,input,select{font:inherit;color:inherit}
 @media(max-height:480px) and (min-width:600px){.pradzia{padding:12px}.pradzia>div{padding:12px 18px;max-width:720px}.pradzia h1{font-size:22px}.pradzia p{font-size:14px;margin-top:3px}}
 
 /* vaikščiojimas */
-.virsus{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px}
+.mygt.kalba{padding-inline:12px;min-width:48px;font-size:15px}
+.demo>header .kalba{margin-left:auto;flex:none;min-height:40px}
+.virsus{display:flex;gap:8px;position:fixed;top:max(12px,env(safe-area-inset-top));right:12px}
 .uzuomina{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;max-width:min(360px,calc(100vw - 140px));padding:9px 14px;border-radius:var(--r);background:#f8faf9e8;font-size:15px;color:var(--pilka)}
 .kvietimas{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 32px);box-shadow:0 8px 28px #1d2b2b33}
 .svirtis{position:fixed;left:20px;bottom:max(96px,env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;background:#f8faf9a6;border:1px solid #ffffff;touch-action:none;display:none}

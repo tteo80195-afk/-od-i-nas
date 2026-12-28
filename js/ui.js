@@ -1,3 +1,4 @@
+import { VIETA } from './kalba.js';
 // Mažas pagalbininkas DOM elementams kurti: h('button.mygt', {onclick}, 'Tekstas')
 export function h(zyma, savybes, ...vaikai) {
   const [vardas, ...klases] = zyma.split('.');
@@ -32,6 +33,6 @@ export function pasirinkimas(variantai, pradinis, onchange, etikete) {
   el.nustatyti = id => variantai.forEach(([v], i) => mygt[i].setAttribute('aria-pressed', v === id));
   return el;
 }
-export const skaicius = (n, d = 0) => n.toLocaleString('lt-LT', { minimumFractionDigits: d, maximumFractionDigits: d });
+export const skaicius = (n, d = 0) => n.toLocaleString(VIETA, { minimumFractionDigits: d, maximumFractionDigits: d });
 export const eurai = n => skaicius(n, 0) + ' €';
 export const maziauJudesio = matchMedia('(prefers-reduced-motion: reduce)').matches;

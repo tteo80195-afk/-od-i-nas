@@ -5,6 +5,9 @@ import { sukurtiPerziura, med, kunas } from '../../js/scena.js';
 import { atidaryti, nutraukti, gautiPavyzdi, pritaikyti, pradiniaiPar, bendra } from '../../js/ifc/modelis.js';
 import { pastatoVaizdas, STILIAI } from '../../js/ifc/vaizdas.js';
 import { DARBAI, kiekiai, ziniarastis } from './kiekiai.js';
+import { t as versti, kalba } from '../../js/kalba.js';
+// CSV: lietuviškai – kabliataškis ir kablelis skaičiuose, angliškai – kablelis ir taškas
+const EN = kalba === 'en', SK = EN ? ',' : ';', csvEil = e => e.split(';').map(x => versti(x)).join(SK);
 
 const LYGIAI = { paprastas: ['Paprastas', 0.85], vidutinis: ['Vidutinis', 1], geresnis: ['Geresnis', 1.3] }, RAKTAS = 'zpc-samata-kainos';
 const tiksliai = (n, v) => skaicius(n, v === 'vnt.' ? 0 : 1), sp = d => '#' + d.spalva.toString(16).padStart(6, '0');
@@ -90,18 +93,18 @@ export default function (vieta) {
     lentele();
   }
   // CSV: kablelis dešimtainėms, kabliataškis tarp stulpelių – taip failą teisingai atidaro lietuviška skaičiuoklė
-  const n = (x, d = 2) => x == null ? '' : x.toFixed(d).replace('.', ','), tv = t => `"${String(t ?? '').replaceAll('"', '""').replace(/^[=+\-@]/, "'$&")}"`;
+  const n = (x, d = 2) => x == null ? '' : x.toFixed(d).replace('.', EN ? '.' : ','), tv = t => `"${String(t ?? '').replaceAll('"', '""').replace(/^[=+\-@]/, "'$&")}"`;
   const siusti = (vardas, eilutes) => { const u = URL.createObjectURL(new Blob(['\ufeff' + eilutes.filter(x => x !== false).join('\r\n')], { type: 'text/csv;charset=utf-8' })); h('a', { href: u, download: vardas }).click(); setTimeout(() => URL.revokeObjectURL(u), 2000); };
   function csv() {
     const e = eil().filter(x => !be.has(x.d.id)), q = suma(e);
-    siusti('pavyzdine-samata.csv', ['PAVYZDINĖ SĄMATA – kainos pavyzdinės, ne pasiūlymas', `Pastatas;${tv(M.vardas)}`, '', 'Kodas;Grupė;Darbas;Vnt.;Kiekis;Medžiaga EUR;Darbas EUR;Vieneto kaina EUR;Suma EUR;Kiekis iš modelio;Iš ko suskaičiuota',
-      ...e.map(x => [x.d.id, x.d.gr, tv(x.d.vardas), x.d.vnt, n(x.kiek), n(x.med), n(x.darb), n(x.vieneto), n(x.suma), x.d.savo ? '' : n(K[x.d.id].kiek), tv(x.d.savo ? 'įrašyta ranka' : K[x.d.id].is.map(i => i.join(' ')).join('; '))].join(';')),
-      '', `;;Darbai iš viso;;;;;;${n(q.s)}`, `;;Rezervas ${rezervas} %;;;;;;${n(q.rz)}`, pvm && `;;PVM 21 %;;;;;;${n(q.mok)}`, `;;Iš viso;;;;;;${n(q.viso)}`]);
+    siusti('pavyzdine-samata.csv', [versti('PAVYZDINĖ SĄMATA – kainos pavyzdinės, ne pasiūlymas').replaceAll(EN ? ',' : '\0', ''), versti('Pastatas') + SK + tv(versti(M.vardas)), '', csvEil('Kodas;Grupė;Darbo pavadinimas;Vnt.;Kiekis;Medžiaga EUR;Darbas EUR;Vieneto kaina EUR;Suma EUR;Kiekis iš modelio;Iš ko suskaičiuota'),
+      ...e.map(x => [x.d.id, versti(x.d.gr), tv(versti(x.d.vardas)), versti(x.d.vnt), n(x.kiek), n(x.med), n(x.darb), n(x.vieneto), n(x.suma), x.d.savo ? '' : n(K[x.d.id].kiek), tv(x.d.savo ? versti('įrašyta ranka') : K[x.d.id].is.map(i => i.map(z => versti(String(z))).join(' ')).join('; '))].join(SK)),
+      '', csvEil(`;;Darbai iš viso;;;;;;${n(q.s)}`), csvEil(`;;Rezervas ${rezervas} %;;;;;;${n(q.rz)}`), pvm && csvEil(`;;PVM 21 %;;;;;;${n(q.mok)}`), csvEil(`;;Iš viso;;;;;;${n(q.viso)}`)]);
   }
-  const csvKiekiai = () => siusti('kiekiu-ziniarastis.csv', ['Tipas;Pavadinimas;GlobalId;Fasadas;Ilgis ar plotis m;Aukštis m;Plotas be angų m²', ...ziniarastis(M, rez).map(([t, v, g, f, a, b, c]) => [t, tv(v), tv(g), f, n(a, 3), n(b, 3), n(c, 3)].join(';'))]);
+  const csvKiekiai = () => siusti('kiekiu-ziniarastis.csv', [csvEil('Tipas;Pavadinimas;GlobalId;Fasadas;Ilgis ar plotis m;Aukštis m;Plotas be angų m²'), ...ziniarastis(M, rez).map(([t, v, g, f, a, b, c]) => [versti(t), tv(v), tv(g), f, n(a, 3), n(b, 3), n(c, 3)].join(SK))]);
   function ikeltiKainas(t) {
-    const eile = t.replace(/^\ufeff/, '').split(/\r?\n/).map(l => { const r = []; let c = '', k = false; for (let i = 0; i < l.length; i++) { const z = l[i]; if (z === '"') { if (k && l[i + 1] === '"') { c += '"'; i++; } else k = !k; } else if (z === ';' && !k) { r.push(c); c = ''; } else c += z; } r.push(c); return r; });
-    const gi = eile.findIndex(r => r[0] === 'Kodas'), g = eile[gi] ?? [], st = v => g.indexOf(v), sk = x => parseFloat(String(x ?? '').replace(/\s/g, '').replace(',', '.')); let kiek = 0;
+    const skir = /^(Kodas|Code|"?Kodas"?),/m.test(t) ? ',' : ';'; const eile = t.replace(/^\ufeff/, '').split(/\r?\n/).map(l => { const r = []; let c = '', k = false; for (let i = 0; i < l.length; i++) { const z = l[i]; if (z === '"') { if (k && l[i + 1] === '"') { c += '"'; i++; } else k = !k; } else if (z === skir && !k) { r.push(c); c = ''; } else c += z; } r.push(c); return r; });
+    const gi = eile.findIndex(r => r[0] === 'Kodas' || r[0] === 'Code'), g = eile[gi] ?? [], st = v => Math.max(g.indexOf(v), g.indexOf({ 'Medžiaga EUR': 'Material EUR', 'Darbas EUR': 'Labour EUR' }[v])), sk = x => { const q = String(x ?? '').replace(/\s/g, ''); return parseFloat(q.includes('.') ? q.replaceAll(',', '') : q.replace(',', '.')); }; let kiek = 0;
     if (gi >= 0 && st('Medžiaga EUR') > 0 && st('Darbas EUR') > 0) for (const r of eile.slice(gi + 1)) { const m = sk(r[st('Medžiaga EUR')]), d = sk(r[st('Darbas EUR')]), s = savos.find(x => x.id === r[0]); if (!(m >= 0 && d >= 0)) continue; if (s) { s.med = m; s.darb = d; kiek++; } else if (DARBAI.some(x => x.id === r[0])) { kainos[r[0]] = { med: m, darb: d }; kiek++; } }
     busena.hidden = false; busena.className = 'pran' + (kiek ? '' : ' blogai'); busena.textContent = kiek ? `Kainos įkeltos: ${kiek}.` : 'Kainų nerasta. Įkelk iš čia atsisiųstą ir pataisytą sąmatos CSV failą.'; saugoti(); lentele(); busena.scrollIntoView({ block: 'nearest' });
   }

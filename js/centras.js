@@ -4,6 +4,7 @@ import { med, kunas, deze, cilindras, rutulys, grupe, kokybe, sulieti, apvaliDez
 import { parduotuves, baigti } from './katalogas.js';
 import { miniatiuros } from './miniatiuros.js';
 import { maziauJudesio } from './ui.js';
+import { t as versti } from './kalba.js';
 
 const PUSE = 4, GYLIS = 8, PLOTIS = 10.4, ZINGSNIS = 12, DURYS = 2.1, AUKSTIS = 4.2, AKYS = 1.65, GALAS = -ZINGSNIS * 3 - 3;
 
@@ -15,7 +16,7 @@ function lenta(plotisM, aukstisM, piesti, dvipuse) {
   return new THREE.Mesh(new THREE.PlaneGeometry(plotisM, aukstisM), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: dvipuse ? THREE.DoubleSide : THREE.FrontSide }));
 }
 function rasyti(g, tekstas, x, y, dydis, storis, spalva, plotis, lyg = 'left') {
-  g.fillStyle = spalva; g.textAlign = lyg; g.textBaseline = 'alphabetic';
+  tekstas = versti(tekstas); g.fillStyle = spalva; g.textAlign = lyg; g.textBaseline = 'alphabetic';
   do { g.font = `${storis} ${dydis}px Commissioner, sans-serif`; } while (g.measureText(tekstas).width > plotis && --dydis > 10);
   g.fillText(tekstas, x, y);
 }

@@ -71,7 +71,7 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 | 4 | Sąmata iš IFC modelio | padaryta | 08:52–08:54 |
 | 5 | Rūšiavimas ir evakavimas | padaryta | 08:55–09:04 |
 | 6 | Prekybos centras | padaryta | 09:05–09:10 |
-| 7 | LT/EN perjungiklis visur | laukia | |
+| 7 | LT/EN perjungiklis visur | padaryta | 09:11–09:18 |
 | 8 | Kiti demo likusiu laiku | laukia | |
 
 ### 1. IFC skaitytuvas
@@ -133,6 +133,18 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 **Silpna.** Koridoriuje matosi visos parduotuvės kartu, todėl ten kvietimų daugiausia; tikrame telefone greitis nematuotas. Plakatai yra nuotraukos: demo pasikeitus, jas reikia perdaryti.
 
 **Toliau.** Tolimos parduotuvės be smulkmenų, garsas, žmonių figūros koridoriuje.
+
+### 7. LT/EN perjungiklis
+
+**Padaryta.** Mygtukas „EN“ / „LT“ yra įėjimo kortelėje, centre, sąraše ir kiekviename demo. Verčiama viskas: sąsaja, iškabos ir užrašai 3D vaizde, medicinos ir gynybos įspėjimai, instruktoriaus ataskaita, CSV ir žiedo aprašymas. Pasirinkimas įsimenamas; nuoroda su `?lang=en` iš karto atidaro anglišką puslapį – tinka dėti į paraišką.
+
+Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`. Angliškas CSV naudoja kablelį ir dešimtainį tašką, kad atsidarytų angliškoje skaičiuoklėje; atgal įkeliami abu.
+
+**Patikrinta.** Bandymas pereina visus 11 demo ir centrą, surašydamas kiekvieną neišverstą tekstą. Neliko nė vieno, išskyrus failų duomenis (pvz., „Autodesk Revit 2021“). Lūžių 390 ir 1280 px nėra.
+
+**Silpna.** Perjungus kalbą puslapis įkeliamas iš naujo, todėl pradėtas demo prasideda nuo pradžios. IFC faile esantys elementų vardai neverčiami. Anglų kalbos redaktorius neskaitė. Teisės ar medicinos terminų vertimas nepatikrintas.
+
+**Toliau.** Vertėjo peržiūra prieš paraišką; pridėjus naują tekstą – papildyti žodyną.
 
 <!-- etapas2 -->
 

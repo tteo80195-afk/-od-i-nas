@@ -5,6 +5,9 @@ import { sukurtiPerziura, med, kunas, etikete } from '../../js/scena.js';
 import { atidaryti, nutraukti, gautiPavyzdi, pritaikyti, pradiniaiPar, pataisytiSiena, bendra } from '../../js/ifc/modelis.js';
 import { pastatoVaizdas, STILIAI } from '../../js/ifc/vaizdas.js';
 import { ifcTekstas } from '../../js/ifc/eksportas.js';
+import { t as versti, kalba } from '../../js/kalba.js';
+// CSV: lietuviškai – kabliataškis ir kablelis skaičiuose, angliškai – kablelis ir taškas
+const EN = kalba === 'en', SK = EN ? ',' : ';';
 
 const m = v => skaicius(v, 2) + ' m', m2 = v => skaicius(v, 1) + ' m²';
 const FAS = { A: 'priekis', B: 'dešinė', C: 'galas', D: 'kairė' };
@@ -106,8 +109,8 @@ export default function (vieta) {
     pakeisti(pasirinktas, h('div', { style: { display: 'grid', gap: '8px', padding: '12px', border: '1px solid var(--linija)', borderRadius: '10px' } }, dal));
   }
   function csv() {
-    const s = x => String(x.toFixed(3)).replace('.', ','), e = ['Tipas;Pavadinimas;Fasadas;Plotis_ilgis_m;Aukstis_m;Plotas_be_angu_m2'], tv = t => `"${String(t || '').replaceAll('"', '""').replace(/^[=+\-@]/, "'$&")}"`;
-    for (const w of M.isor) { const i = rez.info.get(w.id); e.push(['Siena', tv(w.vardas), w.fasadas, i.ilgis == null ? '' : s(i.ilgis), s(i.aukstis), s(i.neto)].join(';')); for (const o of w.angos) { if (o.dubliuota) continue; const j = rez.info.get(o.id); e.push([o.rusis === 'langas' ? 'Langas' : 'Durys', tv(o.vardas), w.fasadas, s(j.w), s(j.h), s(j.w * j.h)].join(';')); } }
+    const s = x => String(x.toFixed(3)).replace('.', EN ? '.' : ','), e = [versti('Tipas;Pavadinimas;Fasadas;Plotis_ilgis_m;Aukstis_m;Plotas_be_angu_m2').replaceAll(';', SK)], tv = t => `"${String(t || '').replaceAll('"', '""').replace(/^[=+\-@]/, "'$&")}"`;
+    for (const w of M.isor) { const i = rez.info.get(w.id); e.push([versti('Siena'), tv(w.vardas), w.fasadas, i.ilgis == null ? '' : s(i.ilgis), s(i.aukstis), s(i.neto)].join(SK)); for (const o of w.angos) { if (o.dubliuota) continue; const j = rez.info.get(o.id); e.push([versti(o.rusis === 'langas' ? 'Langas' : 'Durys'), tv(o.vardas), w.fasadas, s(j.w), s(j.h), s(j.w * j.h)].join(SK)); } }
     siusti('fasado-matmenys.csv', '\ufeff' + e.join('\r\n'), 'text/csv;charset=utf-8');
   }
   const ifc = () => siusti('pakeistas-' + M.vardas.replace(/\.ifc(zip)?$/i, '').replace(/[^\p{L}\d_-]+/gu, '-') + '.ifc', ifcTekstas(M, rez), 'application/x-step');
