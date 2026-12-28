@@ -258,7 +258,27 @@ Prižiūrėtojas programą patikrino 500 atsitiktinių pastatų ir rado klaidą:
 | Sėkla 443355, taip pat nauja; dalyje pastatų pridėtos atraminės, kiemo ir už kampo išsikišusios sienos | 118 iš 120 |
 | Sėklos 7101, 20261228 ir 55221, pagal kurias taisyta | 390 iš 390 |
 
-Du neteisingi pastatai: planas nestačiais kampais, prie buko kampo pristatyta trumpa siena. Ji palaikyta fasado tęsiniu (6,74 m vietoj 6,09 m ir 9,46 m vietoj 7,93 m). Didžiausias nuokrypis kituose pastatuose – 8 mm, kai dvi beveik lygiagrečios sienos sujungtos į vieną kryptį. Kur fasadas pratęstas iki kampo, pasitikėjimas ne aukštesnis kaip „Vidutinis“.
+Du neteisingi pastatai: prie buko kampo pristatyta trumpa siena palaikyta fasado tęsiniu. Kur fasadas pratęstas iki kampo, pasitikėjimas ne aukštesnis kaip „Vidutinis“.
+
+**Antras ratas.** Prižiūrėtojas rado dar tris klaidų rūšis: T formos karkasas be fasadų, žema kiemo siena prie nestačiakampio plano ir vidinė pertvara, palaikyta fasadu. Generatorius papildytas karkasais (L ir T planai, 6–24 kolonos, šeši perdangų braižymo būdai) ir vidinėmis pertvaromis. Rezultatas prieš pataisas ir po jų, tie patys pastatai:
+
+| Bandymas | Prieš | Po |
+|---|---|---|
+| Prižiūrėtojo sėklos 645093 ir 118264, su sklypo sienomis | 592 iš 600 | 600 iš 600 |
+| Karkasai, sėkla 31337 | 71 iš 150 | 150 iš 150 |
+| Ankstesnės sėklos: 7101, 20261228, 55221, 908172, 443355 | 708 iš 710 | 710 iš 710 |
+
+Tada kodas užšaldytas ir paleistos naujos, kompiuterio atsitiktinai parinktos sėklos, po 200 pastatų. Pirmą kartą – 999 iš 1000: viena pertvara buvo nubraižyta per visą pastatą, dalis jos gulėjo išorinės sienos viduje, ir fasadas gavosi 15,57 m vietoj 6,29 m. Klaida pataisyta ir paleistos dar kitos sėklos:
+
+| Kas pastatuose | Sėkla | Teisingi |
+|---|---|---|
+| Be priedų | 454300 | 200 iš 200 |
+| Sklypo sienos | 988313 | 200 iš 200 |
+| Pertvaros | 867911 | 200 iš 200 |
+| Pertvaros ir sklypo sienos | 232265 | 200 iš 200 |
+| Karkasai | 138334 | 200 iš 200 |
+
+Didžiausias nuokrypis – 0,05 mm. Pastatus kuria mūsų pačių generatorius, todėl tai rodo tik tiek, kad šių rūšių klaidų nebėra. Tikri failai sudėtingesni.
 
 ### Tikri failai, palyginti su IfcOpenShell
 
@@ -293,22 +313,57 @@ Pirma programa parašyta, o tik tada parsisiųsta 14 naujų viešų failų. Kas 
 | Nordic Housing | 59 iš 65 | 99 % | 0 iš 242 |
 | Predio | 120 iš 120 | 100 % | 0 iš 690 |
 | racadvanced | 14 iš 14 | 100 % | 0 iš 116 |
-| jBasic | 20 iš 21 → 21 iš 21 | 95 → 100 % | 0 iš 14 |
-| racbasic | 12 iš 13 | 93 % | 15 iš 38 → 3 iš 38 |
+| jBasic | 20 iš 21 | 98 % | 0 iš 14 |
+| racbasic | 10 iš 13 | 81 % | 15 iš 38 → 1 iš 38 |
 
-Rodyklė – prieš pataisą ir po jos. racbasic faile viršutinį aukštą iš šonų uždaro pats stogas, o programa to nesuprato. Po pataisos šis failas nebėra „nematytas“. Esplanades ir Nordic Housing nerastos daugiausia žemos sienos šalia pastato: jos lauke iš abiejų pusių, todėl į fasadą nebeįtraukiamos.
+Rodyklė – prieš pataisas ir po jų. racbasic faile nerastos trys pamato ir atraminės sienos, jBasic – viena laisvai stovinti viršutinio aukšto siena: jos fasadu nelaikomos tyčia. racbasic faile viršutinį aukštą iš šonų uždaro pats stogas, o programa to nesuprato. Po pataisos šis failas nebėra „nematytas“. Esplanades ir Nordic Housing nerastos daugiausia žemos sienos šalia pastato: jos lauke iš abiejų pusių, todėl į fasadą nebeįtraukiamos.
 
 Neįvertinti: Molio (74 MB, spinduliai neskaičiuoti), Floor1 (vienas aukštas be stogo, dangus matomas iš visur), seed, RE1 ir Nordic Office (pastato kontūras neuždaras arba sienų nėra), racbasic4 (beveik tas pats kaip racbasic). BIMcollab faile formų nėra, todėl jis neatidaromas ir taip parašoma.
 
-Anksčiau matytame schependomlaan faile rezultatas silpnesnis: rasta 391 iš 439 išorinių sienų (94 % ploto), per klaidą įtraukta 19 vidinių iš 361 (anksčiau 44). Tai vidiniai dvigubų sienų sluoksniai už langų ir kelios žemos sienelės.
+Anksčiau matytame schependomlaan faile rezultatas silpnesnis: rasta 391 iš 439 išorinių sienų (94 % ploto), per klaidą įtraukta 12 vidinių iš 361 (anksčiau 44). Tai vidiniai dvigubų sienų sluoksniai už langų ir kelios žemos sienelės.
 
 Po stogo pataisos kai kurių failų lentelėje „Kiek teisingai atpažįstamas fasadas“ išorinių sienų randama mažiau, nes vidinės pertvaros nebelaikomos išorinėmis: Ettenheim 1365 → 1049, schependomlaan 498 → 482, ISSUE_159 44 → 38, Jesse 59 → 54, C20 46 → 44, ISSUE_126 33 → 31. Pavadinimų lentelę perskaičiavus 18 failų: iš 865 pagal pavadinimą išorinių sienų rasta 769, dar 57 yra parapetai, o iš 2643 vidinių per klaidą įtrauktos 27.
 
+### Kuriame aukštyje matuota
+
+Du teisingi matavimai gali skirtis, jei daryti skirtinguose aukščiuose. Todėl prie kiekvieno fasado dabar parašyta, iš kurio elemento ir kokiame aukštyje paimta jo plokštuma, kas už ją kyšo labiau ir koks ilgis 1,2 m virš kiekvieno aukšto grindų.
+
+**`Ifc4_Revit_ARC`: iš kur 23 cm.** Anksčiau plokštuma buvo labiausiai išsikišęs sienos paviršius bet kuriame aukštyje:
+
+| Pusė | Plokštuma buvo | Pagrindinė siena | Skirtumas |
+|---|---|---|---|
+| Dešinė | siena 655533, z 2,15–2,70 m | stiklo siena 704275, z −0,55–2,15 m | 15,2 cm |
+| Kairė | pamato siena 627064, z −1,50–0,00 m | sienos 418079 ir 428588, virš z 0,00 m | 7,8 cm |
+
+Iš viso 23,0 cm. Taigi plotis tikrai buvo imamas ir nuo viršutinės sienos, bet trečdalį skirtumo davė pamatas. Dabar plokštuma yra didžiausias matomas paviršius, o iškyšos rašomos atskirai. Pastatas: 19,904 × 18,252 m. Ilgis 19,904 m yra antro aukšto; pirmame aukšte, 1,2 m virš grindų, ta pati pusė (D1) yra 18,202 m.
+
+### Trys tikri failai: kuri plokštuma išorinė
+
+Kiekvienam nubraižytas planas keliuose aukščiuose su fasadų linijomis ir ranka peržiūrėta, ar linija eina išoriniu sienos paviršiumi. Prie kitos programos skaičių nederinta.
+
+| Failas | Kas buvo blogai | Kas dabar |
+|---|---|---|
+| HouseZ | fasadu buvo laikomas paslėptas vidinis sienos sluoksnis, fasadą ilgino terasos plokštė, turėklai ir sodo siena | linijos eina išoriniu sluoksniu ir baigiasi tikruose kampuose, fasadų 29 → 21 |
+| dental_clinic | dvi vidinės pertvaros (288035, 379260), kyšančios virš žemesnio stogo, buvo fasadai po 6,3 m | pertvarų nebėra; trys fasadai prie įgaubtų kampų sutrumpėjo per sienos storį (8,877 → 8,61 m ir du po 6,317 → 6,05 m), kiti ilgi fasadai nepakito |
+| schependomlaan | lifto šachtos sąramos tarp aukštų buvo fasado dalis | sąramų nebėra; C2 16,5 → 16,06 m, nes ankstesnė pataisa jį be reikalo pratęsė už sienos galo; kiti išoriniai ilgiai nepakito |
+
+Kodėl pilni ilgiai su kita programa sutampa retai: viena plokštuma skirtinguose aukštuose būna skirtingo ilgio. Pavyzdžiai:
+
+| Fasadas | Pirmame aukšte | Aukščiau | Visas |
+|---|---|---|---|
+| dental_clinic A1 | 20,327 m | 47,760 m | 47,760 m |
+| dental_clinic C1 | 26,440 m | 35,510 m | 35,510 m |
+| schependomlaan C2 | 5,380 m | 16,060 m | 16,060 m |
+| schependomlaan D1 | 9,910 m | 15,000 m | 15,000 m |
+| HouseZ D1 | 3,000 m | 8,400 m | 8,400 m |
+
+Kiek ilgių sutampa su prižiūrėtojo programa po šių pataisų, čia neskaičiuota: jo rezultatų neturime.
+
 ### Ko dar nemoka
 
-- Vieną sudėtingą pastatą gali suskaidyti į daug fasadų (HouseZ – 32, schependomlaan – 31). Taip yra, kai sienos tikrai stovi skirtingose plokštumose.
+- Vieną sudėtingą pastatą gali suskaidyti į daug fasadų (HouseZ – 21, schependomlaan – 30). Taip yra, kai sienos tikrai stovi skirtingose plokštumose.
 - Atviro karkaso fasadas imamas iš perdangų kraštų, todėl balkonas gali tapti fasado dalimi. Pasitikėjimas ten visada „Abejotina“.
-- Atraminė, kiemo ir už pastato išsikišusi siena į fasado ilgį neįskaitoma. Taip `Ifc4_Revit_ARC` faile fasadai B ir D sutrumpėjo nuo 24,69 iki 19,904 m, o pastatas dabar 19,904 × 18,482 m (prižiūrėtojo skaičius 19,904 × 18,252 m, kodėl skiriasi 23 cm, neišsiaiškinta). Prie buko kampo pristatyta trumpa siena dar gali būti palaikyta fasado tęsiniu.
+- Atraminė, kiemo ir už pastato išsikišusi siena į fasado ilgį neįskaitoma. Taip `Ifc4_Revit_ARC` faile fasadai B ir D sutrumpėjo nuo 24,69 iki 19,904 m, o pastatas dabar 19,904 × 18,252 m. Prie buko kampo pristatyta trumpa siena dar gali būti palaikyta fasado tęsiniu.
 - Fasadas be sienų, perdangų ir stiklo (tik kolonos ir sijos, `ISSUE_021_Mini_Project`) nenustatomas ir taip parašoma.
 - Kolonos, kurios yra ne IfcColumn, o, pavyzdžiui, IfcMember, į kolonų sąrašą nepatenka.
 

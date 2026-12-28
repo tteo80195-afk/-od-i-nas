@@ -15,9 +15,13 @@ export function parametruSkydelis(M, { rodyti, atrasti }) {
   const nera = t => h('p.pilka.maz', t), kodel = p => R.missing.find(x => x.parameter === p)?.reason;
   // Kortelė po lentele: būdas, priežastys, IFC elementai
   const sk = h('td', { colSpan: 9, style: { paddingTop: '0', borderTop: '0' } }), skE = h('tr', sk);
-  function kortele(pav, eil, budas, pr, src, elementai) {
+  // Kuriame aukštyje matuota: iš ko paimta fasado plokštuma, kas už ją labiau išsikiša ir koks ilgis kiekviename aukšte
+  const matuota = f => { const p = f.plane, L = f.lengths_by_level ?? [], skiriasi = L.some(q => Math.abs(q.length - f.length.value) > 0.01); if (!p) return null;
+    return h('div.maz', h('b', 'Kuriame aukštyje matuota'), h('div', `Fasado plokštuma: z nuo ${m(p.z[0])} iki ${m(p.z[1])} m`), p.outermost && p.outermost.offset >= 0.01 && h('div', `Labiau išsikiša dalis z nuo ${m(p.outermost.z[0])} iki ${m(p.outermost.z[1])} m: ${m(p.outermost.offset)} m`),
+      skiriasi && [h('div', 'Ilgis 1,2 m virš kiekvieno aukšto grindų:'), L.map(q => h('div', h('span', { translate: 'no' }, q.storey ?? '–'), `: ${m(q.length)} m`))]); };
+  function kortele(pav, eil, budas, pr, src, elementai, papildomai) {
     const viso = src.length, r = src.slice(0, 6);
-    pakeisti(sk, h('div.pran', { style: { display: 'grid', gap: '6px' } }, h('b', pav), eil && h('span', eil), budas && h('span.maz', h('b', 'Kaip rasta: '), h('span', BUDAI[budas] ?? budas)),
+    pakeisti(sk, h('div.pran', { style: { display: 'grid', gap: '6px' } }, h('b', pav), eil && h('span', eil), budas && h('span.maz', h('b', 'Kaip rasta: '), h('span', BUDAI[budas] ?? budas)), papildomai,
       pr.length > 0 && h('div.maz', h('b', 'Ką patikrinti'), h('ul', { style: { margin: '4px 0 0', paddingLeft: '18px' } }, pr.map(p => h('li', PRIEZASTYS[p] ?? p)))),
       h('div.maz', h('b', 'IFC elementai (GlobalId)'), r.map(s => h('div', { style: { overflowWrap: 'anywhere' } }, h('code', { translate: 'no' }, s.global_id ?? '–'), s.name && h('span.pilka', { translate: 'no' }, ' ' + s.name))), viso > 6 && h('p.pilka', `Dar elementų: ${viso - 6}. Visi yra JSON faile.`)),
       elementai && h('button.mygt', { type: 'button', onclick: () => { pasirinkta = null; skE.remove(); zymeti(); rodyti(null); } }, 'Rodyti visą pastatą')));
@@ -30,7 +34,7 @@ export function parametruSkydelis(M, { rodyti, atrasti }) {
 
   // Fasadai
   const F = R.facades, did = F.filter(f => f.kind !== 'minor'), kr = f => f.compass == null ? '–' : `${KR[f.compass] ?? f.compass} ${laip(f.azimuth_true_north.value)}`;
-  const eilF = f => h('tr', h('td', nuoroda(f, f.id, () => kortele(versti(`Fasadas ${f.id}`), [m(f.length.value), ' × ', m(f.height.value), ' m', f.compass ? ', ' + kr(f) : '', RUSYS[f.kind] && [', ', h('span', RUSYS[f.kind])], !f.rectangular && f.kind !== 'curved' && [', ', h('span', 'ne stačiakampis')]], f.length.method, [...new Set([...f.length.reasons, ...f.height.reasons, ...f.azimuth_true_north.reasons])], f.sources, [f._nar, f.corners ? f : null]))), h('td.sk', m(f.length.value)), h('td.sk', m(f.height.value)), h('td.sk', kr(f)), h('td.sk', zyma(blogesnis([f.length, f.height]))));
+  const eilF = f => h('tr', h('td', nuoroda(f, f.id, () => kortele(versti(`Fasadas ${f.id}`), [m(f.length.value), ' × ', m(f.height.value), ' m', f.compass ? ', ' + kr(f) : '', RUSYS[f.kind] && [', ', h('span', RUSYS[f.kind])], !f.rectangular && f.kind !== 'curved' && [', ', h('span', 'ne stačiakampis')]], f.length.method, [...new Set([...f.length.reasons, ...f.height.reasons, ...f.azimuth_true_north.reasons])], f.sources, [f._nar, f.corners ? f : null], matuota(f)))), h('td.sk', m(f.length.value)), h('td.sk', m(f.height.value)), h('td.sk', kr(f)), h('td.sk', zyma(blogesnis([f.length, f.height]))));
   const G = [grupe('Fasadai', `${did.length} ${versti(zodis(did.length, 'fasadas', 'fasadai', 'fasadų'))}`, blogesnis(did.flatMap(f => [f.length, f.height])), did.length > 0,
     did.length ? [h('p.pilka.maz', 'Paspausk fasadą, kad pamatytum jį modelyje. Kryptis – į kurią pusę fasadas žiūri, nuo šiaurės pagal laikrodžio rodyklę.'), lent(['Fasadas', 'Ilgis, m', 'Aukštis, m', 'Kryptis', ''], did.slice(0, 40).map(eilF)), did.length > 40 && nera(`Kitų ${did.length - 40} fasadų dydžiai yra JSON faile.`), F.length > did.length && nera(`Smulkių dalių (siauresnių nei 1 m): ${F.length - did.length}. Jos įrašytos JSON faile.`)] : nera(kodel('facades')))];
   // Pastatas

@@ -28,6 +28,9 @@ IFC skaitytuve atidaryk pastatą, rask skyrių „Parametrai fasado sistemai“ 
 ## Kaip suprasti fasadą
 
 - Vienas fasadas – viena plokštuma. Sienos, kurių gylis skiriasi ne daugiau kaip 0,3 m, laikomos tuo pačiu fasadu, o tikras skirtumas įrašomas į `depth_spread`.
+- Fasado plokštuma – didžiausias iš lauko matomas sienų paviršius. Laukas `plane` nurodo, iš kurio elemento (`global_id`) ir kokiame aukštyje (`z`) ji paimta. Jei kuri nors dalis kyšo labiau (cokolis, juosta), ji įrašyta į `plane.outermost`: `offset` – kiek metrų, `z` – kuriame aukštyje.
+- `length` – visos plokštumos ilgis per visus aukštus. Viename aukšte fasadas gali būti trumpesnis, todėl `lengths_by_level` duoda ilgį 1,2 m virš kiekvieno aukšto lygio: `length`, atstumai nuo kairiojo krašto `from` ir `to`, pjūvio aukštis `z`. Lyginant su kita programa, reikia lyginti tą patį aukštį.
+- `length.ends_z` – kuriuose aukščiuose siena tikrai siekia kairįjį ir dešinįjį fasado galą.
 - Kryptis matuojama nuo tikrosios šiaurės pagal laikrodžio rodyklę: 0 – šiaurė, 90 – rytai. Jei šiaurės faile nėra, lieka tik `angle_from_project_y`.
 - Nestačiakampio fasado (frontono) forma yra `top_edge` ir `bottom_edge`: taškai [nuo kairiojo krašto, nuo apačios], žiūrint iš lauko.
 - Perdangos ilgis ir plotis – mažiausio stačiakampio, į kurį ji telpa. Tikra forma yra `outline`.

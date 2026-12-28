@@ -1,7 +1,7 @@
 // Parametrai fasado sistemai: dydžiai, kurių reikia fasado skydų programai, su atsekamumu iki IFC elemento (GlobalId).
 // Taisyklė: ko faile nėra, tas lieka null ir patenka į „missing“. Nieko nespėjama. Visi dydžiai metrais ir laipsniais,
 // koordinatės – failo pasaulio koordinatės (x, y – planas, z – aukštyn).
-import { grupuoti, suvestiKampus, taskas3 } from './plokstumos.js';
+import { plokstumaTies, KAMPAS, grupuoti, suvestiKampus, taskas3 } from './plokstumos.js';
 import { pjuvis } from './laukas.js';
 
 export const VERSIJA = '1.0';
@@ -88,15 +88,18 @@ export function parametrai(M) {
   // ── Fasadai ──
   const isor = M.sienos.filter(s => s.isorine), sienos = [...isor, ...M.stiklai.filter(s => s.isorine)], ranka = s => s.kaip === 'ranka'; let F = [], lankai = [], pavirsiu = 0;
   // Kiemo ir atraminė siena: lauke iš abiejų pusių, tad patalpos neriboja. Lieka tik ta, kuri toje pačioje vietoje tęsia pastato sieną aukštyn (parapetas) arba žemyn
-  const ribojanti = sienos.filter(s => !s.laisva || s.poLubomis), tesia = s => { let n = 0; const d = (s.d0 + s.d1) / 2; for (const k of [0.1, 0.3, 0.5, 0.7, 0.9]) { const u = s.u0 + (s.u1 - s.u0) * k, x = s.ux * u + s.nx * d, z = s.uz * u + s.nz * d; if (ribojanti.some(q => { if (Math.abs(q.nx * s.nx + q.nz * s.nz) < 0.98) return false; const a = x * q.ux + z * q.uz, b = x * q.nx + z * q.nz; return a > q.u0 - 0.1 && a < q.u1 + 0.1 && b > q.d0 - 0.3 && b < q.d1 + 0.3 && [s.v0 - q.v1, q.v0 - s.v1].some(t => t > -0.3 && t < 0.6); })) n++; } return n >= 3; };
+  const gulscia = s => s.rusis === 'siena' && s.v1 - s.v0 < 0.6 && s.d1 - s.d0 > s.v1 - s.v0, // plokštė, faile įrašyta kaip siena (terasos ar stogelio kraštas)
+    ribojanti = sienos.filter(s => (!s.laisva || s.poLubomis) && !gulscia(s)), tesia = s => { let n = 0; const d = (s.d0 + s.d1) / 2; for (const k of [0.1, 0.3, 0.5, 0.7, 0.9]) { const u = s.u0 + (s.u1 - s.u0) * k, x = s.ux * u + s.nx * d, z = s.uz * u + s.nz * d; if (ribojanti.some(q => { if (Math.abs(q.nx * s.nx + q.nz * s.nz) < 0.98) return false; const a = x * q.ux + z * q.uz, b = x * q.nx + z * q.nz; return a > q.u0 - 0.1 && a < q.u1 + 0.1 && b > q.d0 - 0.3 && b < q.d1 + 0.3 && [s.v0 - q.v1, q.v0 - s.v1].some(t => t > -0.3 && t < 0.6); })) n++; } return n >= 3; };
   const laisvos = M.uzdaras ? sienos.filter(s => s.laisva && !s.poLubomis && !ranka(s)) : [], tesiniai = laisvos.filter(tesia), kiemo = laisvos.filter(s => !tesiniai.includes(s) && !s.antStogo);
   const riba = (s, q) => { if (!M.uzdaras || !s.sparnas || ranka(s) || Math.abs(q.nx * s.nx + q.nz * s.nz) < 0.98) return null; const v = q.nz * s.ux - q.nx * s.uz, uv = p => p[0] * s.ux + p[1] * s.uz, vid = (s.u0 + s.u1) / 2, r = [null, null]; for (const p of s.sparnas) if (p) r[(uv(p) - vid) * v < 0 ? 0 : 1] = p; return r; };
   for (const s of sienos) {
     if (kiemo.includes(s)) continue;
-    const P = s.pav ?? [], kita = q => s.plokscia && q.nx * s.nx + q.nz * s.nz < -0.5, lauke = P.filter(q => kita(q) ? false : q.lauke == null || ranka(s) || !M.uzdaras ? q.pagr : q.lauke >= 0.3 || (q.pagr && s.lauke >= 0.05)); pavirsiu += lauke.length;
+    // Sluoksniais nubraižytos sienos vidinis paviršius, kurį dengia tos pačios sienos išorinis sluoksnis, iš lauko nematomas
+    const uz = q => (s.pav ?? []).some(o => o !== q && o.d > q.d + 0.01 && o.d < q.d + 0.6 && o.nx * q.nx + o.nz * q.nz > 0.998 && Math.max(0, Math.min(o.u1, q.u1) - Math.max(o.u0, q.u0)) * Math.max(0, Math.min(o.v1, q.v1) - Math.max(o.v0, q.v0)) > 0.8 * (q.u1 - q.u0) * (q.v1 - q.v0));
+    const P = (s.pav ?? []).filter(q => !uz(q)), kita = q => s.plokscia && q.nx * s.nx + q.nz * s.nz < -0.5, lauke = P.filter(q => kita(q) ? false : q.lauke == null || ranka(s) || !M.uzdaras ? q.pagr : q.lauke >= 0.3 || (q.pagr && s.lauke >= 0.05)); pavirsiu += lauke.length;
     // Lenkta siena: daug siaurų paviršių, kurių kryptis po truputį sukasi
     if (s.rusis === 'siena' && !s.plokscia) { const V0 = P.filter(q => (q.lauke ?? 1) >= 0.3 && q.v1 - q.v0 > 0.3 * (s.v1 - s.v0)), kr = V0.map(q => Math.atan2(q.nz, q.nx) * LAIP).sort((a, b) => a - b), zing = kr.slice(1).map((a, i) => a - kr[i]).filter(a => a > 0.3 && a < 25); if (V0.length >= 5 && zing.length >= 4) { lankai.push({ s, P: V0 }); continue; } }
-    for (const q of lauke) F.push({ ...q, e: s, riba: riba(s, q), tesinys: tesiniai.includes(s) });
+    for (const q of lauke) F.push({ ...q, e: s, riba: riba(s, q), tesinys: tesiniai.includes(s) || (M.uzdaras && !ranka(s) && ((!!s.antStogo && (s.laisva || s.beStogo || Math.min(s.laukas?.pl ?? 0, s.laukas?.mi ?? 0) > 0.3)) || gulscia(s))) }); // parapetas ir terasos sienelė fasadą tik paaukština, bet nepailgina
   }
   const langai = M.angos.filter(o => o.isorine && !o.dubliuota && !o.sklypo).map(o => { const s = o.fasSiena ?? o.siena, r = o.rib, c = [(r.min.x + r.max.x) / 2, (r.min.z + r.max.z) / 2], plX = r.max.x - r.min.x, plZ = r.max.z - r.min.z; return { x: c[0], z: c[1], nx: s ? s.nx : plX > plZ ? 0 : Math.sign(c[0]) || 1, nz: s ? s.nz : plX > plZ ? Math.sign(c[1]) || 1 : 0, w: s ? Math.abs(plX * s.nz) + Math.abs(plZ * s.nx) : Math.max(plX, plZ) }; });
   let G = grupuoti(F, langai), budas = 'sienu_pavirsiai';
@@ -106,19 +109,23 @@ export function parametrai(M) {
   if (!G.length) { G = isKrastu(plokstes, M.el.filter(e => e.kolona)); if (G.length) budas = 'perdangu_krastai'; }
   const lankoT = lankai.flatMap(l => l.P.flatMap(q => { const r = []; for (let i = 0; i < q.t.length; i += 3) r.push([q.t[i], q.t[i + 2]]); return r; }));
   const smulkus = g => g.ilgis < 1 || g.plotas < 1.5, raide = g => Math.abs(g.nz) >= Math.abs(g.nx) ? (g.nz > 0 ? 'A' : 'C') : (g.nx > 0 ? 'B' : 'D');
-  const galas = (f, u) => taskas3(f, u, 0), prie = (f, u) => { const p = galas(f, u); return G.some(o => o !== f && [o.u0, o.u1].some(w => { const q = galas(o, w); return Math.hypot(q[0] - p[0], q[2] - p[2]) < 0.05; })) || lankoT.some(q => Math.hypot(q[0] - p[0], q[1] - p[2]) < 0.05); };
+  const galas = (f, u) => { const d = plokstumaTies(f, u); return [u * f.nz + d * f.nx, 0, -u * f.nx + d * f.nz]; }, prie = (f, u) => { const p = galas(f, u); return G.some(o => o !== f && [o.u0, o.u1].some(w => { const q = galas(o, w); return Math.hypot(q[0] - p[0], q[2] - p[2]) < 0.05; })) || lankoT.some(q => Math.hypot(q[0] - p[0], q[1] - p[2]) < 0.05); };
   G.sort((a, b) => smulkus(a) - smulkus(b) || raide(a).localeCompare(raide(b)) || b.plotas - a.plotas); const nr = {};
+  // Ilgis kiekviename aukšte: 1,2 m virš jo lygio. Vienoje plokštumoje esantis fasadas viename aukšte gali būti trumpesnis nei kitame
+  const nulY = iF([0, 0, 0])[2], ilgiaiAukstuose = g => (D.aukstai ?? []).filter(a => a.z != null).sort((a, b) => a.z - b.z).flatMap(a => { const y = a.z - nulY + 1.2; if (y < g.v0 || y > g.v1) return []; const n = g.nariai.filter(q => q.v0 <= y && q.v1 >= y && q.u1 > g.u0 && q.u0 < g.u1); if (!n.length) return [];
+    let a0 = Math.max(g.u0, Math.min(...n.map(q => q.u0))), a1 = Math.min(g.u1, Math.max(...n.map(q => q.u1))); if (a0 - g.u0 < KAMPAS) a0 = g.u0; if (g.u1 - a1 < KAMPAS) a1 = g.u1; return [{ storey: a.vardas, storey_global_id: a.guid ?? null, z: ap(y + nulY), length: ap(a1 - a0), from: ap(a0 - g.u0), to: ap(a1 - g.u0) }]; });
   const facades = G.map(g => {
     const r = raide(g), K = krypt(g.nx, g.nz), nar = sar(g.nariai.map(q => q.e)), pr = [];
     if (budas === 'perdangu_krastai') pr.push('tik_vidiniai'); else {
       if (!M.uzdaras) pr.push('konturas_neuzdaras'); if (nar.some(ranka)) pr.push('ranka'); if (M.uzdaras && nar.some(s => s.rusis === 'siena' && s.lauke < 0.8 && g.nariai.some(q => q.e === s && q.pagr))) pr.push('uzdengta');
       if (g.apribota.some(Boolean)) pr.push('sparnas'); if (g.pratesta || g.sujungta) pr.push('kampas_pratestas'); if (!prie(g, g.u0) || !prie(g, g.u1)) pr.push('kampai_nesueina'); }
     if (g.issiskirimas > 0.05) pr.push('skirtingas_gylis');
-    const kam = (u, y) => iF(taskas3(g, u, y)).map(x => ap(x)), src = nar.map(e => ({ ...elementas(e), area_share: ap(g.nariai.filter(q => q.e === e).reduce((a, q) => a + q.pl, 0) / g.nariai.reduce((a, q) => a + q.pl, 0), 3) })).sort((a, b) => b.area_share - a.area_share), id = r + (nr[r] = (nr[r] || 0) + 1);
+    const zz = r => r.map(y => ap(iF([0, y, 0])[2])), kam = (u, y) => iF(taskas3(g, u, y)).map(x => ap(x)), src = nar.map(e => ({ ...elementas(e), area_share: ap(g.nariai.filter(q => q.e === e).reduce((a, q) => a + q.pl, 0) / g.nariai.reduce((a, q) => a + q.pl, 0), 3) })).sort((a, b) => b.area_share - a.area_share), id = r + (nr[r] = (nr[r] || 0) + 1);
     return { id, kind: smulkus(g) ? 'minor' : budas === 'perdangu_krastai' ? 'open' : 'enclosed', _nar: nar, _g: g,
-      length: vert(ap(g.ilgis), 'm', budas, pr, [g.krastai.kaire, g.krastai.desine].map(e => e.guid)), height: vert(ap(g.aukstis), 'm', budas, pr.filter(p => !['kampai_nesueina', 'kampas_pratestas', 'sparnas'].includes(p)), [g.krastai.apacia, g.krastai.virsus].map(e => e.guid)),
+      length: vert(ap(g.ilgis), 'm', budas, pr, [g.krastai.kaire, g.krastai.desine].map(e => e.guid), g.galuZ ? { ends_z: g.galuZ.map(zz) } : {}), height: vert(ap(g.aukstis), 'm', budas, pr.filter(p => !['kampai_nesueina', 'kampas_pratestas', 'sparnas'].includes(p)), [g.krastai.apacia, g.krastai.virsus].map(e => e.guid)),
       azimuth_true_north: vert(K.az == null ? null : ap(K.az, 3), 'deg', S?.budas ?? null, S ? S.pr : [], S ? [S.kodas] : []), compass: K.az == null ? null : N8[Math.round(K.az / 45) % 8], angle_from_project_y: ap(K.proj, 3),
-      rectangular: g.stac, gross_area_m2: ap(g.plotas, 3), depth_spread: ap(g.issiskirimas), base_level_z: ap(iF([0, g.v0, 0])[2]), top_level_z: ap(iF([0, g.v1, 0])[2]),
+      rectangular: g.stac, gross_area_m2: ap(g.plotas, 3), depth_spread: ap(g.issiskirimas), ...(g.vyrauja ? { plane: { global_id: g.vyrauja.e.guid, z: zz([g.vyrauja.v0, g.vyrauja.v1]), outermost: g.isorine ? { offset: ap(g.isorine.d1 - g.d), global_id: g.isorine.e.guid, z: zz([g.isorine.v0, g.isorine.v1]) } : null } } : {}), base_level_z: ap(iF([0, g.v0, 0])[2]), top_level_z: ap(iF([0, g.v1, 0])[2]),
+      ...(budas === 'perdangu_krastai' ? {} : { lengths_by_level: ilgiaiAukstuose(g) }),
       // Kampai, žiūrint iš lauko: apačia kairėje, apačia dešinėje, viršus dešinėje, viršus kairėje
       corners: [kam(g.u0, g.v0), kam(g.u1, g.v0), kam(g.u1, g.v1), kam(g.u0, g.v1)],
       // Kontūras fasado plokštumoje: x – nuo kairiojo krašto, y – nuo apačios
@@ -187,8 +194,29 @@ function plokste(e) {
   g = V.reduce((a, b) => b.pl > a.pl ? b : a); const lyg = V.filter(q => Math.abs(q.n[0] * g.n[0] + q.n[1] * g.n[1] + q.n[2] * g.n[2] - 1) < 1e-4 && Math.abs(q.d - g.d) < 0.011), t = lyg.flatMap(q => q.t), ap = A.filter(q => q.n[0] * g.n[0] + q.n[1] * g.n[1] + q.n[2] * g.n[2] < -0.999), didA = Math.max(0, ...ap.map(q => q.pl)), pr = ap.filter(q => q.pl > didA * 0.6).sort((a, b) => b.d - a.d)[0]; // sluoksniais nubraižytos plokštės apačia – žemiausio didelio sluoksnio
   const r = staciakampis(t.map(p => [p[0], p[2]])); if (!r) return null; const cosA = g.n[1];
   if (cosA < 0.9999) { const w = [g.n[0], g.n[2]], h = Math.hypot(...w), x = [w[1] / h, -w[0] / h], q = staciakampis(t.map(p => [p[0] * x[0] + p[2] * x[1], (p[0] * w[0] + p[2] * w[1]) / h / cosA])); r.a = q.a; r.b = q.b; } // nuožulnios plokštės tikri matmenys jos plokštumoje
-  const K = konturai(t), pl = lyg.reduce((a, q) => a + q.pl, 0), isor = K?.sort((a, b) => Math.abs(daugPl(b)) - Math.abs(daugPl(a))), kp = K?.length > 0 && Math.abs(Math.abs(daugPl(isor[0])) - isor.slice(1).reduce((a, k) => a + Math.abs(daugPl(k)), 0) - pl * cosA) < Math.max(0.01, 0.005 * pl);
-  return { e, r, plotas: pl, storis: e.sudetis > 1 && cosA > 0.9999 ? Math.max(...t.map(p => p[1])) - e.rib.min.y : pr ? Math.abs(g.d + pr.d) : e.rib.max.y - e.rib.min.y, lygis: Math.max(...t.map(p => p[1])), apacia: e.rib.min.y, nuolydis: Math.acos(Math.min(1, cosA)) * LAIP, krastas: kp ? isor[0] : null, skyles: kp ? isor.length - 1 : null };
+  const K = konturai(t), pl = lyg.reduce((a, q) => a + q.pl, 0), isor0 = K?.sort((a, b) => Math.abs(daugPl(b)) - Math.abs(daugPl(a))), kp0 = K?.length > 0 && Math.abs(Math.abs(daugPl(isor0[0])) - isor0.slice(1).reduce((a, k) => a + Math.abs(daugPl(k)), 0) - pl * cosA) < Math.max(0.01, 0.005 * pl);
+  // Keli kūnai arba trikampiai su viršūnėmis ant kito trikampio briaunos: kraštas ieškomas iš naujo kaip sąjunga
+  const sj = kp0 ? null : sajunga(Array.from({ length: t.length / 3 }, (_, i) => ({ p: [0, 1, 2].map(j => [t[i * 3 + j][0], t[i * 3 + j][2]]) })), 0.004), did = sj?.filter(q => q.uzd && Math.abs(q.plotas) > 1e-3).sort((a, b) => Math.abs(b.plotas) - Math.abs(a.plotas)), kp = kp0 || (did?.length > 0 && sj.every(q => q.uzd || q.atk.length < 2) && did.slice(1).every(q => q.plotas * did[0].plotas < 0)), isor = kp0 ? isor0 : kp ? did.map(q => paprastinti(q.taskai)) : null, plS = !kp0 && kp ? Math.abs(did.reduce((a, q) => a + q.plotas, 0)) / cosA : pl;
+  return { e, r, plotas: plS, tr: t, storis: e.sudetis > 1 && cosA > 0.9999 ? Math.max(...t.map(p => p[1])) - e.rib.min.y : pr ? Math.abs(g.d + pr.d) : e.rib.max.y - e.rib.min.y, lygis: Math.max(...t.map(p => p[1])), apacia: e.rib.min.y, nuolydis: Math.acos(Math.min(1, cosA)) * LAIP, krastas: kp ? isor[0] : null, skyles: kp ? isor.length - 1 : null };
+}
+// Kelių plokščių (arba kelių tos pačios plokštės kūnų) bendras kraštas. T: [{ p: [[x, z] × 3], q (kieno) }]; tarpas iki eps kraštu nelaikomas.
+// Kiekviena briauna padalijama ten, kur ją kerta ar liečia kitos, ir lieka tik tos dalys, už kurių plokštės nebėra. Grąžina kilpas; plotas < 0 – skylė
+function sajunga(T, eps) {
+  if (T.length > 20000) return null; const id = new Map(), v = p => { const k = Math.round(p[0] * 500) + ',' + Math.round(p[1] * 500); let i = id.get(k); if (i == null) id.set(k, i = id.size); return i; }, B = new Map(), C = 2, tin = new Map();
+  for (const t of T) { const [a, b, c] = t.p, pl = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (Math.abs(pl) < 1e-7) continue; const k = pl > 0 ? [a, b, c] : [a, c, b]; t.k = k;
+    for (let i = Math.floor(Math.min(a[0], b[0], c[0]) / C); i <= Math.floor(Math.max(a[0], b[0], c[0]) / C); i++) for (let j = Math.floor(Math.min(a[1], b[1], c[1]) / C); j <= Math.floor(Math.max(a[1], b[1], c[1]) / C); j++) { const r = i + ',' + j; if (tin.has(r)) tin.get(r).push(k); else tin.set(r, [k]); }
+    for (let i = 0; i < 3; i++) { const p = k[i], q = k[(i + 1) % 3], x = v(p), y = v(q); if (x === y) continue; if (B.has(y + '>' + x)) B.delete(y + '>' + x); else B.set(x + '>' + y, { a: p, b: q, q: t.q }); } }
+  const yra = (x, z) => (tin.get(Math.floor(x / C) + ',' + Math.floor(z / C)) ?? []).some(k => { for (let i = 0; i < 3; i++) { const p = k[i], q = k[(i + 1) % 3]; if ((q[0] - p[0]) * (z - p[1]) - (q[1] - p[1]) * (x - p[0]) < 0) return false; } return true; });
+  const E = [...B.values()], S = [], buvo = new Set(); if (E.length > 3000) return null; for (const e of E) { e.L = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]); e.ux = (e.b[0] - e.a[0]) / e.L; e.uz = (e.b[1] - e.a[1]) / e.L; }
+  for (const e of E) {
+    const U = [0, e.L]; for (const o of E) { if (o === e) continue; const s = p => [(p[0] - e.a[0]) * e.ux + (p[1] - e.a[1]) * e.uz, (p[1] - e.a[1]) * e.ux - (p[0] - e.a[0]) * e.uz], [t1, d1] = s(o.a), [t2, d2] = s(o.b); if (Math.max(t1, t2) < 0 || Math.min(t1, t2) > e.L) continue; for (const [t, d] of [[t1, d1], [t2, d2]]) if (Math.abs(d) < eps + 0.05 && t > 0 && t < e.L) U.push(t); if (d1 * d2 < 0) { const t = t1 + (t2 - t1) * d1 / (d1 - d2); if (t > 0 && t < e.L) U.push(t); } }
+    U.sort((a, b) => a - b); let nuo = null; const deti = (a, b) => { const p = [e.a[0] + e.ux * a, e.a[1] + e.uz * a], q = [e.a[0] + e.ux * b, e.a[1] + e.uz * b], k = [p[0] + q[0], p[1] + q[1], e.ux * 10, e.uz * 10].map(x => Math.round(x * 100)).join(); if (!buvo.has(k)) { buvo.add(k); S.push({ a: p, b: q, q: e.q }); } };
+    for (let i = 1; i < U.length; i++) { const a = U[i - 1], b = U[i], m = (a + b) / 2; if (b - a < 1e-4) continue; const lauke = !yra(e.a[0] + e.ux * m + e.uz * eps, e.a[1] + e.uz * m - e.ux * eps); if (lauke) nuo ??= a; if (!lauke && nuo != null) { deti(nuo, a); nuo = null; } } if (nuo != null) deti(nuo, e.L);
+  }
+  const liko = new Set(S), K = [], tol = eps * 1.6 + 0.004;
+  while (liko.size) { const [s0] = liko; liko.delete(s0); const k = [s0]; let uzd = false; for (;;) { const g = k.at(-1).b; let ger = null, d0 = tol; if (Math.hypot(g[0] - s0.a[0], g[1] - s0.a[1]) < tol && k.length > 2) { uzd = true; break; } for (const q of liko) { const d = Math.hypot(q.a[0] - g[0], q.a[1] - g[1]); if (d < d0) { d0 = d; ger = q; } } if (!ger) break; liko.delete(ger); k.push(ger); }
+    const P = k.map(q => q.a); K.push({ uzd, atk: k, taskai: P, plotas: uzd ? daugPl(P) : 0 }); }
+  return K;
 }
 // Trikampių krašto linijos (briauna, kuri yra tik viename trikampyje), sujungtos į uždaras laužtes plane
 function konturai(t) {
@@ -220,18 +248,22 @@ function kolona(e, iF, krypt, V, aukstas) {
 
 // Atviras karkasas be sienų: fasadas – perdangų kraštai, į kuriuos iš šono nesiglaudžia kita to paties lygio perdanga
 function isKrastu(pl, kolonos) {
-  const P = pl.filter(q => q.nuolydis < 3 && q.krastas && q.plotas > 2), F = [], viduje = (k, x, z) => { let v = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) { const a = k[i], b = k[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) v = !v; } return v; };
-  for (const q of P) { const k = q.krastas, zn = Math.sign(daugPl(k)); for (let i = 0; i < k.length; i++) { const a = k[i], b = k[(i + 1) % k.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.3) continue; const nx = (b[1] - a[1]) / L * zn, nz = -(b[0] - a[0]) / L * zn; let n = 0; for (const s of [0.1, 0.3, 0.5, 0.7, 0.9]) { const x = a[0] + (b[0] - a[0]) * s + nx * 0.1, z = a[1] + (b[1] - a[1]) * s + nz * 0.1; if (P.some(o => o !== q && Math.abs(o.lygis - q.lygis) < 0.3 && viduje(o.krastas, x, z))) n++; } if (n > 2) continue;
-    const y0 = q.lygis - q.storis, y1 = q.lygis; F.push({ e: q.e, nx, nz, pl: L * q.storis, lauke: 1, pagr: true, q, t: [a[0], y0, a[1], b[0], y0, b[1], b[0], y1, b[1], a[0], y0, a[1], b[0], y1, b[1], a[0], y1, a[1]] }); } }
+  const P = pl.filter(q => q.nuolydis < 3 && q.plotas > 2).sort((a, b) => a.lygis - b.lygis), F = [], viduje = (q, x, z) => { for (let i = 0; i < q.tr.length; i += 3) { const [a, b, c] = [q.tr[i], q.tr[i + 1], q.tr[i + 2]], k = (p, r) => (r[0] - p[0]) * (z - p[2]) - (r[2] - p[2]) * (x - p[0]), k1 = k(a, b), k2 = k(b, c), k3 = k(c, a); if ((k1 >= 0 && k2 >= 0 && k3 >= 0) || (k1 <= 0 && k2 <= 0 && k3 <= 0)) return true; } return false; };
+  // To paties lygio plokštės (iki 0,3 m skirtumo) sujungiamos ir imamas jų bendras išorinis kraštas
+  const lygiai = []; for (const q of P) { const l = lygiai.at(-1); if (l && q.lygis - l[0].lygis < 0.3) l.push(q); else lygiai.push([q]); }
+  for (const l of lygiai) for (const K of sajunga(l.flatMap(q => Array.from({ length: q.tr.length / 3 }, (_, i) => ({ q, p: [0, 1, 2].map(j => [q.tr[i * 3 + j][0], q.tr[i * 3 + j][2]]) }))), 0.1) ?? []) {
+    if (K.uzd && K.plotas < 0) continue; // anga perdangoje
+    for (const { a, b, q } of K.atk) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.02) continue; const nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L, y0 = q.lygis - q.storis, y1 = q.lygis; F.push({ e: q.e, nx, nz, pl: L * q.storis, lauke: 1, pagr: true, q, t: [a[0], y0, a[1], b[0], y0, b[1], b[0], y1, b[1], a[0], y0, a[1], b[0], y1, b[1], a[0], y1, a[1]] }); }
+  }
   const G = grupuoti(F);
   for (const g of G) { // aukštis – nuo apatinės perdangos viršaus iki viršutinės viršaus. Jei apatinę perdangą laiko kolonos, o po ja perdangos nėra – nuo kolonų apačios
-    const L = [...new Map(g.nariai.map(f => [Math.round(f.q.lygis * 20), f.q])).values()].sort((a, b) => a.lygis - b.lygis), p0 = L[0], po = kolonos.filter(k => k.rib.min.y < p0.lygis - 1.5 && k.rib.max.y > p0.lygis - p0.storis - 0.3 && viduje(p0.krastas, (k.rib.min.x + k.rib.max.x) / 2, (k.rib.min.z + k.rib.max.z) / 2)), kol = po.reduce((a, k) => !a || k.rib.min.y < a.rib.min.y ? k : a, null);
-    if (kol && P.some(q => q.lygis < p0.lygis - 1.5 && q.lygis > kol.rib.min.y - 0.5 && viduje(q.krastas, (kol.rib.min.x + kol.rib.max.x) / 2, (kol.rib.min.z + kol.rib.max.z) / 2))) g.nuoKolonu = null; else g.nuoKolonu = kol;
+    const L = [...new Map(g.nariai.map(f => [Math.round(f.q.lygis * 20), f.q])).values()].sort((a, b) => a.lygis - b.lygis), p0 = L[0], po = kolonos.filter(k => k.rib.min.y < p0.lygis - 1.5 && k.rib.max.y > p0.lygis - p0.storis - 0.3 && viduje(p0, (k.rib.min.x + k.rib.max.x) / 2, (k.rib.min.z + k.rib.max.z) / 2)), kol = po.reduce((a, k) => !a || k.rib.min.y < a.rib.min.y ? k : a, null);
+    if (kol && P.some(q => q.lygis < p0.lygis - 1.5 && q.lygis > kol.rib.min.y - 0.5 && viduje(q, (kol.rib.min.x + kol.rib.max.x) / 2, (kol.rib.min.z + kol.rib.max.z) / 2))) g.nuoKolonu = null; else g.nuoKolonu = kol;
     const nuo = g.nuoKolonu ? g.nuoKolonu.rib.min.y : p0.lygis, eil = g.nuoKolonu ? [{ lygis: nuo, e: g.nuoKolonu }, ...L] : L;
     g.aukstai = eil.slice(1).map((q, i) => ({ nuo: eil[i].lygis, iki: q.lygis - q.storis, is: [eil[i].e.guid, q.e.guid] })).filter(a => a.iki - a.nuo > 1.5);
     g.v0 = nuo; g.v1 = L.at(-1).lygis; g.aukstis = g.v1 - g.v0; g.krastai.apacia = eil[0].e; g.krastai.virsus = L.at(-1).e; g.stac = true; g.virsus = [[g.u0, g.v1], [g.u1, g.v1]]; g.apacia = [[g.u0, g.v0], [g.u1, g.v0]]; g.plotas = g.ilgis * g.aukstis;
   }
-  return G.filter(g => g.aukstis > 1.5);
+  return G.filter(g => g.aukstis > 1.5 && g.ilgis > 0.3);
 }
 
 // Failas fasado sistemai ir žurnalas viename. Raktai angliški, kad juos skaitytų kita programa; paaiškinimai – pasirinkta kalba

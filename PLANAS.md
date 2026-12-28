@@ -320,6 +320,20 @@ Prižiūrėtojas pats parašė nepriklausomą variantą ir 500 atsitiktinių pas
 
 Savas bandymas su naujomis sėklomis: 200 iš 200 pastatų teisingi, su pridėtomis sklypo sienomis – 118 iš 120. Schependomlaan pakito tik du fasadai, sulyginti su kampu (16,06 → 16,5 m ir 3,328 → 3,33 m).
 
+**Antras ratas (po b99c182).** Prižiūrėtojo egzamine 498 iš 500. Likusios pastabos:
+
+| Pastaba | Būsena |
+|---|---|
+| T formos karkasas kartais duoda 0 fasadų | padaryta: perdanga iš kelių kūnų ar trikampių sujungiama į vieną kontūrą |
+| Žema kiemo siena prie nestačiakampio plano | padaryta: siena, virš kurios nieko nepastatyta, patalpų neriboja; abi prižiūrėtojo sėklos 300 iš 300 |
+| Vidinė siena palaikoma fasadu | padaryta: iki 0,75 m tarpai kampuose uždaromi, jei už jų yra dengtas plotas |
+| Revit pastato 23 cm | paaiškinta: 15,2 cm davė viršutinė siena 655533, 7,8 cm – pamato siena; dabar 19,904 × 18,252 m, o prie fasado rašoma, kuriame aukštyje matuota |
+| schependomlaan, dental_clinic, HouseZ | planai nubraižyti, linijos peržiūrėtos, pataisytos vidinės pertvaros, lifto sąramos ir terasų sienelės |
+
+Nauji bandymai po kodo užšaldymo: 1000 iš 1000 (prieš tai 999 iš 1000, ta klaida pataisyta). Smulkiau – `demo/ifc-skaitytuvas/PATIKRA.md`.
+
+**Silpna.** Ilgių sutapimas su prižiūrėtojo programa trijuose tikruose failuose iš naujo nesuskaičiuotas. Kitos programos ilgį reikia lyginti tame pačiame aukštyje, tam JSON faile yra `lengths_by_level`.
+
 ### 17. Demo gilinimas (gruodžio 28 d.)
 
 Dirbo pagalbinės sesijos, kiekviena tik savo demo. Skaičiavimai tikrinti atskira programa, ne tuo pačiu kodu.

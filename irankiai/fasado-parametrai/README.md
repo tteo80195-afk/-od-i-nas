@@ -5,7 +5,7 @@ Puslapiui šių failų nereikia. Jais tikrinama, ar skydelis „Parametrai fasad
 | Failas | Ką daro |
 |---|---|
 | `pastatai.py` | Sukuria 12 žinomų matmenų IFC pastatų ir šalia užrašo tikruosius dydžius (`.tiesa`), paimtus iš braižymo skaičių |
-| `atsitiktiniai.py` | Sukuria atsitiktinių žinomų matmenų pastatų pagal pasirinktą sėklą, su tarpais kampuose, karkasais ir (jei prašoma) sklypo sienomis |
+| `atsitiktiniai.py` | Sukuria atsitiktinių žinomų matmenų pastatų pagal pasirinktą sėklą, su tarpais kampuose, karkasais ir (jei prašoma) sklypo sienomis bei vidinėmis pertvaromis |
 | `suvestine.py` | Suskaičiuoja, kiek atsitiktinių pastatų visi fasadai teisingi |
 | `braizyti.py` | Bendros IFC braižymo priemonės |
 | `istraukti.mjs` | Tuo pačiu kodu kaip puslapis ištraukia parametrus į JSON |
@@ -30,7 +30,7 @@ node <repozicija>/irankiai/fasado-parametrai/istraukti.mjs json pastatai/*.ifc
 python3 <repozicija>/irankiai/fasado-parametrai/palyginti.py json pastatai
 ```
 
-Atsitiktiniai pastatai: katalogas, kiekis, sėkla. Ketvirtas žodis `sklypas` prideda atraminių, kiemo ir išsikišusių sienų.
+Atsitiktiniai pastatai: katalogas, kiekis, sėkla. Po sėklos galima pridėti žodžius: `sklypas` – atraminės, kiemo ir išsikišusios sienos, `pertvaros` – vidinės pertvaros (abu galima kartu), `karkasai` – tik L ir T formos karkasai be sienų, 6–24 kolonos.
 
 ```bash
 python3 <repozicija>/irankiai/fasado-parametrai/atsitiktiniai.py atsitiktiniai 200 908172

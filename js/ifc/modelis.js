@@ -70,7 +70,7 @@ export function analizuoti(duom, vardas, kartoti = false) {
   const uzdaras = !!lauk && lauk.vidus > 8;
   for (const s of [...sienos, ...stiklai]) {
     const L = s.laukas ?? { pl: 0, mi: 0 }, didz = Math.max(L.pl, L.mi), isCentro = Math.sign(taskas(s, (s.u0 + s.u1) / 2, 0, (s.d0 + s.d1) / 2).dot(s.n)) || 1;
-    s.lauke = didz; s.padetis = didz >= (s.u1 - s.u0 < 1 ? 0.2 : RIBA); s.laisva = Math.min(L.pl, L.mi) > 0.6;
+    s.lauke = didz; s.padetis = didz >= (s.u1 - s.u0 < 1 ? 0.2 : RIBA) && !(uzdaras && s.savybe === false && s.dalis < 0.6); /* kai lauke tik nedidelė dalis (pertvara kyšo virš žemesnio stogo), sprendžia failo savybė */ s.laisva = Math.min(L.pl, L.mi) > 0.6 || !!s.neriboja;
     // Sprendžia padėtis pastate, nes failo savybė IsExternal dažnai netiksli; jos klausoma, kai pastatas neuždaras
     s.isorine = uzdaras || s.savybe == null ? s.padetis : s.savybe; s.kaip = uzdaras || s.savybe == null ? 'padėtis' : 'savybė'; s.nesutampa = s.savybe != null && s.savybe !== s.isorine; s.fasadine = s.isorine;
     if ((Math.abs(L.pl - L.mi) < 0.1 ? isCentro : L.pl > L.mi ? 1 : -1) < 0) { s.n.negate(); plokstuma(s); Object.assign(s, { ux: s.u.x, uz: s.u.z, nx: s.n.x, nz: s.n.z }); }
