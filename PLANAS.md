@@ -66,7 +66,7 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 | Nr. | Punktas | Būsena | Laikas (UTC) |
 |---|---|---|---|
 | 1 | IFC skaitytuvas | padaryta | 08:13–08:37 |
-| 2 | Kovos mediko treniruoklis | laukia | |
+| 2 | Kovos mediko treniruoklis | padaryta | 08:38–08:47 |
 | 3 | Teo Shahedas | laukia | |
 | 4 | Sąmata iš IFC modelio | laukia | |
 | 5 | Rūšiavimas ir evakavimas | laukia | |
@@ -81,6 +81,16 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 - **Našumas.** Visas pastatas piešiamas keliais kvietimais. 57 MB mokykla (1,28 mln. trikampių) bandymų kompiuteryje atsidaro per 6,5 s, perpiešiama per 55 ms; kai niekas nejuda, nepiešiama visai.
 - **Silpna.** Lietuviškų projektų failų nebandyta. Dvigubų sienų ir spalvotų intarpų fasade dalis praleidžiama. Eksportuotame IFC sienos yra trikampių tinklas be sluoksnių.
 - **Toliau.** Išbandyti su savininko pastato failu; matmenis leisti keisti po vieną sieną.
+
+### 2. Kovos mediko treniruoklis
+
+**Padaryta.** Nauja žmogaus figūra (`js/modeliai/zmogus.js`): vientisas kūnas su drabužiais, veidu ir rankomis, kvėpuoja, mirksi, praradęs sąmonę užmerkia akis. Aplinka (`js/modeliai/aplinka.js`): dangus, reljefas, žolė, medžiai, smėlio maišai, kuprinė, dėžės. Turniketas dedamas trimis žingsniais: diržas tempiamas pirštu palei koją, svirtelė sukama dideliu ratu, tada fiksuojama; tą patį galima padaryti slankikliu, mygtuku ar klaviatūra. Ataskaitoje yra laiko juosta (kraujavimo stiprumas, veiksmai, klaidos, būklės pokyčiai), klaidų lentelė, pirmo ir dabartinio bandymo palyginimas ir atsisiunčiamas HTML failas su instruktoriaus pastaba.
+
+**Patikrinta.** Du pilni bandymai lietimu (390 px) ir pele (1280 px), dar 844×390 px gulsčiai: klaidų naršyklės konsolėje nėra, puslapis į šoną neslenka. Vaizde apie 243 tūkst. trikampių ir 92–100 piešimo kvietimų. Kadrų laikas tikrame telefone nematuotas.
+
+**Silpna.** Medikas scenos ir taisyklių netikrino. Bandymai saugomi tik tame pačiame įrenginyje, be mokinio vardo, todėl instruktorius negali palyginti kelių žmonių. Apkloto klostėse prie kelio lieka plyšys. Veidas iš arti dar supaprastintas.
+
+**Toliau.** Mediko peržiūra; mokinio vardas ar kodas ir grupės suvestinė; antra scena su kitu sužalojimu.
 
 <!-- etapas2 -->
 

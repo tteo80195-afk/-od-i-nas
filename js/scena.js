@@ -92,3 +92,13 @@ export function etikete(tekstas, { dydis = 1, spalva = '#1d2b2b', fonas = '#f8fa
   s.scale.set(c.width / 72 * dydis, dydis, 1); s.renderOrder = 9;
   return s;
 }
+// Dėžė užapvalintais kraštais (geometrija)
+export function apvaliDeze(w, a, g, n = 3, r = 0.02) {
+  const pus = [w / 2, a / 2, g / 2], R = Math.min(r, ...pus), S = 2 * n + 1, geo = new THREE.BoxGeometry(1, 1, 1, S, S, S), p = geo.getAttribute('position'), nr = geo.getAttribute('normal'), v = new THREE.Vector3(), c = new THREE.Vector3();
+  const vieta = (t, h) => { const i = Math.round((t + 0.5) * S); return i <= n ? -h + R * i / n : h - R * (S - i) / n; };
+  for (let i = 0; i < p.count; i++) {
+    v.set(vieta(p.getX(i), pus[0]), vieta(p.getY(i), pus[1]), vieta(p.getZ(i), pus[2])); c.set(...['x', 'y', 'z'].map((k, j) => Math.max(-pus[j] + R, Math.min(pus[j] - R, v[k])))); v.sub(c);
+    if (v.lengthSq() < 1e-12) v.set(nr.getX(i), nr.getY(i), nr.getZ(i)); v.normalize(); nr.setXYZ(i, v.x, v.y, v.z); p.setXYZ(i, c.x + v.x * R, c.y + v.y * R, c.z + v.z * R);
+  }
+  return geo;
+}
