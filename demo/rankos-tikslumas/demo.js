@@ -1,7 +1,7 @@
 // Rankos tikslumas: trys pratimai (linija, siūlės, sekimas), judesio kreivė, balas ir pažanga. Balo formulės – tik pavyzdys.
 import { t as versk } from '../../js/kalba.js';
 import { padelis, irankis, siule } from './laukas.js';
-import { h, pakeisti, pasirinkimas, slankiklis, skaicius, maziauJudesio, issaugotiFaila } from '../../js/ui.js';
+import { h, zodis, pakeisti, pasirinkimas, slankiklis, skaicius, maziauJudesio, issaugotiFaila } from '../../js/ui.js';
 
 const N = 400, FORMOS = {
   pjuvis: ['Tiesi', t => [0.12 + 0.76 * t, 0.5]],
@@ -130,7 +130,7 @@ export default function (vieta) {
     const pr = busena === 'baigta'; zinute.textContent = pr ? patarimas() : PRATIMAI[pratimas][1];
     const paskut = kartai.filter(k => k.pratimas === pratimas).slice(0, 6), sek = (pav, el) => h('div', h('h3', { style: { marginBottom: '8px' } }, pav), el), eil = o => Object.entries(o).map(([k, v]) => [k, v[0]]);
     pakeisti(skyd, pr ? null : pasirinkimas(eil(PRATIMAI), pratimas, v => { pratimas = v; nauja(); }, 'Pratimas'),
-      pr && h('div.rodikliai', h('div', h('b', { style: { fontSize: '40px' } }, String(rez.balas)), h('span', 'balas iš 100')), rez.dalys.map(([pav, v]) => h('div', h('b', String(v)), h('span', pav)))), zinute,
+      pr && h('div.rodikliai', h('div', h('b', { style: { fontSize: '40px' } }, String(rez.balas)), h('span', zodis(rez.balas, 'balas iš 100', 'balai iš 100', 'balų iš 100'))), rez.dalys.map(([pav, v]) => h('div', h('b', String(v)), h('span', pav)))), zinute,
       pr && h('div.eile', h('button.mygt.pagr', { onclick: nauja }, 'Vesti dar kartą'), h('button.mygt', { onclick: () => { ranka = ranka === 'd' ? 'k' : 'd'; irasyti(); nauja(); } }, ranka === 'd' ? 'Tas pats kaire ranka' : 'Tas pats dešine ranka')),
       pr && h('p', `Vidutinė paklaida ${ilgis(rez.vid)}, didžiausia ${ilgis(rez.did)}.`),
       pr && rez.siuv && siuliuKreive(), pr && rez.e && kreive(pratimas === 'linija' ? 'Nuokrypis nuo linijos' : 'Nuokrypis nuo rato centro', p => p.n, vnt(), pratimas === 'linija' ? tol() : rR(), pratimas === 'linija' ? 'tako kraštas' : 'rato kraštas'), pr && pratimas === 'linija' && kreive('Judesio greitis', p => p.v, vnt() + '/s'), pazanga(),

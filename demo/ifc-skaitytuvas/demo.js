@@ -1,6 +1,6 @@
 // IFC skaitytuvas: įkelti pastatą, pamatyti atpažintą fasadą ir keisti jo matmenis.
 import * as THREE from 'three';
-import { h, pakeisti, slankiklis, pasirinkimas, skaicius, issaugotiFaila } from '../../js/ui.js';
+import { h, zodis, pakeisti, slankiklis, pasirinkimas, skaicius, issaugotiFaila } from '../../js/ui.js';
 import { sukurtiPerziura, med, kunas, etikete } from '../../js/scena.js';
 import { atidaryti, nutraukti, gautiPavyzdi, pritaikyti, pradiniaiPar, pataisytiSiena, bendra } from '../../js/ifc/modelis.js';
 import { pastatoVaizdas, STILIAI } from '../../js/ifc/vaizdas.js';
@@ -79,7 +79,7 @@ export default function (vieta) {
       be.siena + be.langas + be.durys + be.stiklas > 0 && `Forma aprašyta, bet iš jos nieko nelieka arba jos nepavyko sukurti: sienų ${be.siena}, langų ${be.langas}, durų ${be.durys}, stiklo fasadų ${be.stiklas}. Jie nerodomi ir neskaičiuojami.`,
       M.sklypoS.length > 0 && `Atskirai stovinčių sklypo sienų (tvorų, atraminių): ${M.sklypoS.length}, ${m2(rez.kiekiai.sklypoSienos.pl)}. Į fasado plotą ir sąmatą jos neįskaičiuotos.`,
       stogo > 0 && `Stogo parapetų ir liukų sienelių: ${stogo}. Į fasado plotą jos neįskaičiuotos.`,
-      dal.n > 0 && `Savybė „IsExternal“ nurodyta ${dal.n} sienoms; su tikra padėtimi sutampa ${dal.taip}.${dal.taip < dal.n ? ' Nesutampančios violetinės vaizde „Patikrinti“: dažnai tai vidinis tos pačios sienos sluoksnis arba kaimyno siena.' : ''}`,
+      dal.n > 0 && `Savybė „IsExternal“ nurodyta ${dal.n} ${zodis(dal.n, 'sienai', 'sienoms', 'sienų')}; su tikra padėtimi sutampa ${dal.taip}.${dal.taip < dal.n ? ' Nesutampančios violetinės vaizde „Patikrinti“: dažnai tai vidinis tos pačios sienos sluoksnis arba kaimyno siena.' : ''}`,
       dal.n === 0 && M.sienos.length > 0 && 'Savybės „IsExternal“ faile nėra, sprendžia tik padėtis pastate.',
       dubl > 0 && `Dukart įrašytų angų: ${dubl} (pvz., rėmas ir pats langas). Kiekiuose jos skaičiuojamos vieną kartą.`,
       D.isAngos > 0 && `Langų ir durų be savo formos: ${D.isAngos}. Vietoj jų imta sienos anga.`,
@@ -87,12 +87,12 @@ export default function (vieta) {
       slampos > 0 && `Sudėtingos formos sienų (lenktų, L formos): ${slampos}. Jų plotas matuojamas iš paviršiaus, angų keisti negalima.`,
       uzd > 0 && `Iš dalies uždengtų išorinių sienų: ${uzd}. Skaičiuojama tik matoma jų dalis.`,
       vieni > 0 && `Lauko langų ir durų be sienos: ${vieni}. Jų plotas iš sienų neatimtas.`].filter(Boolean);
-    return h('details.atask', h('summary', 'Failo ataskaita'), h('p.pilka.maz', `${D.programa || 'Programa nenurodyta'}, ${D.schema}, ${skaicius(D.dydis / 1e6, 1)} MB, ${skaicius(D.trikampiu)} trikampių, perskaityta per ${skaicius(M.laikas / 1000, 1)} s.`),
+    return h('details.atask', h('summary', 'Failo ataskaita'), h('p.pilka.maz', `${D.programa || 'Programa nenurodyta'}, ${D.schema}, ${skaicius(D.dydis / 1e6, 1)} MB, ${skaicius(D.trikampiu)} ${zodis(D.trikampiu, 'trikampis', 'trikampiai', 'trikampių')}, perskaityta per ${skaicius(M.laikas / 1000, 1)} s.`),
       h('table', h('tr', h('th', ''), h('th.sk', 'Faile'), h('th.sk', 'Atpažinta'), h('th.sk', 'Fasade')), eil.map(([a, ...b]) => h('tr', h('td', a), b.map(x => h('td.sk', x))))), h('ul.maz', past.map(x => h('li', x))));
   }
   function skaiciuoti() {
     const k = rez.kiekiai;
-    pakeisti(rodikliai, ...[[M.isor.length, 'išorinės sienos'], [k.langai.n, 'langai'], [k.durys.n, 'lauko durys'], [m2(k.fasadasNeto), 'fasado be angų']].map(([a, b]) => h('div', h('b', a), h('span', b))));
+    pakeisti(rodikliai, ...[[M.isor.length, zodis(M.isor.length, 'išorinė siena', 'išorinės sienos', 'išorinių sienų')], [k.langai.n, zodis(k.langai.n, 'langas', 'langai', 'langų')], [k.durys.n, EN && k.durys.n === 1 ? 'external door' : zodis(k.durys.n, 'lauko durys', 'lauko durys', 'lauko durų')], [m2(k.fasadasNeto), 'fasado be angų']].map(([a, b]) => h('div', h('b', a), h('span', b))));
     const bl = blogosAngos(M, rez, par); angosPersp.hidden = !bl; angosPersp.textContent = 'Angos užlipa viena ant kitos arba išlenda iš sienos. Sumažink ar pastumk, kad plotai būtų teisingi.';
     const f = Object.entries(k.fasadai).sort();
     pakeisti(lentele, h('table', h('tr', h('th', 'Fasadas'), h('th.sk', 'Visas'), h('th.sk', 'Langai'), h('th.sk', 'Durys'), h('th.sk', 'Be angų')), f.map(([r, q]) => h('tr', h('td', `${r}, ${FAS[r]}`), ...['bruto', 'langai', 'durys', 'neto'].map(x => h('td.sk', skaicius(q[x], 1))))), h('tr', h('td', h('b', 'Iš viso')), ...['bruto', 'langai', 'durys', 'neto'].map(x => h('td.sk', h('b', skaicius(f.reduce((s, [, q]) => s + q[x], 0), 1)))))), h('p.pilka.maz', 'Plotai kvadratiniais metrais.'));
@@ -147,7 +147,7 @@ export default function (vieta) {
     const cs = () => { const s = x => String(x.toFixed(2)).replace('.', EN ? '.' : ','), e = [['Ženklas', 'Tipas', 'Plotis, m', 'Aukštis, m', 'Kiekis', ...F.map(q => 'Fasadas ' + q), 'Plotas, m²'].map(x => `"${versti(x)}"`), ...Z.map(z => [z.zenklas, versti(z.rusis === 'langas' ? 'Langas' : 'Durys'), s(z.w), s(z.h), z.n, ...F.map(q => z.fas[q] ?? 0), s(z.w * z.h * z.n)])]; issaugotiFaila(`${at}-${versti('langai-ir-durys')}.csv`, '\ufeff' + e.map(x => x.join(SK)).join('\r\n'), 'text/csv;charset=utf-8'); };
     const dl = h('dialog.tiesa.brez', { 'aria-label': 'Fasadų brėžiniai', onclose: () => dl.remove(), onclick: e => { if (e.target === dl) dl.close(); } }, h('div', h('div.eile', { style: { justifyContent: 'space-between' } }, h('h2', 'Fasadų brėžiniai'), h('button.mygt', { type: 'button', onclick: () => dl.close() }, 'Uždaryti')),
       F.length > 1 && pasirinkimas(F.map(r => [r, `${r}, ${FAS[r]}`]), f, rodytiF, 'Fasadas'), lap, h('p.pilka.maz', 'Matmenys metrais. Kairėje – langų ir durų lygiai, apačioje – apatinio aukšto angos ir visas ilgis, dešinėje – aukštų lygiai.'), h('div.eile', svgM),
-      Z.length > 0 && [h('h3', 'Langai ir durys'), h('div.slenka', h('table', h('tr', h('th', 'Ženklas'), h('th.sk', 'Plotis'), h('th.sk', 'Aukštis'), h('th.sk', 'Kiekis'), h('th.sk', 'Fasadai')), Z.slice(0, 60).map(z => h('tr', h('td', h('b', z.zenklas)), h('td.sk', m(z.w)), h('td.sk', m(z.h)), h('td.sk', z.n), h('td.sk', Object.keys(z.fas).sort().join(', ')))))), Z.length > 60 && h('p.pilka.maz', `Rodoma 60 iš ${Z.length} dydžių, visi yra CSV faile.`), h('div.eile', h('button.mygt', { type: 'button', onclick: cs }, 'Atsisiųsti žiniaraštį (CSV)'))]));
+      Z.length > 0 && [h('h3', 'Langai ir durys'), h('div.slenka', h('table', h('tr', h('th', 'Ženklas'), h('th.sk', 'Plotis'), h('th.sk', 'Aukštis'), h('th.sk', 'Kiekis'), h('th.sk', 'Fasadai')), Z.slice(0, 60).map(z => h('tr', h('td', h('b', z.zenklas)), h('td.sk', m(z.w)), h('td.sk', m(z.h)), h('td.sk', z.n), h('td.sk', Object.keys(z.fas).sort().join(', ')))))), Z.length > 60 && h('p.pilka.maz', `Rodoma 60 dydžių, o visi (${Z.length}) yra CSV faile.`), h('div.eile', h('button.mygt', { type: 'button', onclick: cs }, 'Atsisiųsti žiniaraštį (CSV)'))]));
     dl.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation(); }); vieta.append(dl); rodytiF(f); dl.showModal();
   }
   // Išorinių sienų sudėtis: kiek kvadratinių metrų kokios sienos
@@ -156,7 +156,7 @@ export default function (vieta) {
     const S = sienuSudetis(M, rez), yra = S.filter(x => x.sluoksniai), nes = S.reduce((q, x) => q + x.nesutampa, 0), kelti = r => { sud = r; aukst = null; paz = null; piesti(); skaiciuoti(); rodytiPasirinkta(); }; if (sud != null && !S.some(x => x.raktas === sud)) sud = null;
     pakeisti(sudL, yra.length > 0 && [h('h3', 'Išorinių sienų sudėtis'), h('p.pilka.maz', 'Paspausk eilutę, kad matytum tik tas sienas. Sluoksniai surašyti failo tvarka; kuri pusė yra lauke, programa nenustato.'),
       h('div', h('table', h('tr', h('th', { style: { width: '62%' } }, 'Medžiagos'), h('th.sk', 'Storis'), h('th.sk', 'Be angų')), S.slice(0, 12).map(x => h('tr', h('td', h('button.nuor', { type: 'button', 'aria-pressed': sud === x.raktas, style: { textAlign: 'left', overflowWrap: 'anywhere', fontWeight: sud === x.raktas ? 700 : 400 }, onclick: () => kelti(sud === x.raktas ? null : x.raktas) }, x.sluoksniai ? sluoksniuTekstas(x.sluoksniai) : 'Faile neįrašyta')), h('td.sk', x.storis == null ? '–' : skaicius(x.storis * 1000) + ' mm'), h('td.sk', m2(x.plotas)))))),
-      S.length > 12 && h('p.pilka.maz', `Dar ${S.length - 12} sudėtys yra CSV faile.`), nes > 0 && h('p.pilka.maz', `Įrašytas storis nesutampa su nupieštu: ${nes} iš ${M.isor.length} sienų.`),
+      S.length > 12 && h('p.pilka.maz', `CSV faile yra ir likusios sudėtys: ${S.length - 12}.`), nes > 0 && h('p.pilka.maz', `Įrašytas storis nesutampa su nupieštu: sienų ${nes} iš ${M.isor.length}.`),
       h('div.eile', sud != null && h('button.mygt', { type: 'button', onclick: () => kelti(null) }, 'Rodyti visas sienas'), h('button.mygt', { type: 'button', onclick: () => sudetiesCsv(S) }, 'Atsisiųsti sudėtį (CSV)'))]);
   }
   function sudetiesCsv(S) {

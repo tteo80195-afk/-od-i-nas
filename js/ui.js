@@ -1,4 +1,9 @@
-import { VIETA } from './kalba.js';
+import { VIETA, kalba } from './kalba.js';
+// Daiktavardžio galūnė pagal skaičių: 1 siena, 2 sienos, 10 sienų, 21 siena. Angliškai skiriamas tik vienetas, todėl ten imama pirma arba antra forma
+export function zodis(n, vienas, keli, daug) {
+  const a = Math.abs(Math.trunc(n)); if (kalba === 'en') return a === 1 ? vienas : keli;
+  return a % 10 === 0 || a % 100 > 10 && a % 100 < 20 ? daug : a % 10 === 1 ? vienas : keli;
+}
 // Mažas pagalbininkas DOM elementams kurti: h('button.mygt', {onclick}, 'Tekstas')
 export function h(zyma, savybes, ...vaikai) {
   const [vardas, ...klases] = zyma.split('.');

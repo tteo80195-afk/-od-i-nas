@@ -5,10 +5,9 @@ import { h, pakeisti, slankiklis, pasirinkimas, issaugotiFaila } from '../../js/
 import { sukurtiPerziura, med, kunas, deze, grupe, apvaliDeze } from '../../js/scena.js';
 import { zmogus } from '../../js/modeliai/zmogus.js';
 import { dangus, zeme, zole, medziai, maisai } from '../../js/modeliai/aplinka.js';
-import { laikoJuosta, palyginimas, bandymai, visiBandymai, issaugotiBandyma, istrintiBandymus, sutvarkytiKoda, paskutinisKodas, bandymuFailas, ikeltiBandymus, nustatymai, numatytieji, pagalNustatymus, suvestine, PAVYZDINE } from './ataskaita.js';
+import { sek, laikas, laikoJuosta, palyginimas, bandymai, visiBandymai, issaugotiBandyma, istrintiBandymus, sutvarkytiKoda, paskutinisKodas, bandymuFailas, ikeltiBandymus, nustatymai, numatytieji, pagalNustatymus, suvestine, PAVYZDINE } from './ataskaita.js';
 
 const IS_VISO = 300, REIKIA_SUKTI = 6;
-const laikas = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const VEIKSMAI = [
   ['saugu', 'Apsidairyti, ar saugu', 4], ['pirstines', 'Užsimauti pirštines', 5], ['turniketas', 'Uždėti turniketą', 0], ['laikas', 'Užrašyti turniketo laiką', 4],
   ['kvepavimas', 'Patikrinti kvėpavimą', 8], ['tvarstis', 'Sutvarstyti žaizdą', 14], ['perziura', 'Iš naujo patikrinti turniketą', 5], ['apklotas', 'Užkloti nuo šalčio', 6], ['evakuacija', 'Kviesti evakuaciją', 8],
@@ -66,7 +65,7 @@ export default function (vieta) {
 
   let rodomaSamone = null, b, kamTikslas = null, laisvas = 0;
   function nauja() {
-    b = { t: 0, eina: false, baigta: false, atlikta: {}, ivykiai: [], srautai: [], kadrai: [], kraujas: 0, turn: { yra: false, deda: null, vieta: SITUACIJOS[situacija].pradzia, sukta: 0, fiksuota: false, atsileido: false }, samone: 'atsako' };
+    b = { t: 0, eina: false, baigta: false, atlikta: {}, ivykiai: [], srautai: [], vel: [], kadrai: [], kraujas: 0, turn: { yra: false, deda: null, vieta: SITUACIJOS[situacija].pradzia, sukta: 0, fiksuota: false, atsileido: false }, samone: 'atsako' };
   }
   const zona = v => SITUACIJOS[situacija].ribos.find(r => v < r[0])[1];
   const ZONOS = { auksciau: 'virš žaizdos', zaizda: 'ant žaizdos', kelis: 'ant kelio sąnario', zemiau: 'žemiau žaizdos' };
@@ -74,8 +73,13 @@ export default function (vieta) {
   const srautas = () => { const u = b.turn; if (!u.yra || zona(u.vieta) !== 'auksciau') return 1; const s = Math.min(1, u.sukta / REIKIA_SUKTI); return Math.max(0, 1 - s) + (u.atsileido ? 0.45 : 0); };
   const sustabdyta = () => srautas() < 0.02, lygis = s => s < 0.02 ? 0 : s < 0.5 ? 1 : 2;
   const irasyti = (tekstas, tipas = 'veiksmas') => { b.ivykiai.push({ t: b.t, tekstas, tipas }); };
+  // Sustabdytas kraujavimas vėl prasidėjo arba vėl liovėsi. Trumpas svirtelės atleidimas veržiant – ta pati pertrauka
+  function sektiKrauja() {
+    const p = b.vel.at(-1), bega = !sustabdyta(); if (b.atlikta.sustabdyta == null) return;
+    if (bega && (!p || p[1] != null)) { if (p && b.turn.deda && b.t - p[1] < 5) p[1] = null; else b.vel.push([b.t, null]); } else if (!bega && p && p[1] == null) p[1] = b.t;
+  }
   function praleisti(dt) { // laikas eina, kraujas bėga; juostai įsimenama, kada kaip stipriai
-    const s = srautas(), l = lygis(s), p = b.srautai.at(-1), nuo = b.t; b.t = Math.min(IS_VISO, b.t + dt); b.kraujas += s * dt;
+    sektiKrauja(); const s = srautas(), l = lygis(s), p = b.srautai.at(-1), nuo = b.t; b.t = Math.min(IS_VISO, b.t + dt); b.kraujas += s * dt;
     if (p && p.l === l) p.iki = b.t; else b.srautai.push({ nuo, iki: b.t, l });
     kadras();
   }
@@ -123,9 +127,9 @@ export default function (vieta) {
   ratas.addEventListener('keydown', e => { const d = { ArrowRight: 0.5, ArrowUp: 0.5, ArrowLeft: -0.5, ArrowDown: -0.5 }[e.key]; if (d) { e.preventDefault(); sukti(d); } });
 
   // Skydelis
-  const rod = { laikas: h('b'), kraujas: h('b'), zmogus: h('b') }, pranesimas = h('p.pran', { 'aria-live': 'polite' }), veiksmuVieta = h('div');
-  const pranesti = (t, blogai) => { pranesimas.textContent = t; pranesimas.className = 'pran' + (blogai ? ' blogai' : ''); };
-  function rodikliai() { rod.laikas.textContent = laikas(Math.max(0, IS_VISO - b.t)); rod.kraujas.textContent = spaudTekstas(); rod.zmogus.textContent = b.samone; }
+  const rod = { laikas: h('b'), kraujas: h('b'), zmogus: h('b') }, pranesimas = h('p.pran.lipni', { 'aria-live': 'polite' }), veiksmuVieta = h('div');
+  const pranesti = (t, blogai) => { pranesimas.textContent = t; pranesimas.hidden = false; pranesimas.className = 'pran lipni' + (blogai ? ' blogai' : ''); };
+  function rodikliai() { rod.laikas.textContent = laikas(IS_VISO - sek(b.t)); rod.kraujas.textContent = spaudTekstas(); rod.zmogus.textContent = b.samone; }
 
   function veiksmas(id, kaina) {
     if (b.baigta) return;
@@ -159,7 +163,7 @@ export default function (vieta) {
   let turnTekstai = () => {};
   const zingsniai = n => h('ol.zingsniai', ['Vieta', 'Užveržti', 'Užfiksuoti'].map((t, i) => h('li', { 'aria-current': i === n ? 'step' : null, className: i < n ? 'jau' : '' }, t)));
   function turniketoVieta() {
-    const u = b.turn; u.deda = 'vieta'; u.fiksuota = false; kamTikslas = VAIZDAI.koja; rankenele.hidden = false; ratas.hidden = true;
+    const u = b.turn; u.deda = 'vieta'; pranesimas.hidden = true; u.fiksuota = false; kamTikslas = VAIZDAI.koja; rankenele.hidden = false; ratas.hidden = true;
     const t = h('p', { 'aria-live': 'polite' }), sl = slankiklis('Arba perstumk čia', { min: 5, max: 90, value: u.vieta, rodyti: () => '', onchange: v => statyti(v) });
     turnTekstai = () => { t.textContent = 'Diržas dabar ' + ZONOS[zona(u.vieta)] + '.'; sl.nustatyti(u.vieta); vaizdas(); rodikliai(); };
     pakeisti(veiksmuVieta, zingsniai(0), h('p.pran', 'Pirštu patempk diržą palei koją ten, kur jis turi būti.'), h('div', { style: { margin: '10px 0' } }, t), sl, h('div.eile', { style: { marginTop: '12px' } }, h('button.mygt.pagr', { onclick: turniketoVerzimas }, 'Čia, veržti'), h('button.mygt', { onclick: () => { kamTikslas = VAIZDAI.visa; mygtukai(); vaizdas(); } }, 'Atšaukti')));
@@ -190,7 +194,7 @@ export default function (vieta) {
       ['Prieš artindamasis patikrino, ar saugu', !!a.saugu && pirmas?.tekstas === 'Apsidairyti, ar saugu', a.saugu ? 'Patikrino, bet ne pirmu veiksmu.' : 'Nepatikrino.'],
       ['Kraujavimo stabdymas – pirmas gydymo veiksmas', !!a.turniketas && kiti.every(t => t > a.turniketas), a.turniketas ? 'Pirma darė kitus veiksmus.' : 'Turniketas neuždėtas.'],
       ['Turniketas iš karto tinkamoje vietoje', v[0] === 'auksciau', v.length ? `Pirmą kartą uždėjo ${ZONOS[v[0]]}.` : 'Turniketas neuždėtas.'],
-      [ribosTaisykle(riba), a.sustabdyta <= riba, a.sustabdyta ? `Sustabdytas ${laikas(a.sustabdyta)}.` : 'Nesustabdytas.'],
+      [ribosTaisykle(riba), a.sustabdyta != null && sek(a.sustabdyta) <= riba, a.sustabdyta ? `Sustabdytas ${laikas(a.sustabdyta)}.` : 'Nesustabdytas.'],
       ['Užrašytas turniketo laikas', !!a.laikas, 'Neužrašytas.'],
       ['Patikrintas kvėpavimas', !!a.kvepavimas, 'Nepatikrintas.'],
       ['Turniketas patikrintas pakartotinai', !!a.perziura && !b.turn.atsileido, b.turn.atsileido ? 'Turniketas atsileido ir liko nepastebėtas.' : 'Nepatikrintas.'],
@@ -213,14 +217,14 @@ export default function (vieta) {
     return h('div', sl, kasDabar, h('div.eile', m, h('span.pilka.maz', 'Apie 5 kartus greičiau nei iš tikrųjų.')));
   }
   function baigti(tekstas) {
-    if (b.baigta) return; kadras(); b.baigta = true; b.eina = false; b.turn.deda = null; rankenele.hidden = ratas.hidden = true; irasyti(tekstas, 'pabaiga'); vaizdas(); rodikliai(); kamTikslas = VAIZDAI.visa;
+    if (b.baigta) return; sektiKrauja(); kadras(); b.baigta = true; b.eina = false; b.turn.deda = null; rankenele.hidden = ratas.hidden = true; irasyti(tekstas, 'pabaiga'); vaizdas(); rodikliai(); kamTikslas = VAIZDAI.visa;
     const visos = taisykles(), t = aktyvios(), ger = t.filter(x => x[1]).length;
-    issaugotiBandyma({ kodas, kada: Date.now(), t: b.t, sust: b.atlikta.sustabdyta ?? null, blogai: visos.map((x, i) => x[1] ? -1 : i).filter(i => i >= 0), ...(situacija === 'diena' ? {} : { sc: situacija }) });
+    issaugotiBandyma({ kodas, kada: Date.now(), t: sek(b.t), sust: sek(b.atlikta.sustabdyta), ...(b.vel.length ? { vel: b.vel.map(q => q.map(sek)) } : {}), blogai: visos.map((x, i) => x[1] ? -1 : i).filter(i => i >= 0), ...(situacija === 'diena' ? {} : { sc: situacija }) });
     const pastaba = h('textarea', { rows: 3, 'aria-label': 'Instruktoriaus pastaba', style: { width: '100%', font: 'inherit', padding: '8px 10px', border: '1px solid #9fb0aa', borderRadius: '8px' } });
     const juostosV = h('div'), perzV = h('div.perziura'), palyg = h('div'), vardai = t.map(x => x[0]);
     const klaidos = ger === t.length ? h('p.pran', 'Klaidų pagal šio demo taisykles nerasta.') : h('table', t.filter(x => !x[1]).map(([n, , k]) => h('tr', h('td', n), h('td', { style: { color: 'var(--blogai)' } }, k))));
     const eiga = h('ol.ivykiai', b.ivykiai.map(i => h('li', { className: i.tipas === 'klaida' ? 'klaida' : '' }, h('span.sk', laikas(i.t)), h('span', i.tekstas))));
-    const suv = h('div.rodikliai', h('div', h('b', `${ger} iš ${t.length}`), h('span', 'atlikta tinkamai')), h('div', h('b', b.atlikta.sustabdyta ? laikas(b.atlikta.sustabdyta) : 'ne'), h('span', 'kraujavimas sustabdytas')), h('div', h('b', laikas(b.t)), h('span', 'trukmė')));
+    const suv = h('div.rodikliai', h('div', h('b', `${ger} iš ${t.length}`), h('span', 'atlikta tinkamai')), h('div', h('b', b.atlikta.sustabdyta ? laikas(b.atlikta.sustabdyta) : 'ne'), h('span', 'kraujavimas sustabdytas')), b.vel.length > 0 && h('div', { style: b.vel.at(-1)[1] == null ? { color: 'var(--blogai)' } : {} }, h('b', laikas(b.vel[0][0])), h('span', { style: { color: 'inherit' } }, b.vel.at(-1)[1] == null ? 'vėl prasidėjo' : `vėl prasidėjo, sustabdytas ${laikas(b.vel.at(-1)[1])}`)), h('div', h('b', laikas(b.t)), h('span', 'trukmė')));
     const rodytiPal = () => pakeisti(palyg, palyginimas(vertinti(bandymai(kodas)), vardai, laikas, () => { istrintiBandymus(kodas); rodytiPal(); }));
     pakeisti(skyd, h('h2', kodas ? `Ataskaita instruktoriui: ${kodas}` : 'Ataskaita instruktoriui'), h('p.pilka', SITUACIJOS[situacija].vardas), suv, h('h3', 'Laiko juosta'), juostosV, h('h3.perziura', 'Bandymo peržiūra'), perzV, h('h3', 'Klaidos'), klaidos,
       ger > 0 && h('details', h('summary', { style: { cursor: 'pointer', padding: '8px 0', fontWeight: 600 } }, `Atlikta tinkamai (${ger})`), h('table', t.filter(x => x[1]).map(([n]) => h('tr', h('td', n))))),
@@ -233,7 +237,7 @@ export default function (vieta) {
   function ivadas() {
     stabdytiPerziura(); nauja(); vaizdas(); kamTikslas = VAIZDAI.visa; rankenele.hidden = ratas.hidden = true; const visi = visiBandymai(), kodai = [...new Set(visi.map(x => x.kodas).filter(Boolean))].slice(-8);
     const apr = h('p', SITUACIJOS[situacija].tekstas), sit = pasirinkimas(Object.entries(SITUACIJOS).map(([k, s]) => [k, s.vardas]), situacija, s => { taikytiSituacija(s); nauja(); vaizdas(); apr.textContent = SITUACIJOS[s].tekstas; }, 'Situacija');
-    const prad = h('button.mygt.pagr', { type: 'submit' }), rasyti = () => { const n = bandymai(kodas).length; prad.textContent = n ? `Pradėti ${n + 1} bandymą` : 'Pradėti sceną'; };
+    const prad = h('button.mygt.pagr', { type: 'submit' }), rasyti = () => { const n = bandymai(kodas).length; prad.textContent = n ? `Pradėti ${n + 1}-ą bandymą` : 'Pradėti sceną'; };
     const iv = h('input', { type: 'text', value: kodas, autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, placeholder: 'A1', style: { width: '120px' }, oninput: () => { const s = sutvarkytiKoda(iv.value); if (s !== iv.value) iv.value = s; kodas = s; rasyti(); } }); rasyti();
     pakeisti(skyd, h('h2', 'Scena: vienas sužeistasis lauke'),
       apr,
