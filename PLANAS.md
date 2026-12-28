@@ -286,7 +286,7 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 
 Taip pat pataisyta: treniruoklyje pro apklotą kyšojo sulenkta koja.
 
-Po peržiūros atnaujinimo rasta ir pataisyta ta pati dvigubo skaičiavimo klaida stoge: schependomlaan 752 → 289 m², HouseZ 189 → 136 m² (IfcOpenShell 288 ir 135 m²). **Privačioje peržiūroje šios pataisos nėra**, ji tik šakoje, nes sutarta peržiūros antrą kartą neatnaujinti.
+Po peržiūros atnaujinimo rasta ir pataisyta ta pati dvigubo skaičiavimo klaida stoge: schependomlaan 752 → 289 m², HouseZ 189 → 136 m² (IfcOpenShell 288 ir 135 m²). Privačioje peržiūroje ši pataisa jau yra: savininko prašymu peržiūra atnaujinta antrą kartą, 12:52 UTC.
 
 **Silpna.** Grindys: jei faile po patalpomis nėra plokštės arba pastato kontūras neuždaras, plotas netikslus, tada prie eilutės rašoma „Pasitikrink“. Evakavimas: paieška atsitiktinė, todėl geriausias planas neįrodytas, tik nerastas geresnis.
 
