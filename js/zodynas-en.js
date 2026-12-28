@@ -29,6 +29,7 @@ Lietuviškai => Lithuanian
 Angliškai => English
 Lapo kalba => Sheet language
 Spausdinti => Print
+Atsisiųsk lapą, atidaryk jį naršyklėje ir spausdink iš ten. => Download the sheet, open it in your browser and print it from there.
 Atsisiųsti lapą => Download the sheet
 Ši naršyklė nerodo 3D vaizdo, todėl iš sąrašo atsidarys tik tie demo, kuriems 3D nereikia. => This browser does not show 3D graphics, so only the demos that do not need 3D will open from the list.
 Puslapis nepasileido. Jei failą atidarėte tiesiai iš aplanko, paleiskite jį per vietinį serverį, kaip parašyta README.md. => The page did not start. If you opened the file straight from a folder, run it through a local server as described in README.md.
@@ -960,7 +961,7 @@ Ieškoma sienų, langų ir durų => Finding walls, windows and doors
 Suspaustas failas sugadintas. => The compressed file is damaged.
 Išpakuotas failas per didelis. => The unpacked file is too big.
 Suspaustame faile IFC nerasta. => No IFC found in the compressed file.
-{} elementų => {} elements
+elementų: {} => elements: {}
 {}% => {}%
 
 ## rusiavimas

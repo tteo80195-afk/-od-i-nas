@@ -33,7 +33,7 @@ export default function (vieta) {
 
   async function krauti(f) {
     const nr = ++bandymas; busena.hidden = false; busena.className = 'pran'; busena.textContent = 'Skaitomas pastatas…'; krMyg.forEach(m => { m.disabled = true; }); stab.hidden = false;
-    try { const n = await f((t, x) => { if (nr === bandymas) busena.textContent = `${t}…${x ? ` ${skaicius(x)} elementų` : ''}`; }); if (!gyvas || nr !== bandymas) return; M = n; if (bendra.model !== M) { bendra.model = M; bendra.par = pradiniaiPar(); } busena.hidden = true; }
+    try { const n = await f((t, x) => { if (nr === bandymas) busena.textContent = `${t}…${x ? ` elementų: ${skaicius(x)}` : ''}`; }); if (!gyvas || nr !== bandymas) return; M = n; if (bendra.model !== M) { bendra.model = M; bendra.par = pradiniaiPar(); } busena.hidden = true; }
     catch (e) { if (nr !== bandymas) return; console.warn(e); if (gyvas) { busena.className = 'pran blogai'; busena.textContent = 'Pastato atidaryti nepavyko. ' + (e.message || ''); if (!M) pakeisti(turinys, h('div.eile', krMyg, stab)); } baigta(); return; }
     baigta(); kiek2 = {}; akt = null; skaitytiKiekius(); for (const x of savos) if (x.pastatas !== M.vardas) { x.kiek = 0; x.pastatas = M.vardas; } // kito pastato kiekiai čia netinka
     const d = M.nam.getSize(new THREE.Vector3()), r = Math.max(d.x, d.y, d.z), k = P.camera.aspect < 1.15 ? 1.7 : 1.25; pagr.scale.setScalar(r * 2.2); P.seseliuPlotas(r * 1.3); P.saule.position.set(r * 0.7, r * 1.6, r * 1.1); P.saule.shadow.normalBias = r * 0.007; P.camera.position.set(r * 0.72 * k, r * 0.6 * k, r * 0.98 * k); P.valdymas.target.set(0, d.y * 0.32, 0); P.valdymas.maxDistance = r * 6;

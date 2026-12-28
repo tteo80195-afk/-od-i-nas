@@ -43,7 +43,7 @@ export default function (vieta) {
   const klaida = t => { busena.hidden = false; busena.className = 'pran blogai'; busena.textContent = t; };
   const baigta = () => { ikeltiMyg.disabled = pavyzdMyg.disabled = revitMyg.disabled = false; stabdyti.hidden = true; };
   async function krauti(f) {
-    const nr = ++bandymas, t0 = performance.now(), eiga = (t, n) => { if (nr === bandymas) busena.textContent = `${t}…${n ? ` ${skaicius(n)} elementų` : ''}`; };
+    const nr = ++bandymas, t0 = performance.now(), eiga = (t, n) => { if (nr === bandymas) busena.textContent = `${t}…${n ? ` elementų: ${skaicius(n)}` : ''}`; };
     busena.hidden = false; busena.className = 'pran'; eiga('Skaitomas pastatas'); ikeltiMyg.disabled = pavyzdMyg.disabled = revitMyg.disabled = true; stabdyti.hidden = false;
     try {
       const naujas = await f(eiga); if (!gyvas || nr !== bandymas) return; naujas.laikas ??= performance.now() - t0;

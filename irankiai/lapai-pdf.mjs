@@ -6,7 +6,7 @@ const sriftas = ['latin-ext', 'latin'].map((x, i) => `@font-face{font-family:Com
 globalThis.document ??= { documentElement: {} }; const stilius = readFileSync(A + 'js/lapas.js', 'utf8').match(/const STILIUS = `([^`]+)`/)[1];
 mkdirSync(A + 'dokumentai', { recursive: true }); const b = await chromium.launch();
 for (const lapas of [K, L]) for (const k of ['lt', 'en']) {
-  const { failas, pavadinimas, kunas } = lapas[k], p = await b.newPage(); await p.setContent(`<!doctype html><html lang="${k}"><meta charset="utf-8"><title>${pavadinimas}</title><style>${sriftas}${stilius}</style><body>${kunas}</body></html>`); await p.evaluate(() => document.fonts.ready);
+  const { failas, pavadinimas, kunas } = lapas[k], p = await b.newPage(); await p.setContent(`<!doctype html><html lang="${k}"><meta charset="utf-8"><title>${pavadinimas}</title><style>${sriftas}${stilius}</style><body><div class="lapas">${kunas}</div></body></html>`); await p.evaluate(() => document.fonts.ready);
   const f = `${A}dokumentai/${failas.replace('.html', '.pdf')}`; await p.pdf({ path: f, preferCSSPageSize: true, printBackground: true, displayHeaderFooter: lapas === K, headerTemplate: '<span></span>', footerTemplate: '<div style="font:7pt Arial;width:100%;text-align:center;color:#4c5b58"><span class="pageNumber"></span> / <span class="totalPages"></span></div>' }); console.log(f.slice(A.length));
 }
 await b.close();
