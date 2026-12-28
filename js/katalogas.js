@@ -8,7 +8,7 @@ export const parduotuves = [
     { id: 'evakavimas', vardas: 'Evakavimo planuotojas', apie: 'Dešimt sužeistųjų, trys transporto priemonės.', ispejimas: MEDICINA },
   ] },
   { id: 'medicina', vardas: 'Medicina', apie: 'Treniruokliai sprendimams ir rankai.', spalva: 0x5f8f94, demo: [
-    { id: 'mediko-treniruoklis', vardas: 'Kovos mediko treniruoklis', apie: 'Viena scena, laikmatis ir ataskaita instruktoriui.', ispejimas: MEDICINA },
+    { id: 'mediko-treniruoklis', vardas: 'Kovos mediko treniruoklis', apie: 'Trys situacijos, du režimai ir ataskaita instruktoriui.', ispejimas: MEDICINA },
     { id: 'rusiavimas', vardas: 'Sužeistųjų rūšiavimas', apie: 'Dvylika sužeistųjų, vienas arba du medikai.', ispejimas: MEDICINA },
     { id: 'rankos-tikslumas', vardas: 'Rankos tikslumas', apie: 'Penki pratimai ir tavo pažanga per dienas.', ispejimas: MEDICINA },
   ] },
@@ -17,7 +17,7 @@ export const parduotuves = [
     { id: 'samata', vardas: 'Sąmata iš modelio', apie: 'Kiekiai iš pastato ir pavyzdinės kainos.', ispejimas: 'Kainos pavyzdinės, ne pasiūlymas.' },
   ] },
   { id: 'juvelyrika', vardas: 'Juvelyrika', apie: 'Papuošalas pagal tavo ranką.', spalva: 0x8f7694, demo: [
-    { id: 'ziedas', vardas: 'Žiedo konfigūratorius', apie: 'Pasirink žiedą ir atsisiųsk STL failą meistrui.' },
+    { id: 'ziedas', vardas: 'Žiedo konfigūratorius', apie: 'Pasirink žiedą, įrašyk užrašą ir atsisiųsk failus meistrui.' },
   ] },
   { id: 'maistas', vardas: 'Maistas', apie: 'Kad šaldytuve niekas nesugestų.', spalva: 0xb08d3f, demo: [
     { id: 'saldytuvas', vardas: 'Šaldytuvo likučiai', apie: 'Savaitės valgiaraštis iš to, ką jau turi.' },

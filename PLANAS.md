@@ -9,7 +9,7 @@ Kuris demo kuriai paraiškai tinka – darbinis pasiūlymas. Kvietimų sąlygos 
 
 | Kam | Ką rodyti | Ko trūksta | Kas nepatikrinta |
 |---|---|---|---|
-| DEFINE (sausio 10 d.) | **Kovos mediko treniruoklis**: dvi situacijos, ataskaita, grupės suvestinė. Šalia – sužeistųjų rūšiavimas ir evakavimo planuotojas | Mediko atsakymų į lapą „Klausimai medikui“ (`dokumentai/`), bandymo su tikrais mokiniais | Visos devynios taisyklės, laikai ir ribos sugalvoti. Ar treniruoklis ko nors išmoko – nežinoma |
+| DEFINE (sausio 10 d.) | **Kovos mediko treniruoklis**: trys situacijos, keičiamas vertinimo rinkinys, ataskaita, grupės suvestinė. Šalia – sužeistųjų rūšiavimas ir evakavimo planuotojas | Mediko atsakymų į lapą „Klausimai medikui“ (`dokumentai/`), bandymo su tikrais mokiniais | Visos devynios taisyklės, laikai ir ribos sugalvoti. Ar treniruoklis ko nors išmoko – nežinoma |
 | AMALTEA (sausio 27 d.) | **IFC skaitytuvas**, jame skydelis **„Parametrai fasado sistemai“** su JSON žurnalu, ir **sąmata iš modelio** | Tikro lietuviško projekto failo ir statybininko, užpildžiusio bandymo lapą (`dokumentai/`); fasado sistemos kūrėjo atsakymo, ar jam tinka JSON sandara; tikrų kainų | Sudėtinguose pastatuose fasadai skaidomi smulkiai, dvigubose sienose dar pasitaiko klaidų (`demo/ifc-skaitytuvas/PATIKRA.md`). Pakeisto failo įkėlimas į ArchiCAD ir Revit nebandytas |
 | EUDIS | **„Teo Shahedas“** kaip idėja (20 s pristatymas), šalia – dronų salonas ir evakavimo planuotojas | Specialisto vertinimo, ar mintis įmanoma, ir partnerio su bandymų patirtimi | Viskas nupiešta, ne apskaičiuota. Jokių bandymų nedaryta |
 
@@ -307,7 +307,18 @@ Pastaba S („naujų IFC funkcijų nebepridėk“) prižiūrėtojo panaikinta ti
 
 Tikrinant rasta ir pataisyta: stogas, nusileidęs iki grindų, neuždarydavo patalpų ir vidinės pertvaros patekdavo į fasadą; kai kurių kolonų centras pasislinkdavo arba kolona klaidingai rodyta kaip pasvirusi; dvigubos sienos vidinis sluoksnis sąmatoje buvo dažomas iš abiejų pusių.
 
-Prižiūrėtojas pats rašo nepriklausomą Python variantą. Šis kodas prie jo nederintas.
+Prižiūrėtojas pats parašė nepriklausomą variantą ir 500 atsitiktinių pastatų. Šis kodas prie jo nederintas.
+
+**Kryžminis egzaminas (versija 4bdd70a).** Keturios pastabos:
+
+| Pastaba | Būsena |
+|---|---|
+| Sienos kampe nesusiekia, fasadas per trumpas | padaryta: abu fasadai pratęsiami iki bendro kampo, jei trūksta ne daugiau kaip 0,6 m, pasitikėjimas ne aukštesnis kaip vidutinis |
+| Vieno aukšto karkasas be sienų – 0 fasadų | padaryta: fasadas pagal perdangos kraštą, aukštis nuo kolonų apačios arba apatinės perdangos |
+| Ifc4_Revit_ARC: atraminės sienos ilgina B ir D | padaryta: 24,69 → 19,904 m |
+| HouseZ: linijos per kiemo sieneles | padaryta: aštuonios laisvos sienelės į fasadus nebeįeina |
+
+Savas bandymas su naujomis sėklomis: 200 iš 200 pastatų teisingi, su pridėtomis sklypo sienomis – 118 iš 120. Schependomlaan pakito tik du fasadai, sulyginti su kampu (16,06 → 16,5 m ir 3,328 → 3,33 m).
 
 ### 17. Demo gilinimas (gruodžio 28 d.)
 
@@ -317,6 +328,9 @@ Dirbo pagalbinės sesijos, kiekviena tik savo demo. Skaičiavimai tikrinti atski
 - **Rūšiavimas.** Vienas arba du medikai, ataskaita instruktoriui su laiko juosta, CSV ir lapas spausdinti, kartoti bandymai lyginami. Geriausia eiga randama perrinkus visas eiles ir patikrinta 60 situacijų. Silpna: vaikščiojimas tarp sužeistųjų laiko neužima, o antras medikas šiose situacijose sutaupo tik laiką, ne gyvybes.
 - **Rankos tikslumas.** Penki pratimai (nauji „Laikymas“ ir „Taikymas“), pažangos kreivė per dienas ir savaites, CSV ir atsarginis failas. „Pakilo“ rašoma tik tada, kai skirtumas viršija įprastą svyravimą: modeliuojant klaidingai taip parašyta mažiau nei 1 % atvejų. Pataisyta: tobulai linijai buvo priskiriama iki 4,2 px paklaida. Silpna: su žmonėmis ir tikru rašikliu nebandyta, senų bandymų su naujais lyginti negalima.
 - **Karo chirurgo naktis.** Trys dideli ir trys trumpi sprendimai, pabaigoje „Kas būtų buvę kitaip“, garsas tik įjungus. Visos 64 naktys pereitos programa lietuviškai ir angliškai. Silpna: garso per kolonėles neklausyta.
+- **Kovos mediko treniruoklis.** Instruktorius gali pakeisti vertinimo skaičius ir išjungti taisykles pagal mediko atsakymus, rinkinį perkelti failu į kitą planšetę. Du režimai („Mokymasis“ ir „Patikra“), trečia situacija – žaizda dilbyje. 60 000 atsitiktinių bandymų sulyginta su atskira skaičiuokle, neatitikimų nėra. Silpna: visi skaičiai ir situacijos sugalvoti, medikas jų netikrino.
+- **Žiedas.** Užrašas lietuviškomis raidėmis tikrai įspaudžiamas STL faile, šešios akmens formos, meistro lapas lietuviškai ir angliškai. Patikrinti 132 atsitiktiniai žiedai: visi – vienas uždaras kūnas. Silpna: juvelyras nematė, nieko neatspausdinta, ilgo užrašo raidės ant siauro žiedo per mažos (rodomas įspėjimas).
+- **Šaldytuvas.** Galima įrašyti savo produktus su kiekiu ir data, 55 patiekalai vietoj 18, pirkinių lapas. 600 atsitiktinių šaldytuvų patikrinta Python programa: niekas nesunaudojama daugiau, nei yra, ir ne po galiojimo dienos. Silpna: receptai ir porcijos apytiksliai.
 
 ## Kas nepatikrinta
 

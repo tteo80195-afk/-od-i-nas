@@ -62,3 +62,11 @@ export const PRODUKTAI = {
 };
 // Spintelės prekės ant lentynos virš stalviršio
 export const spintele = () => grupe(...[[-0.62, 0xe9d9a8, 0.34], [-0.32, 0xf4efe2, 0.28], [-0.05, 0xf7f7f4, 0.2]].map(([x, sp, a]) => grupe(cilindras(0.105, 0.105, a, M(sp), [x, a / 2, 0]), cilindras(0.11, 0.11, 0.04, M(0x9a7650), [x, a + 0.02, 0]))), (() => { const b = butelis(0xd2a83c, 0xe7d9a4, 0.5); b.position.set(0.24, 0, 0); return b; })());
+// Paties įrašytas produktas: indelis su užrašu, dangtelio spalva pagal rūšį
+const DANGTIS = { mesa: 0xa8483e, zuvis: 0x3f7fae, pienas: 0x6fa3c4, kiaus: 0xd9a85c, darzove: 0x5b9a5a, vaisius: 0xc2566b, kruopos: 0xb98a4a, duona: 0x8f5c33, kita: 0x6d7a78 };
+export function savasIndas(r, pav) {
+  const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = 256; c.height = 128; q.fillStyle = '#fbfaf5'; q.fillRect(0, 0, 256, 128); q.fillStyle = '#1d2b2b'; q.textAlign = 'center'; q.textBaseline = 'middle';
+  const zod = pav.split(' '), eil = ['']; for (const z of zod) { const e = eil.at(-1); if (e && (e + ' ' + z).length > 11 && eil.length < 2) eil.push(z); else eil[eil.length - 1] = e ? e + ' ' + z : z; } let d = 52; do q.font = `640 ${d}px Commissioner, sans-serif`; while (Math.max(...eil.map(e => q.measureText(e).width)) > 236 && --d > 16); eil.forEach((e, i) => q.fillText(e, 128, 66 + (i - (eil.length - 1) / 2) * d * 1.05, 240));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const et = kunas(new THREE.PlaneGeometry(0.236, 0.118), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }), [0, 0.082, 0.0985]), g = grupe(sulieti(grupe(kunas(apvaliDeze(0.28, 0.21, 0.19, 2, 0.03), M(0xe9eeec), [0, 0.105, 0]), kunas(apvaliDeze(0.295, 0.045, 0.205, 2, 0.015), M(DANGTIS[r] ?? DANGTIS.kita), [0, 0.225, 0]))), et);
+  g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); return { g, kiek() {} };
+}

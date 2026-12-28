@@ -1,18 +1,10 @@
 // Briaunuotas akmuo: kūnas gaunamas kertant plokštumas, o šviesos kelias viduje skaičiuojamas vaizdo plokštėje.
 import * as THREE from 'three';
+import { briaunos } from './formos.js';
 
 const L = Math.PI / 180;
-function plokstumos(forma) { // [azimutas°, nuolydis°, spindulys, aukštis]: plokštuma eina per tą tašką; kampai – įprastos briaunos forma
-  const s = [], p = (az, nuol, r, y, zem) => { const a = az * L, f = nuol * L, n = new THREE.Vector3(Math.cos(a) * Math.sin(f), (zem ? -1 : 1) * Math.cos(f), Math.sin(a) * Math.sin(f)); s.push([n, n.x * Math.cos(a) * r + n.z * Math.sin(a) * r + n.y * y]); };
-  if (forma === 'kvadratinis') {
-    s.push([new THREE.Vector3(0, 1, 0), 0.27]);
-    for (let i = 0; i < 4; i++) { const a = i * 90; p(a, 90, 0.88, 0); p(a + 45, 90, 1.13, 0); p(a, 44, 0.88, 0.05); p(a, 30, 0.76, 0.17); p(a + 45, 36, 1.1, 0.05); for (const d of [-13, 13]) p(a + d, 53, 0.9, -0.05, 1); for (const d of [-27, 27]) p(a + d, 45, 0.93, -0.12, 1); }
-  } else {
-    s.push([new THREE.Vector3(0, 1, 0), 0.335]);
-    for (let i = 0; i < 16; i++) { const a = (i + 0.5) * 22.5; p(a, 90, 1, 0); p(a, 41, 1, 0.025); p(a, 42.3, 1, -0.025, 1); }
-    for (let i = 0; i < 8; i++) { p(i * 45, 34.5, 1.0, 0.03); p(i * 45 + 22.5, 21, 0.6, 0.335); p(i * 45, 40.8, 1.0, -0.03, 1); }
-  }
-  return s;
+function plokstumos(forma) { // plokštumos normalė ir atstumas nuo centro
+  return briaunos(forma).map(([az, nuol, r, y, zem]) => { if (az === 'stalas') return [new THREE.Vector3(0, 1, 0), nuol]; const a = az * L, f = nuol * L; return [new THREE.Vector3(Math.cos(a) * Math.sin(f), (zem ? -1 : 1) * Math.cos(f), Math.sin(a) * Math.sin(f)), r * Math.sin(f) + y * (zem ? -1 : 1) * Math.cos(f)]; });
 }
 export function akmensKunas(forma, [sx, sy, sz]) {
   const pl = plokstumos(forma).map(([n, d]) => { const m = new THREE.Vector3(n.x / sx, n.y / sy, n.z / sz), k = m.length(); return [m.divideScalar(k), d / k]; }), n = pl.length, vir = pl.map(() => []), kr = new THREE.Vector3(), v = new THREE.Vector3(), t = new THREE.Vector3(), eps = 1e-4 * sy;
@@ -28,7 +20,7 @@ export function akmensMedziaga() {
   const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: 'varying vec3 vP; varying vec3 vN; void main(){ vP = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `
     uniform vec4 pl[${MAKS}]; uniform int kiek; uniform vec3 kam, sugeria; uniform float ior; uniform mat3 suk; varying vec3 vP; varying vec3 vN;
     float lange(vec3 d, vec3 l, float a, float b){ return smoothstep(a, b, dot(d, normalize(l))); }
-    vec3 aplinka(vec3 o){ vec3 d = suk * o; float v = 0.10 + 0.34 * smoothstep(-0.3, 0.9, d.y); vec3 c = vec3(v * 0.97, v, v * 1.04);
+    vec3 aplinka(vec3 o){ vec3 d = suk * o; float v = 0.07 + 0.52 * smoothstep(-0.1, 0.85, d.y); vec3 c = vec3(v * 0.97, v, v * 1.04);
       c += vec3(3.6) * lange(d, vec3(0.45, 1.0, 0.35), 0.90, 0.93) + vec3(2.4, 2.5, 2.7) * lange(d, vec3(-0.9, 0.55, 0.5), 0.93, 0.95) + vec3(2.7, 2.5, 2.2) * lange(d, vec3(0.9, 0.35, -0.5), 0.945, 0.96) + vec3(2.0) * lange(d, vec3(-0.2, 0.5, -1.0), 0.95, 0.965) + vec3(1.5) * lange(d, vec3(0.1, 0.35, 1.0), 0.955, 0.97) + vec3(1.2) * lange(d, vec3(-0.35, 1.0, -0.5), 0.965, 0.975); return c; }
     void main(){
       vec3 N = normalize(vN), V = normalize(vP - kam); float R0 = pow((ior - 1.0) / (ior + 1.0), 2.0), F = R0 + (1.0 - R0) * pow(1.0 - max(0.0, -dot(N, V)), 5.0);

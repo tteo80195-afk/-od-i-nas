@@ -66,7 +66,7 @@ export function analizuoti(duom, vardas, kartoti = false) {
   }
   // Užliejimas iš lauko
   const kliutys = el.filter(e => ['langas', 'durys'].includes(e.rusis) || /^IFC(COLUMN|PLATE|MEMBER|BUILDINGELEMENTPROXY)/.test(e.tipas)).map(e => ({ id: e.id, dalys: e.dalys, v0: e.rib.min.y, v1: e.rib.max.y }));
-  const lauk = yraSienu ? laukoPaieska({ sienos: [...sienos, ...stiklai], angos: angos.map(o => { o.v0 = o.rib.min.y; o.v1 = o.rib.max.y; return o; }), barjerai: kliutys, stogai: el.filter(e => e.rusis === 'stogas').map(e => ({ id: e.id, dalys: e.dalys, v0: e.rib.min.y, v1: e.rib.max.y })), dangos: el.filter(e => e.rusis === 'perdanga' || e.rusis === 'stogas' || (e.rusis === 'kita' && /COVERING|PLATE|PROXY|CHIMNEY/.test(e.tipas)) || e.rusis === 'stiklas'), rib: { x0: nam.min.x, x1: nam.max.x, z0: nam.min.z, z1: nam.max.z } }) : null;
+  const lauk = yraSienu ? laukoPaieska({ sienos: [...sienos, ...stiklai], angos: angos.map(o => { o.v0 = o.rib.min.y; o.v1 = o.rib.max.y; return o; }), barjerai: kliutys, langai: new Set(el.filter(e => ['langas', 'durys'].includes(e.rusis)).map(e => e.id)), stogai: el.filter(e => e.rusis === 'stogas').map(e => ({ id: e.id, dalys: e.dalys, v0: e.rib.min.y, v1: e.rib.max.y })), dangos: el.filter(e => e.rusis === 'perdanga' || e.rusis === 'stogas' || (e.rusis === 'kita' && /COVERING|PLATE|PROXY|CHIMNEY/.test(e.tipas)) || e.rusis === 'stiklas'), rib: { x0: nam.min.x, x1: nam.max.x, z0: nam.min.z, z1: nam.max.z } }) : null;
   const uzdaras = !!lauk && lauk.vidus > 8;
   for (const s of [...sienos, ...stiklai]) {
     const L = s.laukas ?? { pl: 0, mi: 0 }, didz = Math.max(L.pl, L.mi), isCentro = Math.sign(taskas(s, (s.u0 + s.u1) / 2, 0, (s.d0 + s.d1) / 2).dot(s.n)) || 1;

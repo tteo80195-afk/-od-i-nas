@@ -25,7 +25,7 @@ export const pakeisti = (el, ...vaikai) => el.replaceChildren(...vaikai.flat(9).
 // Slankiklis su pavadinimu ir reikšme
 export function slankiklis(pavadinimas, { min, max, step = 1, value, rodyti = v => v, onchange }) {
   const isv = h('output', rodyti(value));
-  const ivestis = h('input', { type: 'range', min, max, step, oninput: () => { isv.textContent = rodyti(+ivestis.value); onchange(+ivestis.value); } });
+  const ivestis = h('input', { type: 'range', 'aria-label': pavadinimas, min, max, step, oninput: () => { isv.textContent = rodyti(+ivestis.value); onchange(+ivestis.value); } });
   ivestis.value = value;
   const el = h('label.laukas', h('span', pavadinimas, isv), ivestis);
   el.nustatyti = v => { ivestis.value = v; isv.textContent = rodyti(+ivestis.value); };

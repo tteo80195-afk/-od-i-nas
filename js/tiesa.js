@@ -13,8 +13,8 @@ export const TIESA = {
     sugalvota: ["Žemėlapis, sužeistieji, greičiai ir skubumo ribos.", "Siūlomas planas nebūtinai geriausias, medikai jo netikrino.", "Visi vairuotojai apie užsidariusį kelią sužino iš karto. Tikrovėje taip nebūna."],
   },
   "mediko-treniruoklis": {
-    tikra: ["Laikas, veiksmai ir klaidos užrašomi iš to, ką mokinys tikrai padarė.", "Bandymų palyginimas ir grupės suvestinė skaičiuojami iš šiame įrenginyje išsaugotų ir iš kitų įrenginių įkeltų bandymų."],
-    sugalvota: ["Kraujavimo tempas, laiko ribos ir devynios vertinimo taisyklės. Medikas jų netikrino.", "Abi situacijos, diena ir sutemos, sugalvotos demonstracijai.", "Pavyzdinė grupė suvestinėje – sugalvoti mokiniai.", "Nežinoma, ar treniruoklis ko nors išmoko: su tikrais mokiniais nebandyta."],
+    tikra: ["Laikas, veiksmai ir klaidos užrašomi iš to, ką mokinys tikrai padarė.", "Bandymų palyginimas ir grupės suvestinė skaičiuojami iš šiame įrenginyje išsaugotų ir iš kitų įrenginių įkeltų bandymų.", "Instruktoriaus pakeistos taisyklės ir ribos tikrai naudojamos scenoje, vertinime ir lape „Klausimai medikui“."],
+    sugalvota: ["Kraujavimo tempas, laikai, ribos ir visos pradinės vertinimo taisyklės. Medikas jų netikrino.", "Visos trys situacijos sugalvotos demonstracijai. Taip pat sugalvota, kad sužeistajam rankoje vėliau pablogėja.", "Pavyzdinė grupė suvestinėje – sugalvoti mokiniai.", "Nežinoma, ar treniruoklis ko nors išmoko: su tikrais mokiniais nebandyta."],
   },
   "rusiavimas": {
     tikra: ["Kiekvieno žmogaus būklė tikrai priklauso nuo tavo sprendimų ir laiko.", "Geriausia galima eiga randama perrinkus visas skubių žmonių apžiūrų ir pagalbos eiles pagal šio demo taisykles, vienam ir dviem medikams.", "Ataskaita skaičiuojama iš tikrų mokinio sprendimų. Bandymai lieka tik šiame įrenginyje."],
@@ -33,12 +33,12 @@ export const TIESA = {
     sugalvota: ["Visos kainos sugalvotos. Prie jų jau pridėta +10 %, atskiros rezervo eilutės nėra.", "Darbų sąrašas sutrumpintas: tikroje sąmatoje jų būtų daugiau."],
   },
   "ziedas": {
-    tikra: ["Atsisiunčiamas STL – vientisas uždaras kūnas milimetrais. Tai patikrinta programa penkiems žiedo pavyzdžiams.", "Dydis, tūris ir brėžinys skaičiuojami iš tavo pasirinkto žiedo."],
-    sugalvota: ["Žiedo formos nupieštos demonstracijai. Juvelyras jų nematė, nė vienas žiedas neatspausdintas ir neatlietas.", "Akmens blizgesys – vaizdo efektas, ne tikro akmens įvertinimas."],
+    tikra: ["Atsisiunčiamas STL – vientisas uždaras kūnas milimetrais su tikrai įspaustomis raidėmis. Tai patikrinta atskira programa daugiau kaip 90 atsitiktinių žiedų.", "Dydis, svoris ir meistro lapo matmenys skaičiuojami iš tavo pasirinkto žiedo."],
+    sugalvota: ["Žiedo, akmenų ir laikiklių formos nupieštos demonstracijai. Juvelyras jų nematė, nė vienas žiedas neatspausdintas ir neatlietas.", "Akmens blizgesys – vaizdo efektas, ne tikro akmens įvertinimas."],
   },
   "saldytuvas": {
-    tikra: ["Valgiaraštis tikrai sudaromas iš pažymėtų produktų, pirmiausia iš greičiausiai gendančių.", "Pirkinių sąrašas ir sunaudotas kiekis suskaičiuoti iš receptų."],
-    sugalvota: ["Produktų galiojimo dienos ir porcijos apytikslės, šaltinio jos neturi.", "Šaldytuvo turinys pradžioje sugalvotas."],
+    tikra: ["Valgiaraštis tikrai sudaromas iš šaldytuvo produktų, ir tavo įrašytų. Pirmiausia sunaudojami greičiausiai gendantys, o po galiojimo dienos nenaudojamas nė vienas.", "Pirkinių sąrašas ir sunaudotas kiekis suskaičiuoti iš receptų."],
+    sugalvota: ["Pavyzdžio galiojimo datos, 55 patiekalai ir porcijos sugalvoti apytiksliai, šaltinio jie neturi.", "Šaldytuvo turinys pradžioje sugalvotas."],
   },
   "chirurgo-naktis": {
     tikra: ["Istorijos eiga ir pabaiga tikrai priklauso nuo tavo sprendimų: trijų didelių ir trijų trumpų."],
