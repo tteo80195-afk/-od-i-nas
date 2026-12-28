@@ -69,7 +69,7 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 | 2 | Kovos mediko treniruoklis | padaryta | 08:38–08:47 |
 | 3 | Teo Shahedas | padaryta | 08:47–08:51 |
 | 4 | Sąmata iš IFC modelio | padaryta | 08:52–08:54 |
-| 5 | Rūšiavimas ir evakavimas | laukia | |
+| 5 | Rūšiavimas ir evakavimas | padaryta | 08:55–09:04 |
 | 6 | Prekybos centras | laukia | |
 | 7 | LT/EN perjungiklis visur | laukia | |
 | 8 | Kiti demo likusiu laiku | laukia | |
@@ -111,6 +111,18 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 **Silpna.** Visos kainos išgalvotos. Apvalių ir netaisyklingų langų plotas imamas kaip stačiakampio. Grindų plotas skaičiuojamas kartu su vieta po sienomis. Medžiagų iš IFC sluoksnių dar neskaitome, o CSV nebandytas tikroje „Excel“ programoje.
 
 **Toliau.** Tikros įmonės įkainiai, medžiagos iš IFC sluoksnių, XLSX ir spausdinama sąmata su įmonės duomenimis.
+
+### 5. Sužeistųjų rūšiavimas ir evakavimas
+
+**Padaryta: rūšiavimas.** Tikros žmonių figūros šešiomis pozomis (guli, sėdi, laiko ranką, stovi), medikas eina ir pritupia, laukas su palapine. Vietoj vieno žodžio „būklė“ matomi trys požymiai ir pokytis nuo praeitos apžiūros. Pabaigoje – 12 eilučių diagrama per 40 minučių: kam ir kada prastėjo, kur buvo medikas; ją galima palyginti su viena geriausių eigų. Yra „Kita situacija“ ir bandymų lentelė.
+
+**Padaryta: evakavimas.** Naujas žemėlapis su laukais, mišku, namais ir tiltais, transportas matomas iš viršaus. Paspaudus kelią jis uždaromas, maršrutai persiskaičiuoja, o nebepasiekiami žmonės iškrenta iš plano. Pridėta transporto laiko juosta ir įsiminto plano palyginimas su dabartiniu.
+
+**Patikrinta.** 390 px ir 1280 px, abu demo nuo pradžios iki rezultato, klaidų nėra. Rūšiavimo scena sumažinta nuo 875 iki 255 tūkst. trikampių (šešėliai perpiešiami tik medikui judant).
+
+**Silpna.** Požymių žodžiai, ribos ir laikai sugalvoti, medikas jų netikrino. Rūšiavimo ir evakavimo demo tarpusavyje nesujungti. Evakavimo siūlymas – paprasta paieška, ne įrodytas geriausias planas.
+
+**Toliau.** Perduoti rūšiavimo rezultatą į evakavimą, tikras žemėlapis, mediko patvirtintos taisyklės.
 
 <!-- etapas2 -->
 

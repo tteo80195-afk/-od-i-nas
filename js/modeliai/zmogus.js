@@ -42,7 +42,22 @@ const demes = (sp) => (x, y, z) => { const b = banga(x, y, z); return sp[b > 0.9
 export const POZOS = {
   stovi: { petys: [0.185, 1.43, -0.01], alkune: [0.245, 1.15, -0.03], rieszas: [0.255, 0.9, 0.05], klubas: [0.09, 0.93, 0], kelis: [0.105, 0.5, 0.015], kulksnis: [0.11, 0.1, -0.02] },
   guli: { petys: [0.185, 1.43, -0.01], alkune: [0.36, 1.21, -0.05], rieszas: [0.41, 0.97, -0.02], klubas: [0.09, 0.93, 0], kelis: [0.125, 0.5, 0.0], kulksnis: [0.15, 0.1, -0.01] },
+  sonu: { petys: [0.185, 1.43, 0.01], alkune: [0.2, 1.2, 0.17], rieszas: [0.1, 1.3, 0.36], klubas: [0.09, 0.93, 0], kelis: [0.1, 0.62, 0.29], kulksnis: [0.1, 0.31, 0.02] },
+  // Žemė: „sedi“ – y 0,81, „tupi“ – y 0,43 (figūrą reikia tiek nuleisti)
+  sedi: { petys: [0.185, 1.43, 0.0], alkune: [0.3, 1.2, 0.13], rieszas: [0.2, 1.16, 0.36], klubas: [0.09, 0.93, 0], kelis: [0.15, 1.12, 0.38], kulksnis: [0.16, 0.9, 0.68] },
+  tupi: { petys: [0.185, 1.42, 0.03], alkune: [0.25, 1.2, 0.2], rieszas: [0.12, 1.08, 0.44], klubas: [0.09, 0.93, 0], kelis: [0.18, 0.86, 0.4], kulksnis: [0.14, 0.52, 0.12] },
 };
+// Sulieja figūrą į vieną tinklą (vienas piešimo kvietimas). Lieka spalvos ir kvėpavimas, galva nebejuda.
+export function vientisas(z) {
+  const P = [], N = [], C = [], F = [], I = [], v = new THREE.Vector3(), w = new THREE.Vector3(), c = new THREE.Color(), nm = new THREE.Matrix3(); z.g.updateMatrixWorld(true); const inv = z.g.matrixWorld.clone().invert(), M = new THREE.Matrix4();
+  z.g.traverse(o => {
+    if (!o.isMesh || !o.visible) return; const g = o.geometry, p = g.getAttribute('position'), n = g.getAttribute('normal'), s = g.getAttribute('color'), f = g.morphAttributes.position?.[0], b = P.length / 3; M.multiplyMatrices(inv, o.matrixWorld); nm.getNormalMatrix(M);
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); P.push(v.x, v.y, v.z); w.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(w.x, w.y, w.z); s ? c.fromBufferAttribute(s, i) : c.copy(o.material.color); C.push(c.r, c.g, c.b); f ? F.push(f.getX(i), f.getY(i), f.getZ(i)) : F.push(0, 0, 0); }
+    if (g.index) for (const i of g.index.array) I.push(b + i); else for (let i = 0; i < p.count; i++) I.push(b + i); g.dispose(); o.material.dispose();
+  });
+  const g = new THREE.BufferGeometry(), at = a => new THREE.Float32BufferAttribute(a, 3); g.setAttribute('position', at(P)); g.setAttribute('normal', at(N)); g.setAttribute('color', at(C)); g.setIndex(I); g.morphAttributes.position = [at(F)]; g.morphTargetsRelative = true;
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; return m;
+}
 // Sukuria figūrą. Kairė ir dešinė pusės gali turėti skirtingas pozas (kaire / desine perrašo bendrą).
 export function zmogus({ poza = 'stovi', kaire = {}, desine = {}, oda = 0xd8ae8c, svarkas = [0x66745a, 0x56634b, 0x77846a], kelnes = [0x5f6c54, 0x515d47, 0x6f7c62], batai = 0x3b372f, salmas = 0x59664f, plaukai = 0x4a3728, liemene = 0x4c5944, zg = 0.013, seselis = true } = {}) {
   const K = { ...POZOS[poza], ...kaire }, D = Object.fromEntries(Object.entries({ ...POZOS[poza], ...desine }).map(([k, p]) => [k, [-p[0], p[1], p[2]]])), g = new THREE.Group(), pus = [K, D];
