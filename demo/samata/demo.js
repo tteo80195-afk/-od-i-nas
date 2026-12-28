@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { h, pakeisti, pasirinkimas, slankiklis, skaicius, eurai } from '../../js/ui.js';
 import { sukurtiPerziura, med, kunas } from '../../js/scena.js';
 import { atidaryti, gautiPavyzdi, pritaikyti, pradiniaiPar, bendra } from '../../js/ifc/modelis.js';
-import { pastatoVaizdas } from '../../js/ifc/vaizdas.js';
+import { pastatoVaizdas, STILIAI } from '../../js/ifc/vaizdas.js';
 
 // Pavyzdinės kainos be PVM: medžiaga ir darbas už vienetą
 const LYGIAI = { paprastas: ['Paprastas', 0.85], vidutinis: ['Vidutinis', 1], geresnis: ['Geresnis', 1.3] };
@@ -19,7 +19,7 @@ const DARBAI = [
 
 export default function (vieta) {
   const scena = h('div.scena'), skyd = h('div.skyd'); vieta.append(h('div.dalys', scena, skyd));
-  const P = sukurtiPerziura(scena, { kamera: [12, 8, 16], taikinys: [0, 2.5, 0], fonas: 0xe6e9e4, max: 400, min: 1 }); P.camera.far = 1500; P.saule.shadow.mapSize.set(2048, 2048);
+  const P = sukurtiPerziura(scena, { kamera: [12, 8, 16], taikinys: [0, 2.5, 0], fonas: 0xe6e9e4, max: 400, min: 1, ramus: true }); P.camera.far = 1500; P.saule.shadow.mapSize.set(2048, 2048);
   const pagr = kunas(new THREE.CircleGeometry(1, 64), med(0xd2d5c9), [0, -0.03, 0], [-Math.PI / 2, 0, 0]); pagr.castShadow = false; P.scene.add(pagr);
   const vaizdas = pastatoVaizdas(P.scene); let M, rez, gyvas = true, lygis = 'vidutinis', rezervas = 10, pvm = true, akt = null;
   const imti = new Set(DARBAI.map(d => d.id)), kainos = Object.fromEntries(DARBAI.map(d => [d.id, null])), turinys = h('div', { style: { display: 'contents' } });
@@ -39,9 +39,8 @@ export default function (vieta) {
     piesti(); rodyti();
   }
   function piesti() { // aktyvus darbas nuspalvinamas pastate
-    vaizdas.piesti(M, rez, 'visas'); const d = DARBAI.find(q => q.id === akt); if (!d) return;
-    for (const [e, tin] of vaizdas.tinklai) for (const t of tin) { if (d.el(e) && (akt !== 'grindys' || M.grindys.has(e))) t.material.color.set(d.spalva); else Object.assign(t.material, { transparent: true, opacity: 0.12, depthWrite: false }), t.castShadow = false; }
-    vaizdas.g.children.forEach(t => { if (t.userData.sluoksnis) t.visible = akt === 'fasadas'; });
+    const d = DARBAI.find(q => q.id === akt), vis = STILIAI.visas(M);
+    vaizdas.piesti(M, rez, d ? (e, dl, i) => d.el(e) && (akt !== 'grindys' || M.grindys.has(e)) ? [d.spalva, 1] : e.rusis === 'kita' || e.rusis === 'sklypas' ? null : [vis(e, dl, i)[0], 0.12] : vis, null, !d || akt === 'fasadas'); P.atnaujinti();
   }
   const sumos = h('div'), lent = h('div');
   function skaiciuoti() {
@@ -62,7 +61,7 @@ export default function (vieta) {
     skaiciuoti();
   }
   function rodyti() {
-    const failas = h('input', { type: 'file', accept: '.ifc', hidden: true, onchange: () => { const f = failas.files[0]; if (f) krauti(f.arrayBuffer().then(b => atidaryti(new Uint8Array(b), f.name))); failas.value = ''; } });
+    const failas = h('input', { type: 'file', accept: '.ifc,.ifczip', hidden: true, onchange: () => { const f = failas.files[0]; if (f) krauti(f.arrayBuffer().then(b => atidaryti(new Uint8Array(b), f.name))); failas.value = ''; } });
     const pv = h('input', { type: 'checkbox', checked: pvm, onchange: () => { pvm = pv.checked; skaiciuoti(); } }), pak = bendra.par.ilgis || bendra.par.plotis || bendra.par.aukstis || bendra.par.sluoksnis || bendra.par.angos.size;
     pakeisti(turinys, h('div', h('h2', M.vardas), h('p.pilka.maz', pak ? 'Naudojami tavo IFC skaitytuve pakeisti matmenys.' : 'Kiekiai suskaičiuoti iš pastato failo.')), sumos,
       h('div', h('h3', { style: { marginBottom: '8px' } }, 'Kainų lygis'), pasirinkimas(Object.entries(LYGIAI).map(([k, v]) => [k, v[0]]), lygis, v => { lygis = v; for (const k in kainos) kainos[k] = null; lentele(); }, 'Kainų lygis')),

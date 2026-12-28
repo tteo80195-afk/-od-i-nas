@@ -39,8 +39,8 @@ Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA param
 - Kameros: iš šono, paskos, viršaus, griovio, visas vaizdas; patempus pele kamera tampa laisva.
 - Mediko treniruoklis: visos ribos ir taisyklės sugalvotos demonstracijai; tikrą turinį turi parengti medikai.
 - IFC skaitymui naudojama web-ifc biblioteka (repozicijoje, apie 5 MB, kraunama tik atidarius šį demo), nes savo rašytas skaitytuvas tikrų failų nesuprastų.
-- Išorinės sienos atpažįstamos pagal savybę IsExternal, o jos nesant – pagal padėtį (ar už sienos yra kita siena).
-- Pastato ilgis, plotis ir aukštis keičiami „ištempiant“ per vietą, kur nėra langų ir durų; langai keičiami po vieną. Atgal į IFC failą kol kas neįrašoma, tik į CSV.
+- Išorinės sienos atpažįstamos pagal padėtį: ar sieną pasiekia lauko oras. Savybė IsExternal naudojama tik neuždaruose modeliuose, nes tikruose failuose ji dažnai netiksli.
+- Pastato ilgis, plotis ir aukštis keičiami „ištempiant“ per vietą, kur nėra langų ir durų; langai keičiami po vieną. Pakeistas pastatas išsaugomas į IFC4 ir CSV.
 - Dronų salonas: keturi modeliai, kiekvienas turi vieną veikimo animaciją; jokių matmenų ar įrangos aprašymų.
 - Rūšiavimas: laikas slenka tik nuo sprendimų (apžiūra 1 min., pagalba 2–5 min.), kad būtų galima ramiai galvoti; būklės sugalvotos.
 - Evakavimas: žemėlapis 2D (SVG), nes taip telefone aiškiau nei 3D; planą siūlo paprasta paieška, vietovė ir laikai išgalvoti.
@@ -58,6 +58,31 @@ Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA param
 - IFC: išbandyta su trimis viešais svetimais failais (vienbutis, dvibutis, klinika; į repoziciją nedėti). Vienbutyje sienos, pažymėtos vien pagal padėtį, sutapo su failo pavadinimais (8 išorinės, 5 vidinės).
 - Rūšiavimas: pabaigoje parodo, kiek daugiausia buvo galima išgelbėti ir kokia eile.
 - Telefonas horizontaliai: vaizdas ir valdymas šalia vienas kito.
+
+## Antras etapas (nuo 08:13 iki 12:45 UTC)
+
+Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno punkto – visas demo pereinamas telefono ir kompiuterio dydžiu, našumas, commit ir push.
+
+| Nr. | Punktas | Būsena | Laikas (UTC) |
+|---|---|---|---|
+| 1 | IFC skaitytuvas | padaryta | 08:13–08:37 |
+| 2 | Kovos mediko treniruoklis | laukia | |
+| 3 | Teo Shahedas | laukia | |
+| 4 | Sąmata iš IFC modelio | laukia | |
+| 5 | Rūšiavimas ir evakavimas | laukia | |
+| 6 | Prekybos centras | laukia | |
+| 7 | LT/EN perjungiklis visur | laukia | |
+| 8 | Kiti demo likusiu laiku | laukia | |
+
+### 1. IFC skaitytuvas
+
+- **Padaryta.** Skaito svetimus IFC2X, IFC2X3, IFC4 ir IFC4X3 failus (ir `.ifczip`) atskiroje gijoje, todėl puslapis nestringa, skaitymą galima nutraukti. Fasadas randamas „leidžiant lauko orą“ į pastatą, o ne vien pagal failo savybę. Atpažįstami stiklo fasadai, stogo langai, dvigubai įrašytos angos. Yra failo ataskaita (kiek faile, kiek atpažinta, kas nepavyko), vaizdas „Patikrinti“, mygtukas pataisyti klaidingai atpažintą sieną, pakeisto pastato atsisiuntimas IFC4 formatu.
+- **Patikra.** 46 vieši failai iš daugiau kaip 10 programų: lentelė `demo/ifc-skaitytuvas/PATIKRA.md`. Perskaityta 8452 iš 8507 sienų, visi langai ir durys. Fasadas atpažįstamas ne be klaidų: pagal sienų pavadinimus rasta 84 % išorinių sienų, 2 % vidinių priskirta fasadui klaidingai.
+- **Našumas.** Visas pastatas piešiamas keliais kvietimais. 57 MB mokykla (1,28 mln. trikampių) bandymų kompiuteryje atsidaro per 6,5 s, perpiešiama per 55 ms; kai niekas nejuda, nepiešiama visai.
+- **Silpna.** Lietuviškų projektų failų nebandyta. Dvigubų sienų ir spalvotų intarpų fasade dalis praleidžiama. Eksportuotame IFC sienos yra trikampių tinklas be sluoksnių.
+- **Toliau.** Išbandyti su savininko pastato failu; matmenis leisti keisti po vieną sieną.
+
+<!-- etapas2 -->
 
 ## Kas nepatikrinta
 

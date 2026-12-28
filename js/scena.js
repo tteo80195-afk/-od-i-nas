@@ -20,7 +20,7 @@ export function kokybe(renderer) {
   };
 }
 
-export function sukurtiPerziura(vieta, { kamera = [5, 4, 7], taikinys = [0, 0.8, 0], fonas = 0xdfe6e3, seseliai = true, fov = 45, min = 1.5, max = 40, lubos = 1.52 } = {}) {
+export function sukurtiPerziura(vieta, { kamera = [5, 4, 7], taikinys = [0, 0.8, 0], fonas = 0xdfe6e3, seseliai = true, fov = 45, ramus = false, min = 1.5, max = 40, lubos = 1.52 } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = seseliai;
@@ -33,6 +33,7 @@ export function sukurtiPerziura(vieta, { kamera = [5, 4, 7], taikinys = [0, 0.8,
   const valdymas = new OrbitControls(camera, renderer.domElement);
   valdymas.target.set(...taikinys);
   Object.assign(valdymas, { enableDamping: true, minDistance: min, maxDistance: max, maxPolarAngle: lubos });
+  valdymas.addEventListener('change', () => { reikia = true; });
   scene.add(new THREE.HemisphereLight(0xf4f8ff, 0xb9b8a8, 2.1));
   const saule = new THREE.DirectionalLight(0xfff4e2, 2.2);
   saule.position.set(6, 12, 7);
@@ -41,27 +42,28 @@ export function sukurtiPerziura(vieta, { kamera = [5, 4, 7], taikinys = [0, 0.8,
   saule.shadow.normalBias = 0.03;
   scene.add(saule, saule.target);
   const kadrai = new Set();
-  let plotis = 0;
+  let plotis = 0, reikia = true, praleista = false; // „ramus“ režimas: piešiama tik kai kas nors pasikeičia
   const dydis = () => {
     const w = vieta.clientWidth, a = vieta.clientHeight;
     if (!w || !a) return;
     plotis = w;
     renderer.setSize(w, a, false);
     camera.aspect = w / a;
-    camera.updateProjectionMatrix();
+    camera.updateProjectionMatrix(); reikia = true;
   };
   const stebetojas = new ResizeObserver(dydis);
   stebetojas.observe(vieta); dydis();
   const tikrinti = kokybe(renderer);
   let pries = performance.now();
   renderer.setAnimationLoop(() => {
-    const t = performance.now(), dt = Math.min((t - pries) / 1000, 0.1); tikrinti(t - pries); pries = t;
+    const t = performance.now(), dt = Math.min((t - pries) / 1000, 0.1); if (!praleista) tikrinti(t - pries); pries = t;
     for (const f of kadrai) f(dt, t / 1000);
-    valdymas.update();
+    const juda = valdymas.update(); praleista = ramus && !juda && !reikia; if (praleista) return; reikia = false;
     if (plotis) renderer.render(scene, camera);
   });
   return {
     THREE, scene, camera, renderer, valdymas, saule,
+    atnaujinti() { reikia = true; },
     kadras(f) { kadrai.add(f); return () => kadrai.delete(f); },
     seseliuPlotas(r) { Object.assign(saule.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.1, far: r * 6 + 30 }); saule.shadow.camera.updateProjectionMatrix(); },
     uzdaryti() { renderer.setAnimationLoop(null); stebetojas.disconnect(); valdymas.dispose(); isvalyti(scene); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); },

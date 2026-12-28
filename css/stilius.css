@@ -85,6 +85,7 @@ h1[tabindex]:focus{outline:none}
 .antscenos{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
 .antscenos>*{pointer-events:auto}
 .antscenos .mygt{padding:6px 12px;font-size:15px}
+@media(max-width:480px){.antscenos .mygt{padding:6px 9px}}
 .laukas{display:grid;gap:4px}
 .laukas>span{display:flex;justify-content:space-between;gap:10px;font-size:15px}
 .laukas output{font-weight:620;font-variant-numeric:tabular-nums}
@@ -104,3 +105,10 @@ th{font-weight:600;color:var(--pilka);font-size:14px}
 .rodikliai b{font-size:24px;font-weight:640;line-height:1.15;font-variant-numeric:tabular-nums}
 .rodikliai span{font-size:14px;color:var(--pilka)}
 @media(prefers-reduced-motion:no-preference){.pradzia>div,.demo,.sarasas{animation:ikilti .22s ease-out}@keyframes ikilti{from{opacity:0}}}
+.atask{border:1px solid var(--linija);border-radius:10px;padding:0 12px}
+.atask summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.atask summary::after{content:"+";margin-left:auto;font-size:20px;font-weight:400;color:var(--pilka)}
+.atask[open] summary::after{content:"–"}
+.atask[open]{padding-bottom:12px}
+.atask ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
+.atask table{margin-top:8px}

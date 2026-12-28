@@ -1,66 +1,33 @@
-// IFC failo skaitymas ir pastato logika: išorinės sienos, langai, durys, matmenų keitimas, kiekiai.
-// Naudoja web-ifc geometrijai; čia nėra piešimo, tik duomenys (metrais, y – aukštyn).
+// IFC pastato logika: išorinės sienos, langai, durys, matmenų keitimas, kiekiai.
+// Failą perskaito skaitymas.js (atskiroje gijoje); čia nėra piešimo, tik duomenys (metrais, y – aukštyn).
 import * as THREE from 'three';
+import { laukoPaieska } from './laukas.js';
 
-let api = null, W = null;
-async function paruostiApi() {
-  if (api) return api;
-  W = await import('../../lib/web-ifc/web-ifc-api.js');
-  const a = new W.IfcAPI();
-  a.SetWasmPath(new URL('../../lib/web-ifc/', import.meta.url).href, true);
-  await a.Init(undefined, true); a.SetLogLevel(4);
-  return (api = a);
-}
-const RUSYS = { IFCWALL: 'siena', IFCWALLSTANDARDCASE: 'siena', IFCWALLELEMENTEDCASE: 'siena', IFCWINDOW: 'langas', IFCWINDOWSTANDARDCASE: 'langas', IFCDOOR: 'durys', IFCDOORSTANDARDCASE: 'durys', IFCROOF: 'stogas', IFCSLAB: 'perdanga', IFCSLABSTANDARDCASE: 'perdanga' };
 const V2 = (x, y) => new THREE.Vector2(x, y);
-const sarasas = v => { const r = []; for (let i = 0; i < v.size(); i++) r.push(v.get(i)); return r; };
-
 export const bendra = { model: null, par: null }; // paskutinis atidarytas pastatas (naudoja ir sąmatos demo)
 export const pradiniaiPar = () => ({ ilgis: 0, plotis: 0, aukstis: 0, sluoksnis: 0, angos: new Map() });
 
-export async function gautiPavyzdi() {
-  const r = await fetch(new URL('../../demo/ifc-skaitytuvas/pavyzdys.ifc', import.meta.url));
+export async function gautiPavyzdi(failas = 'pavyzdys.ifc', vardas = 'Pavyzdinis namas', pranesti) {
+  const r = await fetch(new URL('../../demo/ifc-skaitytuvas/' + failas, import.meta.url));
   if (!r.ok) throw new Error('Pavyzdinis failas nerastas');
-  return atidaryti(new Uint8Array(await r.arrayBuffer()), 'Pavyzdinis namas');
+  return atidaryti(new Uint8Array(await r.arrayBuffer()), vardas, pranesti);
 }
 
-export async function atidaryti(baitai, vardas) {
-  if (!/ISO-10303-21/.test(new TextDecoder().decode(baitai.subarray(0, 400)))) throw new Error('Tai ne IFC failas. IFC failas prasideda įrašu „ISO-10303-21“.');
-  const a = await paruostiApi(), m = a.OpenModel(baitai, { COORDINATE_TO_ORIGIN: true });
-  if (m < 0) throw new Error('Failo struktūros nepavyko perskaityti.');
-  try {
-    const elementai = new Map(), v = new THREE.Vector3();
-    const tekstas = x => x == null ? null : typeof x === 'object' ? x.value : x;
-    a.StreamAllMeshes(m, tinklelis => {
-      const id = tinklelis.expressID, tipas = (a.GetNameFromTypeCode(a.GetLineType(m, id)) || '').toUpperCase();
-      if (tipas === 'IFCOPENINGELEMENT' || tipas === 'IFCSPACE') return;
-      const dalys = [], M = new THREE.Matrix4();
-      for (let i = 0; i < tinklelis.geometries.size(); i++) {
-        const p = tinklelis.geometries.get(i), g = a.GetGeometry(m, p.geometryExpressID);
-        const vv = a.GetVertexArray(g.GetVertexData(), g.GetVertexDataSize()), idx = new Uint32Array(a.GetIndexArray(g.GetIndexData(), g.GetIndexDataSize()));
-        const poz = new Float32Array(vv.length / 2); M.fromArray(p.flatTransformation);
-        for (let k = 0, q = 0; k < vv.length; k += 6, q += 3) { v.set(vv[k], vv[k + 1], vv[k + 2]).applyMatrix4(M); poz[q] = v.x; poz[q + 1] = v.y; poz[q + 2] = v.z; }
-        if (idx.length) dalys.push({ poz, idx, spalva: [p.color.x, p.color.y, p.color.z, p.color.w] });
-        g.delete?.();
-      }
-      if (dalys.length) elementai.set(id, { id, tipas, rusis: RUSYS[tipas] || 'kita', dalys });
-    });
-    const sar = [...elementai.values()];
-    if (!sar.length) throw new Error('Faile nerasta 3D geometrijos.');
-    for (const e of sar) if (e.rusis !== 'kita') { try { const l = a.GetLine(m, e.id); e.vardas = tekstas(l?.Name); if (e.rusis === 'perdanga' && tekstas(l?.PredefinedType) === 'ROOF') e.rusis = 'stogas'; } catch { /* pavadinimas nebūtinas */ } }
-    // Savybė „IsExternal“ ir angų ryšiai
-    for (const id of sarasas(a.GetLineIDsWithType(m, W.IFCRELDEFINESBYPROPERTIES))) {
-      try {
-        const r = a.GetLine(m, id), kam = [r.RelatedObjects].flat().map(o => elementai.get(o?.value)).filter(e => e?.rusis === 'siena'); if (!kam.length) continue;
-        const ps = a.GetLine(m, [r.RelatingPropertyDefinition].flat()[0].value);
-        for (const h of ps.HasProperties || []) { const s = a.GetLine(m, h.value); if (tekstas(s.Name) === 'IsExternal') { const t = tekstas(s.NominalValue); kam.forEach(e => { e.savybe = t === true || t === 'T' || t === 1 || t === '.T.'; }); } }
-      } catch { /* praleidžiam netvarkingą įrašą */ }
-    }
-    const angosSiena = new Map();
-    for (const id of sarasas(a.GetLineIDsWithType(m, W.IFCRELVOIDSELEMENT))) { const r = a.GetLine(m, id); angosSiena.set(r.RelatedOpeningElement?.value, r.RelatingBuildingElement?.value); }
-    for (const id of sarasas(a.GetLineIDsWithType(m, W.IFCRELFILLSELEMENT))) { const r = a.GetLine(m, id), e = elementai.get(r.RelatedBuildingElement?.value), s = elementai.get(angosSiena.get(r.RelatingOpeningElement?.value)); if (e && s) e.siena = s; }
-    return analizuoti(sar, vardas, a.GetModelSchema(m));
-  } finally { a.CloseModel(m); }
+let gija = null, eilesNr = 0; const laukia = new Map();
+function siustiGijai(baitai, pranesti) {
+  if (!gija) {
+    gija = new Worker(new URL('./darbininkas.js', import.meta.url), { type: 'module' });
+    gija.onmessage = ({ data: d }) => { const l = laukia.get(d.nr); if (!l) return; if (d.eiga) return l.pranesti(d.eiga, d.n); laukia.delete(d.nr); d.klaida ? l.ne(new Error(d.klaida)) : l.taip(d.r); };
+    gija.onerror = () => { gija.terminate(); gija = null; for (const l of laukia.values()) l.ne(new Error('Failas per didelis šiam įrenginiui arba sugadintas.')); laukia.clear(); };
+  }
+  return new Promise((taip, ne) => { const nr = ++eilesNr; laukia.set(nr, { taip, ne, pranesti }); gija.postMessage({ nr, baitai }, [baitai.buffer]); });
+}
+export const nutraukti = () => { gija?.terminate(); gija = null; laukia.clear(); };
+
+export async function atidaryti(baitai, vardas, pranesti = () => {}) {
+  const t0 = performance.now(), r = await siustiGijai(baitai, pranesti);
+  pranesti('Ieškoma, kurios sienos išorinės'); await new Promise(t => setTimeout(t));
+  const M = analizuoti(r, vardas); M.laikas = performance.now() - t0; return M;
 }
 
 const kiekvienaVirsune = (e, f) => { for (const d of e.dalys) for (let i = 0; i < d.poz.length; i += 3) f(d.poz, i); };
@@ -74,40 +41,94 @@ function apvalkalas(t) { // iškilasis kontūras
 }
 export const plotas = t => Math.abs(t.reduce((s, p, i) => { const q = t[(i + 1) % t.length]; return s + p.x * q.y - q.x * p.y; }, 0)) / 2;
 
-function analizuoti(el, vardas, schema) {
-  const sienos = el.filter(e => e.rusis === 'siena'), angos = el.filter(e => e.rusis === 'langas' || e.rusis === 'durys');
-  // Sienos kryptis pagal didžiausius vertikalius paviršius
-  const normale = e => { const k = new Map(); trikampiai(e, (n, pl) => { if (Math.abs(n.y) > 0.3) return; let a = Math.atan2(n.z, n.x); if (a < 0) a += Math.PI; const r = Math.round(a / Math.PI * 90) % 90, x = k.get(r) || [0, a]; x[0] += pl; k.set(r, x); }); const g = [...k.values()].sort((a, b) => b[0] - a[0])[0]; return g ? { kampas: g[1], pl: g[0] } : null; };
+const RIBA = 0.3; // kokia sienos dalis turi matyti lauką, kad ji būtų laikoma fasadu
+export function analizuoti(duom, vardas) {
+  const el = duom.el, sienos = el.filter(e => e.rusis === 'siena'), stiklai = el.filter(e => e.rusis === 'stiklas'), angos = el.filter(e => e.rusis === 'langas' || e.rusis === 'durys'), pagal = new Map(el.map(e => [e.id, e]));
+  // Vyraujanti vertikalių paviršių kryptis
+  const normale = e => { const k = new Map(); let viso = 0; trikampiai(e, (n, pl) => { if (Math.abs(n.y) > 0.3) return; viso += pl; let a = Math.atan2(n.z, n.x); if (a < 0) a += Math.PI; const r = Math.round(a / Math.PI * 90) % 90, x = k.get(r) || [0, a]; x[0] += pl; k.set(r, x); }); const g = [...k.values()].sort((a, b) => b[0] - a[0])[0]; return g ? { kampas: g[1], pl: g[0], dalis: g[0] / viso } : null; };
   // Pasukam pastatą išilgai ašių
-  const krypt = new Map(); for (const s of sienos) { s.norm = normale(s); if (s.norm) { const r = Math.round((s.norm.kampas % (Math.PI / 2)) * 180 / Math.PI) % 90, x = krypt.get(r) || [0, s.norm.kampas % (Math.PI / 2)]; x[0] += s.norm.pl; krypt.set(r, x); } }
+  const krypt = new Map(); for (const s of [...sienos, ...stiklai]) { s.norm = normale(s); if (s.norm) { const r = Math.round((s.norm.kampas % (Math.PI / 2)) * 180 / Math.PI) % 90, x = krypt.get(r) || [0, s.norm.kampas % (Math.PI / 2)]; x[0] += s.norm.pl; krypt.set(r, x); } }
   const pasuk = [...krypt.values()].sort((a, b) => b[0] - a[0])[0]?.[1] ?? 0, c = Math.cos(pasuk), sn = Math.sin(pasuk);
-  const rib = new THREE.Box3(), t = new THREE.Vector3(), nam = sienos.length ? new THREE.Box3() : rib;
-  for (const e of el) kiekvienaVirsune(e, (p, i) => { const x = p[i] * c + p[i + 2] * sn, z = -p[i] * sn + p[i + 2] * c; p[i] = x; p[i + 2] = z; rib.expandByPoint(t.set(x, p[i + 1], z)); if (e.rusis === 'siena') nam.expandByPoint(t); });
+  const rib = new THREE.Box3(), t = new THREE.Vector3(), yraSienu = sienos.length + stiklai.length > 0, nam = new THREE.Box3();
+  for (const e of el) kiekvienaVirsune(e, (p, i) => { const x = p[i] * c + p[i + 2] * sn, z = -p[i] * sn + p[i + 2] * c; p[i] = x; p[i + 2] = z; if (e.rusis === 'sklypas') return; rib.expandByPoint(t.set(x, p[i + 1], z)); if (yraSienu ? e.rusis === 'siena' || e.rusis === 'stiklas' : true) nam.expandByPoint(t); });
+  if (rib.isEmpty()) { for (const e of el) kiekvienaVirsune(e, (p, i) => rib.expandByPoint(t.fromArray(p, i))); }
+  if (nam.isEmpty()) nam.copy(rib);
   const cx = (nam.min.x + nam.max.x) / 2, cz = (nam.min.z + nam.max.z) / 2, y0 = nam.min.y;
   for (const e of el) { e.rib = new THREE.Box3(); kiekvienaVirsune(e, (p, i) => { p[i] -= cx; p[i + 1] -= y0; p[i + 2] -= cz; e.rib.expandByPoint(t.fromArray(p, i)); }); }
-  nam.translate(t.set(-cx, -y0, -cz));
+  nam.translate(t.set(-cx, -y0, -cz)); rib.translate(t);
   // Kiekvienos sienos plokštuma: u – išilgai, v – aukštyn, n – į lauką
-  for (const s of sienos) { const nn = normale(s); s.n = nn ? new THREE.Vector3(Math.cos(nn.kampas), 0, Math.sin(nn.kampas)) : new THREE.Vector3(0, 0, 1); for (const as of ['x', 'z']) if (Math.abs(s.n[as]) > 0.9999) { s.n.set(0, 0, 0)[as] = 1; } plokstuma(s); }
-  const kerta = (s, k) => { // ar spindulys nuo sienos į pusę k kliudo kitą sieną
-    let kl = 0; const vid = (s.v0 + s.v1) / 2;
-    for (const f of [0.12, 0.5, 0.88]) { const o = taskas(s, s.u0 + (s.u1 - s.u0) * f, vid, (s.d0 + s.d1) / 2);
-      if (sienos.some(q => { if (q === s || q.v0 > vid || q.v1 < vid) return false; const ar = s.n.dot(q.n) * k; if (Math.abs(ar) < 0.05) { return false; } const d = (q.n.dot(q.n) * (q.d0 + q.d1) / 2 - q.n.dot(o)) / ar; if (d < 0.05) return false; const h = o.clone().addScaledVector(s.n, k * d), u = h.dot(q.u); return u > q.u0 - 0.05 && u < q.u1 + 0.05; })) kl++; }
-    return kl >= 2;
-  };
-  for (const s of sienos) {
-    const pl = kerta(s, 1), mi = kerta(s, -1), isCentro = Math.sign(taskas(s, (s.u0 + s.u1) / 2, 0, (s.d0 + s.d1) / 2).dot(s.n)) || 1;
-    s.isorine = s.savybe ?? (!pl || !mi); s.kaip = s.savybe == null ? 'padėtis' : 'savybė';
-    const lauk = pl === mi ? isCentro : pl ? -1 : 1;
-    if (lauk < 0) { s.n.negate(); plokstuma(s); }
+  for (const s of [...sienos, ...stiklai]) {
+    const nn = normale(s); s.n = nn ? new THREE.Vector3(Math.cos(nn.kampas), 0, Math.sin(nn.kampas)) : new THREE.Vector3(0, 0, 1); for (const as of ['x', 'z']) if (Math.abs(s.n[as]) > 0.9999) s.n.set(0, 0, 0)[as] = 1; plokstuma(s);
+    s.plokscia = !!nn && nn.dalis > (s.rusis === 'stiklas' ? 0.35 : 0.5) && s.d1 - s.d0 < 1.5; Object.assign(s, { ux: s.u.x, uz: s.u.z, nx: s.n.x, nz: s.n.z, angos: [] });
+  }
+  // Užliejimas iš lauko
+  const kliutys = el.filter(e => ['langas', 'durys'].includes(e.rusis) || /^IFC(COLUMN|PLATE|MEMBER|BUILDINGELEMENTPROXY)/.test(e.tipas)).map(e => ({ id: e.id, dalys: e.dalys, v0: e.rib.min.y, v1: e.rib.max.y }));
+  const lauk = yraSienu ? laukoPaieska({ sienos: [...sienos, ...stiklai], angos: angos.map(o => { o.v0 = o.rib.min.y; o.v1 = o.rib.max.y; return o; }), barjerai: kliutys, dangos: el.filter(e => e.rusis === 'perdanga' || e.rusis === 'stogas' || (e.rusis === 'kita' && /COVERING|PLATE|PROXY|CHIMNEY/.test(e.tipas)) || e.rusis === 'stiklas'), rib: { x0: nam.min.x, x1: nam.max.x, z0: nam.min.z, z1: nam.max.z } }) : null;
+  const uzdaras = !!lauk && lauk.vidus > 8;
+  for (const s of [...sienos, ...stiklai]) {
+    const L = s.laukas ?? { pl: 0, mi: 0 }, didz = Math.max(L.pl, L.mi), isCentro = Math.sign(taskas(s, (s.u0 + s.u1) / 2, 0, (s.d0 + s.d1) / 2).dot(s.n)) || 1;
+    s.lauke = didz; s.padetis = didz >= RIBA; s.laisva = Math.min(L.pl, L.mi) > 0.6;
+    // Sprendžia padėtis pastate, nes failo savybė IsExternal dažnai netiksli; jos klausoma, kai pastatas neuždaras
+    s.isorine = uzdaras || s.savybe == null ? s.padetis : s.savybe; s.kaip = uzdaras || s.savybe == null ? 'padėtis' : 'savybė'; s.nesutampa = s.savybe != null && s.savybe !== s.isorine; s.fasadine = s.isorine;
+    if ((Math.abs(L.pl - L.mi) < 0.1 ? isCentro : L.pl > L.mi ? 1 : -1) < 0) { s.n.negate(); plokstuma(s); Object.assign(s, { ux: s.u.x, uz: s.u.z, nx: s.n.x, nz: s.n.z }); }
     s.fasadas = Math.abs(s.n.z) >= Math.abs(s.n.x) ? (s.n.z > 0 ? 'A' : 'C') : (s.n.x > 0 ? 'B' : 'D');
   }
-  for (const o of angos) {
-    if (!o.siena) { const cc = o.rib.getCenter(new THREE.Vector3()); let maz = 0.6; for (const s of sienos) { const u = cc.dot(s.u), d = Math.abs(cc.dot(s.n) - (s.d0 + s.d1) / 2); if (u > s.u0 && u < s.u1 && cc.y > s.v0 - 0.1 && cc.y < s.v1 + 0.1 && d < maz) { maz = d; o.siena = s; } } }
-    if (o.siena) { o.a = ribos(o, o.siena); (o.siena.angos ??= []).push(o); o.isorine = o.siena.isorine; }
+  // Intarpas kitos sienos angoje (pvz., spalvotas skydas prie lango): išorinis, jei priešais jį tos sienos paviršiaus nėra
+  if (uzdaras) for (const s of sienos) {
+    if (s.isorine || !s.plokscia || s.lauke > 0.05 || (s.u1 - s.u0) * (s.v1 - s.v0) > 15) continue;
+    for (const E of sienos) {
+      if (E === s || !E.isorine || !E.plokscia || Math.abs(E.n.dot(s.n)) < 0.99 || !E.rib.intersectsBox(s.rib)) continue;
+      const r = ribos(s, E), z = E.n.dot(s.n) > 0 ? [s.d0, s.d1] : [-s.d1, -s.d0]; if (r.u0 < E.u0 - 0.02 || r.u1 > E.u1 + 0.02 || r.v0 < E.v0 - 0.02 || r.v1 > E.v1 + 0.02 || z[1] < E.d0 + 0.02 || z[1] > E.d1 + 0.1) continue;
+      let atviri = 0; for (const [a, b] of [[0.5, 0.5], [0.25, 0.3], [0.75, 0.7], [0.25, 0.7], [0.75, 0.3]]) if (!dengia(E, r.u0 + (r.u1 - r.u0) * a, r.v0 + (r.v1 - r.v0) * b, z[1])) atviri++;
+      if (atviri < 4) continue;
+      if (E.n.dot(s.n) < 0) { s.n.negate(); plokstuma(s); Object.assign(s, { ux: s.u.x, uz: s.u.z, nx: s.n.x, nz: s.n.z }); }
+      s.isorine = s.padetis = s.fasadine = true; s.lauke = atviri / 5; s.fasadas = E.fasadas; s.nesutampa = s.savybe === false; break;
+    }
   }
-  for (const s of sienos) { let pl = 0; trikampiai(s, (n, p) => { if (n.dot(s.n) > 0.95) pl += p; }); s.angos ??= []; const br = plotas(s.konturas), an = s.angos.reduce((q, o) => q + (o.a.u1 - o.a.u0) * (o.a.v1 - o.a.v0), 0); s.taisoma = br > 0 && Math.abs(br - an - pl) / br < 0.1; }
-  const isor = sienos.filter(s => s.isorine);
-  return { vardas, schema, el, sienos, angos, isor, nam, rib, ...pjuviai(el, isor, angos, nam) };
+  // Kurioje sienoje yra langas ar durys
+  for (const o of angos) {
+    const h = pagal.get(o.seimininkas), cc = o.rib.getCenter(new THREE.Vector3()); o.stoge = /ROOF|SLAB/.test(o.seimTipas ?? '');
+    if (h && (h.rusis === 'siena' || h.rusis === 'stiklas')) o.siena = h;
+    const tinka = (s, D) => { const u = cc.dot(s.u), d = cc.dot(s.n); if (u < s.u0 - 0.05 || u > s.u1 + 0.05 || cc.y < s.v0 - 0.1 || cc.y > s.v1 + 0.1) return null; const [a, b] = gylis(o, s); if (a > b * 0.8 && a > 0.3) return null; // stovi skersai sienos
+       const at = d < s.d0 ? s.d0 - d : d > s.d1 ? d - s.d1 : 0; return at < D ? at : null; };
+    if (!o.siena && !o.stoge) { let maz = 0.45; for (const s of [...sienos, ...stiklai]) if (s.plokscia) { const d = tinka(s, maz); if (d != null) { maz = d; o.siena = s; o.kaipRasta = 'padėtis'; if (!d) break; } } }
+    // Kelių sluoksnių siena: anga priskiriama ir tam sluoksniui, kuris matomas iš lauko
+    o.fasSiena = o.siena?.fasadine ? o.siena : null;
+    if (!o.fasSiena && !o.stoge) { let maz = 0.7; for (const s of [...sienos, ...stiklai]) if (s.fasadine && s.plokscia && (!o.siena || Math.abs(s.n.dot(o.siena.n)) > 0.95)) { const d = tinka(s, maz); if (d != null) { maz = d; o.fasSiena = s; } } if (o.fasSiena && (o.laukas?.pl ?? 0) < 0.15 && maz > 0.3) o.fasSiena = null; }
+    o.lauke = o.laukas?.pl ?? 0; o.isorine = !o.stoge && !!(o.fasSiena || (o.siena ? o.siena.isorine : o.lauke > 0.2 || (!uzdaras && o.savybe)) || (uzdaras && o.lauke > 0.45)); delete o.pj;
+    if (o.fasSiena && o.fasSiena !== o.siena) (o.fasSiena.papAngos ??= []).push(o);
+    if (o.siena) { o.a = ribos(o, o.siena); o.siena.angos.push(o); }
+  }
+  // Ta pati anga kartais įrašyta du kartus (pvz., montavimo rėmas ir pats langas) – skaičiuojama viena
+  const tur = r => (r.max.x - r.min.x + 0.3) * (r.max.y - r.min.y) * (r.max.z - r.min.z + 0.3), pagalX = [...angos].sort((a, b) => a.rib.min.x - b.rib.min.x);
+  for (let i = 0; i < pagalX.length; i++) for (let j = i + 1; j < pagalX.length; j++) {
+    const p = pagalX[i], q = pagalX[j]; if (q.rib.min.x > p.rib.max.x + 0.3) break; if (p.dubliuota) break; if (q.dubliuota) continue;
+    const persid = as => Math.max(0, Math.min(p.rib.max[as], q.rib.max[as]) - Math.max(p.rib.min[as], q.rib.min[as]) + (as === 'y' ? 0 : 0.3)), v = persid('x') * persid('y') * persid('z');
+    if (v > 0.6 * Math.max(tur(p.rib), tur(q.rib))) { const pasl = p.isorine !== q.isorine ? (p.isorine ? q : p) : !p.siena !== !q.siena ? (p.siena ? q : p) : tur(p.rib) >= tur(q.rib) ? q : p; pasl.dubliuota = true; }
+  }
+  for (const s of sienos) {
+    let pl = 0; trikampiai(s, (n, p) => { if (n.dot(s.n) > 0.95) pl += p; }); const br = plotas(s.konturas), an = s.angos.reduce((q, o) => q + (o.a.u1 - o.a.u0) * (o.a.v1 - o.a.v0), 0);
+    s.taisoma = s.plokscia && s.konturas.length >= 3 && br > 0 && Math.abs(br - an - pl) / br < 0.1; s.ismatuotas = pl;
+    if (!s.plokscia && s.fasadine && lauk) { pl = 0; const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), N = new THREE.Vector3(); for (const d of s.dalys) for (let i = 0; i < d.idx.length; i += 3) { A.fromArray(d.poz, d.idx[i] * 3); B.fromArray(d.poz, d.idx[i + 1] * 3); C.fromArray(d.poz, d.idx[i + 2] * 3); const cn = A.clone().add(B).add(C).divideScalar(3); N.crossVectors(B.sub(A), C.sub(A)); const p = N.length() / 2; if (p < 1e-7) continue; N.normalize(); if (Math.abs(N.y) > 0.3 || !s.pj.length) continue; const pj = s.pj.reduce((x, y) => Math.abs(y.y - cn.y) < Math.abs(x.y - cn.y) ? y : x); if (lauk.arLauke(pj, cn.x, cn.z, N.x, N.z, s.id)) pl += p; } s.ismatuotas = pl; }
+    delete s.pj;
+  }
+  for (const s of stiklai) delete s.pj;
+  const spalvos = new Set(); for (const e of el) for (const d of e.dalys) spalvos.add(d.spalva.map(x => Math.round(x * 20)).join());
+  const isor = sienos.filter(s => s.isorine), suSav = sienos.filter(s => s.savybe != null);
+  const M = { vardas, schema: duom.schema, programa: duom.programa, el, sienos, stiklai, angos, isor, uzdaras, spalvota: spalvos.size > 2, nam, rib, duom, tinklelis: lauk && { c: lauk.c, pjuviai: lauk.pjuviai, vidus: lauk.vidus },
+    sutapimas: { n: suSav.length, taip: suSav.filter(s => s.savybe === s.padetis).length } };
+  return Object.assign(M, pjuviai(el, isor, angos, nam));
+}
+const gylis = (o, s) => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; kiekvienaVirsune(o, (p, i) => { const n = p[i] * s.n.x + p[i + 2] * s.n.z, u = p[i] * s.u.x + p[i + 2] * s.u.z; a = Math.min(a, n); b = Math.max(b, n); c = Math.min(c, u); d = Math.max(d, u); }); return [b - a, d - c]; }; // [storis skersai sienos, plotis išilgai]
+// Ar sienos E paviršius dengia tašką (u, v), žiūrint iš lauko
+function dengia(E, u, v, d) {
+  for (const { poz: p, idx } of E.dalys) for (let i = 0; i < idx.length; i += 3) {
+    const t = [0, 1, 2].map(k => { const j = idx[i + k] * 3; return [p[j] * E.u.x + p[j + 2] * E.u.z, p[j + 1], p[j] * E.n.x + p[j + 2] * E.n.z]; }), [A, B, C] = t; if (Math.max(A[2], B[2], C[2]) < d + 0.01) continue;
+    const det = (B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1]); if (Math.abs(det) < 1e-7) continue;
+    const a = ((u - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (v - A[1])) / det, b = ((B[0] - A[0]) * (v - A[1]) - (u - A[0]) * (B[1] - A[1])) / det;
+    if (a >= 0 && b >= 0 && a + b <= 1 && A[2] + a * (B[2] - A[2]) + b * (C[2] - A[2]) > d + 0.01) return true;
+  }
+  return false;
 }
 const taskas = (s, u, v, d) => new THREE.Vector3().addScaledVector(s.u, u).addScaledVector(s.n, d).setY(v);
 function plokstuma(s) {
@@ -125,8 +146,8 @@ function pjuviai(el, isor, angos, nam) {
     for (let i = 1; i < r.length; i++) if (r[i] - r[i - 1] > g[0] && !angoje((r[i] + r[i - 1]) / 2)) g = [r[i] - r[i - 1], (r[i] + r[i - 1]) / 2]; return { vieta: g[1], tarpas: g[0] };
   };
   const p = (a, b, f) => a + (b - a) * f;
-  let virs = 0; for (const o of angos) virs = Math.max(virs, o.rib.max.y);
-  const viso = Math.max(...isor.map(s => s.v1), 0.1), lubos = Math.max(virs, 0.1) < viso ? tarpas(1, Math.max(virs, 0.1), Math.max(virs + 0.1, Math.min(viso, virs + 0.7))) : { vieta: viso - 0.05, tarpas: 0.1 };
+  let virs = 0; for (const o of angos) if (!o.stoge) virs = Math.max(virs, o.rib.max.y);
+  const viso = isor.reduce((q, s) => Math.max(q, s.v1), 0.1), lubos = Math.max(virs, 0.1) < viso ? tarpas(1, Math.max(virs, 0.1), Math.max(virs + 0.1, Math.min(viso, virs + 0.7))) : { vieta: viso - 0.05, tarpas: 0.1 };
   return { px: tarpas(0, p(nam.min.x, nam.max.x, 0.1), p(nam.min.x, nam.max.x, 0.9)), pz: tarpas(2, p(nam.min.z, nam.max.z, 0.1), p(nam.min.z, nam.max.z, 0.9)), py: lubos };
 }
 
@@ -144,16 +165,21 @@ export function pritaikyti(M, par) {
   for (const e of M.el) {
     const poz = e.dalys.map(d => { const r = new Float32Array(d.poz.length); for (let i = 0; i < r.length; i += 3) S(v.fromArray(d.poz, i)).toArray(r, i); return r; });
     const k = par.angos.get(e.id);
-    if (k && e.siena) { const { u: U } = e.siena, d = info.get(e.id), q = d.pradzia; for (const r of poz) for (let i = 0; i < r.length; i += 3) { v.fromArray(r, i); const u = v.dot(U), nu = d.u0 + (u - q.u0) / (q.u1 - q.u0) * d.w; v.addScaledVector(U, nu - u); v.y = d.v0 + (v.y - q.v0) / (q.v1 - q.v0) * d.h; v.toArray(r, i); } }
+    if (k && e.siena && info.has(e.id)) { const { u: U } = e.siena, d = info.get(e.id), q = d.pradzia; for (const r of poz) for (let i = 0; i < r.length; i += 3) { v.fromArray(r, i); const u = v.dot(U), nu = d.u0 + (u - q.u0) / (q.u1 - q.u0) * d.w; v.addScaledVector(U, nu - u); v.y = d.v0 + (v.y - q.v0) / (q.v1 - q.v0) * d.h; v.toArray(r, i); } }
     formos.set(e, poz);
   }
-  const kiek = { fasadai: {}, vidSienos: 0, stogas: 0, perdangos: 0, langai: { n: 0, pl: 0 }, durys: { n: 0, pl: 0 }, vidDurys: { n: 0, pl: 0 } }, pasalinti = new Map();
+  const kiek = { fasadai: {}, vidSienos: 0, stogas: 0, perdangos: 0, langai: { n: 0, pl: 0 }, durys: { n: 0, pl: 0 }, vidDurys: { n: 0, pl: 0 }, stiklas: { n: 0, pl: 0 }, stogoLangai: 0 }, pasalinti = new Map();
+  const fasadas = r => (kiek.fasadai[r] ??= { sienu: 0, bruto: 0, langai: 0, durys: 0, stiklas: 0, neto: 0 });
   for (const s of M.sienos) {
     const kont = s.konturas.map(p => { const w = S(taskas(s, p.x, p.y, s.d1)); return V2(w.dot(s.u), w.y); });
-    const br = plotas(kont), an = s.angos.map(o => info.get(o.id)), anPl = an.reduce((q, a) => q + a.w * a.h, 0), d1 = S(taskas(s, s.u0, s.v0, s.d1)).dot(s.n), d0 = d1 - (s.d1 - s.d0);
-    info.set(s.id, { bruto: br, neto: br - anPl, angos: anPl, ilgis: Math.max(...kont.map(p => p.x)) - Math.min(...kont.map(p => p.x)), aukstis: Math.max(...kont.map(p => p.y)) - Math.min(...kont.map(p => p.y)), storis: s.d1 - s.d0 });
-    if (s.isorine) { const f = (kiek.fasadai[s.fasadas] ??= { sienu: 0, bruto: 0, langai: 0, durys: 0, neto: 0 }); f.sienu++; f.bruto += br; f.neto += br - anPl; s.angos.forEach((o, i) => { f[o.rusis === 'langas' ? 'langai' : 'durys'] += an[i].w * an[i].h; const q = kiek[o.rusis === 'langas' ? 'langai' : 'durys']; q.n++; q.pl += an[i].w * an[i].h; }); }
-    else { kiek.vidSienos += br - anPl; s.angos.forEach((o, i) => { if (o.rusis === 'durys') { kiek.vidDurys.n++; kiek.vidDurys.pl += an[i].w * an[i].h; } }); }
+    const br = plotas(kont), tikros = s.angos.filter(o => !o.dubliuota), an = tikros.map(o => info.get(o.id)), d1 = S(taskas(s, s.u0, s.v0, s.d1)).dot(s.n), d0 = d1 - (s.d1 - s.d0);
+    // Anga, priklausanti kitam tos pačios sienos sluoksniui, čia irgi yra skylė
+    const pap = (s.papAngos ?? []).filter(o => !o.dubliuota).map(o => { const r = ribos(o, s), x = Math.max(0, Math.min(r.u1, s.u1) - Math.max(r.u0, s.u0)), y = Math.max(0, Math.min(r.v1, s.v1) - Math.max(r.v0, s.v0)); return x * y; }).reduce((q, x) => q + x, 0);
+    const anPl = an.reduce((q, a) => q + a.w * a.h, 0) + pap, pokytis = br - plotas(s.konturas);
+    const netoV = s.plokscia && (s.taisoma || s.ismatuotas > br) ? Math.max(0, br - anPl) : Math.max(0, s.ismatuotas + pokytis), brV = s.plokscia ? br : netoV + anPl;
+    info.set(s.id, { bruto: brV, neto: netoV, angos: anPl, ilgis: s.plokscia ? Math.max(...kont.map(p => p.x)) - Math.min(...kont.map(p => p.x)) : null, aukstis: Math.max(...kont.map(p => p.y)) - Math.min(...kont.map(p => p.y)), storis: s.plokscia ? s.d1 - s.d0 : null, matoma: s.lauke });
+    if (s.isorine) { const f = fasadas(s.fasadas), k = !M.uzdaras || s.lauke > 0.8 || par.rankiniu?.has(s.id) ? 1 : s.lauke; f.sienu++; f.neto += netoV * k; f.bruto += netoV * k; } // iš dalies uždengtos sienos skaičiuojama tik matoma dalis
+    else kiek.vidSienos += netoV;
     const keista = s.angos.some(o => par.angos.has(o.id));
     const plokste = (nuo, gylis, kont) => {
       const f = new THREE.Shape(kont), ap = Math.min(...kont.map(p => p.y)), kr = Math.min(...kont.map(p => p.x)), de = Math.max(...kont.map(p => p.x)), vi = Math.max(...kont.map(p => p.y)), e = 0.005;
@@ -161,14 +187,30 @@ export function pritaikyti(M, par) {
       const g = new THREE.ExtrudeGeometry(f, { depth: gylis, bevelEnabled: false }); return g.applyMatrix4(new THREE.Matrix4().makeBasis(s.u, new THREE.Vector3(0, 1, 0), s.n).setPosition(s.n.clone().multiplyScalar(nuo)));
     };
     if (keista && s.taisoma) pasalinti.set(s, plokste(d0, d1 - d0, kont));
-    if (s.isorine && par.sluoksnis > 0 && s.taisoma) { // ties pastato kampais sluoksnis pratęsiamas, kad neliktų plyšio
+    if (s.isorine && par.sluoksnis > 0 && s.taisoma && !s.laisva) { // ties pastato kampais sluoksnis pratęsiamas, kad neliktų plyšio
       const g = par.sluoksnis / 100, dy = M.nam.getSize(v), pus = (Math.abs(s.u.x) * (dy.x + par.ilgis) + Math.abs(s.u.z) * (dy.z + par.plotis)) / 2;
       sluoksniai.push(plokste(d1 + 0.002, g, kont.map(p => pus - Math.abs(p.x) < 0.7 && s.konturas.length < 5 && s.konturas.length !== 3 ? V2(Math.sign(p.x) * (pus + g), p.y) : p)));
     }
+  }
+  for (const s of M.stiklai) { const pl = plotas(s.konturas.map(p => { const w = S(taskas(s, p.x, p.y, s.d1)); return V2(w.dot(s.u), w.y); })); info.set(s.id, { bruto: pl, neto: pl, angos: 0, ilgis: s.u1 - s.u0, aukstis: s.v1 - s.v0, storis: s.d1 - s.d0, matoma: s.lauke }); if (s.isorine) { const f = fasadas(s.fasadas); f.stiklas += pl; f.bruto += pl; kiek.stiklas.n++; kiek.stiklas.pl += pl; } }
+  for (const o of M.angos) {
+    if (o.dubliuota) continue; if (o.stoge) { if (o.rusis === 'langas') kiek.stogoLangai++; continue; }
+    let i = info.get(o.id); if (!i) { const d = o.rib.getSize(v); i = { w: Math.max(d.x, d.z), h: d.y }; info.set(o.id, i); }
+    const pl = i.w * i.h, L = o.rusis === 'langas';
+    if (o.isorine) { const q = kiek[L ? 'langai' : 'durys'], s = o.fasSiena ?? o.siena; q.n++; q.pl += pl; if (s && s.rusis !== 'stiklas') { const f = fasadas(s.fasadas); f[L ? 'langai' : 'durys'] += pl; f.bruto += pl; } }
+    else if (!L) { kiek.vidDurys.n++; kiek.vidDurys.pl += pl; }
   }
   for (const e of M.el) if (e.rusis === 'stogas' || e.rusis === 'perdanga') trikampiai(e, (n, pl) => { if (e.rusis === 'stogas' ? n.y > 0.15 : n.y > 0.95) kiek[e.rusis === 'stogas' ? 'stogas' : 'perdangos'] += pl; }, formos.get(e));
   const ma = M.nam.getSize(new THREE.Vector3());
   kiek.matmenys = { ilgis: ma.x + par.ilgis, plotis: ma.z + par.plotis, aukstis: ma.y + par.aukstis };
   kiek.fasadasNeto = Object.values(kiek.fasadai).reduce((s, f) => s + f.neto, 0); kiek.fasadasBruto = Object.values(kiek.fasadai).reduce((s, f) => s + f.bruto, 0);
   return { formos, perdarytos: pasalinti, sluoksniai, info, kiekiai: kiek };
+}
+
+// Žmogaus pataisymas: ši siena (ne) išorinė. Kartu persiskaičiuoja ir jos langai bei durys
+export function pataisytiSiena(M, id, isorine, par) {
+  const s = [...M.sienos, ...M.stiklai].find(q => q.id === id); if (!s) return;
+  s.isorine = s.fasadine = isorine; s.kaip = 'ranka'; (par.rankiniu ??= new Map()).set(id, isorine);
+  for (const o of M.angos) if (o.siena === s || o.fasSiena === s) { if (!isorine && o.fasSiena === s) o.fasSiena = null; if (isorine && !o.fasSiena) o.fasSiena = s; o.isorine = !!o.fasSiena; }
+  M.isor = M.sienos.filter(q => q.isorine);
 }
