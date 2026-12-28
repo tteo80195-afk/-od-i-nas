@@ -23,7 +23,7 @@ užeina į vidų ir ant pakylų apžiūri bei išbando produktų demo. Tai demon
 | 3 | 7 | Statyba | IFC failo skaitytuvas | `demo/ifc-skaitytuvas` | veikia | 07:42–07:47 | 5 min |
 | 4 | 1 | Gynyba | Gynybinių dronų salonas | `demo/dronu-salonas` | veikia | 07:48–07:50 | 2 min |
 | 5 | 5 | Medicina | Sužeistųjų rūšiavimas | `demo/rusiavimas` | veikia | 07:50–07:51 | 1 min |
-| 6 | 3 | Gynyba | Evakavimo planuotojas | `demo/evakavimas` | laukia | | |
+| 6 | 3 | Gynyba | Evakavimo planuotojas | `demo/evakavimas` | veikia | 07:51–07:53 | 2 min |
 | 7 | 8 | Statyba | Sąmata iš modelio | `demo/samata` | laukia | | |
 | 8 | 6 | Medicina | Rankos tikslumas | `demo/rankos-tikslumas` | laukia | | |
 | 9 | 9 | Juvelyrika | Žiedo konfigūratorius | `demo/ziedas` | laukia | | |
@@ -43,7 +43,8 @@ Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA param
 - Pastato ilgis, plotis ir aukštis keičiami „ištempiant“ per vietą, kur nėra langų ir durų; langai keičiami po vieną. Atgal į IFC failą kol kas neįrašoma, tik į CSV.
 - Dronų salonas: keturi modeliai, kiekvienas turi vieną veikimo animaciją; jokių matmenų ar įrangos aprašymų.
 - Rūšiavimas: laikas slenka tik nuo sprendimų (apžiūra 1 min., pagalba 2–5 min.), kad būtų galima ramiai galvoti; būklės sugalvotos.
+- Evakavimas: žemėlapis 2D (SVG), nes taip telefone aiškiau nei 3D; planą siūlo paprasta paieška, vietovė ir laikai išgalvoti.
 
 ## Kas toliau
 
-1. Kitas pagal eilę: Evakavimo planuotojas
+1. Kitas pagal eilę: Sąmata iš modelio
