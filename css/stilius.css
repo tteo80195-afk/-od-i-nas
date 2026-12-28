@@ -139,6 +139,7 @@ svg g.akt{filter:drop-shadow(0 0 0 #000) drop-shadow(0 1px 3px #0008)}
 .ispejimas .nuor{padding:2px 0;font-weight:600}.ispejimas span{margin-right:.5em}.ispejimas.ramus{background:#e9efec;color:var(--pilka)}
 .tiesa{border:0;border-radius:16px;padding:0;margin:auto;width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 28px);color:inherit;background:var(--lapas);box-shadow:0 18px 60px #1d2b2b55}.tiesa::backdrop{background:#1d2b2b80}
 .tiesa>div{padding:22px 22px 20px;display:grid;gap:16px}.tiesa section{border-left:5px solid var(--zalia);padding-left:14px}.tiesa section.ne{border-color:#c98a14}.tiesa ul{margin:6px 0 0;padding-left:18px;display:grid;gap:6px;line-height:1.45}.tiesa .mygt{justify-self:start}
+.moka{table-layout:fixed}.moka th,.moka td{padding:5px 0;text-align:center}.moka th:first-child,.moka td:first-child{width:64px;text-align:left}.moka .g{color:var(--zalia)}.moka .b{color:#fff;background:#a1312a;border-radius:6px}
 .brez{width:min(1080px,calc(100vw - 20px))}.brez .lapas{overflow:auto;border:1px solid var(--linija);border-radius:10px;background:#fff}.brez .lapas svg{display:block;width:100%;min-width:560px;max-height:68dvh}.brez .slenka{overflow-x:auto}
 .nuor{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 

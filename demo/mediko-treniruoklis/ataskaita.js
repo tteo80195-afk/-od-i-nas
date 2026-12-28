@@ -1,5 +1,5 @@
 // Ataskaitos dalys: laiko juosta ir kelių bandymų palyginimas (bandymai saugomi tik šiame įrenginyje).
-import { h } from '../../js/ui.js';
+import { h, skaicius } from '../../js/ui.js';
 const RAKTAS = 'zpc-mediko-bandymai';
 const RAKTAS_KODO = 'zpc-mediko-kodas', DAUG = 600; // tiek bandymų telpa: grupė ir keli mėnesiai
 let atmintis = [];
@@ -10,6 +10,18 @@ export const bandymai = kodas => visiBandymai().filter(x => (x.kodas ?? '') === 
 const irasyti = v => { atmintis = v; try { v.length ? localStorage.setItem(RAKTAS, JSON.stringify(v)) : localStorage.removeItem(RAKTAS); } catch { /* privatus langas: lieka tik atmintyje */ } };
 export const issaugotiBandyma = x => irasyti([...visiBandymai(), x].slice(-DAUG));
 export const istrintiBandymus = kodas => irasyti(kodas === undefined ? [] : visiBandymai().filter(x => (x.kodas ?? '') !== kodas));
+// Perkėlimas tarp įrenginių: bandymai išsaugomi į failą ir įkeliami kitur. Iš failo imama tik tai, kas tikrai panašu į bandymą
+const FAILO_TIPAS = 'zpc-mediko-bandymai';
+export const bandymuFailas = () => JSON.stringify({ tipas: FAILO_TIPAS, versija: 1, bandymai: visiBandymai() });
+export function ikeltiBandymus(tekstas, viso, sekundes) {
+  let f; try { f = JSON.parse(tekstas); } catch { f = null; } if (f?.tipas !== FAILO_TIPAS || !Array.isArray(f.bandymai)) return null;
+  const sk = (v, d) => typeof v === 'number' && v >= 0 && v <= d, raktas = x => `${x.kodas ?? ''}|${x.kada}`, B = visiBandymai(), yra = new Set(B.map(raktas)); let prideta = 0, buvo = 0, netiko = 0;
+  for (const x of f.bandymai.slice(0, 5000)) {
+    if (!x || !sk(x.t, sekundes) || !sk(x.kada, 4e12) || !(x.sust == null || sk(x.sust, sekundes)) || !Array.isArray(x.blogai) || !x.blogai.every(i => Number.isInteger(i) && i >= 0 && i < viso)) { netiko++; continue; }
+    const n = { kodas: sutvarkytiKoda(x.kodas), kada: x.kada, t: x.t, sust: x.sust ?? null, blogai: [...new Set(x.blogai)], ...(x.sc === 'sutemos' ? { sc: 'sutemos' } : {}) }; if (yra.has(raktas(n))) { buvo++; continue; } yra.add(raktas(n)); B.push(n); prideta++;
+  }
+  B.sort((a, b) => a.kada - b.kada); if (prideta) irasyti(B.slice(-DAUG)); return { prideta, buvo, netiko, pasalinta: Math.max(0, B.length - DAUG) };
+}
 export function paskutinisKodas(k) { try { if (k !== undefined) localStorage.setItem(RAKTAS_KODO, k); return sutvarkytiKoda(localStorage.getItem(RAKTAS_KODO)); } catch { return k ?? ''; } }
 
 const S = (z, s = {}, ...v) => { const e = document.createElementNS('http://www.w3.org/2000/svg', z); for (const [k, x] of Object.entries(s)) if (x != null) e.setAttribute(k, x); e.append(...v.filter(x => x != null)); return e; };
@@ -53,6 +65,7 @@ export function palyginimas(B, vardai, laikas, istrinti, pavyzdys = false) {
       eil('Kraujavimas sustabdytas', a.sust, z.sust, sk(a.sust, z.sust, laikas, true), laikas), eil('Klaidų', a.blogai.length, z.blogai.length, sk(a.blogai.length, z.blogai.length, String, true), String), eil('Trukmė', a.t, z.t, [sk(a.t, z.t, laikas, true)[0], 0], laikas)),
     h('div.dvi', stulp('Klaidos pagal bandymą', q => q.blogai.length, String, dK), stulp('Kada sustabdytas kraujavimas', q => q.sust, laikas, dS)),
     issp.length > 0 && h('p', h('b', 'Išmokta: '), issp.map(i => vardai[i].toLowerCase()).join('; ') + '.'), liko.length > 0 && h('p', h('b', 'Vis dar klysta: '), liko.map(i => vardai[i].toLowerCase()).join('; ') + '.'), nauj.length > 0 && h('p', h('b', 'Nauja klaida: '), nauj.map(i => vardai[i].toLowerCase()).join('; ') + '.'),
+    B.some(x => x.sc) && h('p.pilka.maz', 'Sutemose: ' + B.map((x, i) => x.sc ? `${i + 1}` : '').filter(Boolean).join(', ') + ' bandymas. Kiti – dieną.'),
     pavyzdys ? h('p.pilka.maz', 'Šis mokinys sugalvotas.') : h('p.pilka.maz', `Bandymų: ${n}. Jie saugomi tik šiame įrenginyje. `, h('button.nuor', { type: 'button', onclick: istrinti }, 'Ištrinti šio mokinio bandymus')));
 }
 
@@ -61,21 +74,24 @@ export const PAVYZDINE = [['A1', [[[0, 1, 2, 3, 4, 6, 7], 141], [[1, 4, 6, 7], 7
   .flatMap(([kodas, v]) => v.map(([blogai, sust], i) => ({ kodas, blogai, sust, t: 150 + ((kodas.charCodeAt(1) * 37 + i * 53) % 130), kada: Date.UTC(2026, 0, 5 + i * 7) })));
 
 // Grupės suvestinė instruktoriui: kiekvieno mokinio pirmas ir paskutinis bandymas, kur klysta visa grupė
-export function suvestine(B, vardai, laikas, { atidaryti, istrinti, siusti, pavyzdys }) {
+export function suvestine(B, vardai, laikas, { atidaryti, istrinti, siusti, pavyzdys, perkelti }) {
   const viso = vardai.length, gr = new Map(); for (const x of B) { const k = x.kodas ?? ''; gr.has(k) ? gr.get(k).push(x) : gr.set(k, [x]); }
   const M = [...gr].map(([kodas, v]) => ({ kodas, v, a: v[0], z: v.at(-1) })).sort((p, q) => q.z.blogai.length - p.z.blogai.length || p.kodas.localeCompare(q.kodas, 'lt', { numeric: true }));
-  if (!M.length) return h('p.pran', 'Bandymų dar nėra. Kai mokiniai pabaigs sceną, čia matysi kiekvieno pažangą.');
+  if (!M.length) return h('div', { style: { display: 'grid', gap: '14px' } }, h('p.pran', 'Bandymų dar nėra. Kai mokiniai pabaigs sceną, čia matysi kiekvieno pažangą.'), perkelti);
   const geri = M.reduce((s, m) => s + viso - m.z.blogai.length, 0) / M.length, pagerejo = M.filter(m => m.v.length > 1 && m.z.blogai.length < m.a.blogai.length).length, kart = M.filter(m => m.v.length > 1).length;
   // Mokinio kelias: tuščias skritulys – pirmas bandymas, pilnas – paskutinis
   const kelias = m => { const W = 132, x = n => 9 + (viso - n) / viso * (W - 18), p = x(m.a.blogai.length), q = x(m.z.blogai.length), svg = S('svg', { viewBox: `0 0 ${W} 24`, width: W, height: 24, role: 'img', 'aria-label': `Tinkamai: pirmą kartą ${viso - m.a.blogai.length}, dabar ${viso - m.z.blogai.length} iš ${viso}` }, S('line', { x1: 9, x2: W - 9, y1: 12, y2: 12, stroke: '#d5dedb', 'stroke-width': 2 })); if (m.v.length > 1) svg.append(S('line', { x1: p, x2: q, y1: 12, y2: 12, stroke: '#24584c', 'stroke-width': 4 }), S('circle', { cx: p, cy: 12, r: 5.5, fill: '#fff', stroke: '#24584c', 'stroke-width': 2 })); svg.append(S('circle', { cx: q, cy: 12, r: 7, fill: '#24584c', stroke: '#fff', 'stroke-width': 2 })); return svg; };
   const klaidos = vardai.map((v, i) => [v, M.filter(m => m.z.blogai.includes(i)).length]).filter(x => x[1]).sort((p, q) => q[1] - p[1]);
-  const csv = () => siusti('grupes-suvestine.csv', [['Mokinio kodas', 'Bandymas', 'Data', 'Tinkamai', 'Iš', 'Kraujavimas sustabdytas, s', 'Trukmė, s', 'Klaidos'], ...M.flatMap(m => m.v.map((x, i) => [m.kodas || '–', i + 1, new Date(x.kada).toISOString().slice(0, 10), viso - x.blogai.length, viso, x.sust == null ? '' : Math.round(x.sust), Math.round(x.t), { klaidos: x.blogai.map(k => vardai[k]) }]))]);
+  const csv = () => siusti('grupes-suvestine.csv', [['Mokinio kodas', 'Bandymas', 'Data', 'Situacija', 'Tinkamai', 'Iš', 'Kraujavimas sustabdytas, s', 'Trukmė, s', 'Klaidos'], ...M.flatMap(m => m.v.map((x, i) => [m.kodas || '–', i + 1, new Date(x.kada).toISOString().slice(0, 10), x.sc ? 'Sutemos' : 'Diena', viso - x.blogai.length, viso, x.sust == null ? '' : Math.round(x.sust), Math.round(x.t), { klaidos: x.blogai.map(k => vardai[k]) }]))]);
   return h('div', { style: { display: 'grid', gap: '14px' } },
-    h('div.rodikliai', h('div', h('b', String(M.length)), h('span', 'mokiniai')), h('div', h('b', String(B.length)), h('span', 'bandymai')), h('div', h('b', `${geri.toFixed(1).replace('.', ',')} iš ${viso}`), h('span', 'vidutiniškai tinkamai'))),
+    h('div.rodikliai', h('div', h('b', String(M.length)), h('span', 'mokiniai')), h('div', h('b', String(B.length)), h('span', 'bandymai')), h('div', h('b', `${skaicius(geri, 1)} iš ${viso}`), h('span', 'vidutiniškai tinkamai'))),
     kart > 0 && h('p', `Pakartojo: ${kart}. Iš jų klaidų sumažėjo: ${pagerejo}.`),
     h('div', h('h3', 'Mokiniai'), h('p.pilka.maz', 'Tuščias skritulys – pirmas bandymas, pilnas – paskutinis. Kuo dešiniau, tuo mažiau klaidų.'),
       h('table.grupe', h('tr', h('th', 'Kodas'), h('th', 'Pažanga'), h('th.sk', 'Tinkamai'), h('th.sk', 'Sustabdė')), M.map(m => h('tr', h('td', h('button.nuor', { type: 'button', onclick: () => atidaryti(m.kodas) }, h('b', m.kodas || 'Be kodo')), h('br'), h('span.pilka.maz', { style: { whiteSpace: 'nowrap' } }, `Bandymų: ${m.v.length}`)), h('td', kelias(m)), h('td.sk', `${viso - m.z.blogai.length} iš ${viso}`), h('td.sk', m.z.sust == null ? 'ne' : laikas(m.z.sust)))))),
+    h('details', { open: true }, h('summary', { style: { cursor: 'pointer', padding: '6px 0', fontWeight: 650 } }, 'Kas ką moka'), h('p.pilka.maz', 'Paskutinis kiekvieno bandymas. Skaičiai viršuje – taisyklės iš sąrašo apačioje.'),
+      h('table.moka', h('tr', h('th', 'Kodas'), vardai.map((v, i) => h('th', { title: v }, String(i + 1)))), M.map(m => h('tr', h('td', h('b', m.kodas || 'Be kodo')), vardai.map((v, i) => { const g = !m.z.blogai.includes(i); return h('td', { className: g ? 'g' : 'b', role: 'img', 'aria-label': g ? 'atliko' : 'neatliko' }, g ? '✓' : '✕'); })))), h('ol.maz', vardai.map(v => h('li', v)))),
     klaidos.length > 0 && h('div', h('h3', 'Ko dažniausiai neatlieka'), h('p.pilka.maz', 'Pagal paskutinį kiekvieno mokinio bandymą.'), h('table', klaidos.slice(0, 5).map(([v, n]) => h('tr', h('td', v, h('i.jst', { style: { display: 'block', marginTop: '5px' } }, h('i', { style: { display: 'block', width: n / M.length * 100 + '%', background: '#a1312a' } }))), h('td.sk', `${n} iš ${M.length}`))))),
     !pavyzdys && h('div.eile', h('button.mygt', { type: 'button', onclick: csv }, 'Atsisiųsti suvestinę (CSV)'), h('button.mygt.tekst', { type: 'button', onclick: istrinti }, 'Ištrinti visus')),
-    h('p.pilka.maz', pavyzdys ? 'Šie mokiniai sugalvoti, kad matytum, kaip atrodo suvestinė. Jie neišsaugomi.' : 'Duomenys laikomi tik šiame įrenginyje ir niekur nesiunčiami.'));
+    !pavyzdys && perkelti,
+    h('p.pilka.maz', pavyzdys ? 'Šie mokiniai sugalvoti, kad matytum, kaip atrodo suvestinė. Jie neišsaugomi.' : 'Duomenys laikomi tik šiame įrenginyje. Į kitą jie patenka tik tada, kai pats perneši failą.'));
 }

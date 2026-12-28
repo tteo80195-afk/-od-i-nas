@@ -1,11 +1,11 @@
 // Kovos mediko treniruoklis: viena 5 minučių scena. Mediko nepatikrinta – tik sąsajos ir ataskaitos idėja.
 import { kalba, t } from '../../js/kalba.js';
 import * as THREE from 'three';
-import { h, pakeisti, slankiklis, issaugotiFaila } from '../../js/ui.js';
+import { h, pakeisti, slankiklis, pasirinkimas, issaugotiFaila } from '../../js/ui.js';
 import { sukurtiPerziura, med, kunas, deze, grupe, apvaliDeze } from '../../js/scena.js';
 import { zmogus } from '../../js/modeliai/zmogus.js';
 import { dangus, zeme, zole, medziai, maisai } from '../../js/modeliai/aplinka.js';
-import { laikoJuosta, palyginimas, bandymai, visiBandymai, issaugotiBandyma, istrintiBandymus, sutvarkytiKoda, paskutinisKodas, suvestine, PAVYZDINE } from './ataskaita.js';
+import { laikoJuosta, palyginimas, bandymai, visiBandymai, issaugotiBandyma, istrintiBandymus, sutvarkytiKoda, paskutinisKodas, bandymuFailas, ikeltiBandymus, suvestine, PAVYZDINE } from './ataskaita.js';
 
 const IS_VISO = 300, REIKIA_SUKTI = 6;
 const laikas = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -17,6 +17,11 @@ const VEIKSMAI = [
 // Kur ant kojos yra diržas (v: 0 – klubas, 100 – kulkšnis): vieta, storis ir kryptis
 const KOJA = [[0.07, 0.12, 0.09, 0.1], [0.5, 0.12, 0.125, 0.077], [0.9, 0.11, 0.15, 0.07]];
 function kojoje(v) { const x = 0.06 + v / 100 * 0.82, i = x < 0.5 ? 0 : 1, [A, B] = [KOJA[i], KOJA[i + 1]], t = (x - A[0]) / (B[0] - A[0]); return { x, y: A[1] + (B[1] - A[1]) * t, z: A[2] + (B[2] - A[2]) * t, r: A[3] + (B[3] - A[3]) * t, k: Math.atan2(B[2] - A[2], B[0] - A[0]) }; }
+// Dvi situacijos toje pačioje vietoje: kita žaizda ir kita šviesa. ribos: iki kur „virš žaizdos“ ir kitos zonos (0 – klubas, 100 – kulkšnis)
+const SITUACIJOS = {
+  diena: { vardas: 'Diena, žaizda šlaunyje', zaizda: 38, pradzia: 62, ribos: [[27, 'auksciau'], [43, 'zaizda'], [60, 'kelis'], [101, 'zemiau']], tekstas: 'Kolega guli už smėlio maišų. Iš dešinės kojos stipriai bėga kraujas. Turi penkias minutes, kol atvyks evakuacija.' },
+  sutemos: { vardas: 'Sutemos, žaizda blauzdoje', zaizda: 76, pradzia: 90, ribos: [[43, 'auksciau'], [60, 'kelis'], [66, 'auksciau'], [86, 'zaizda'], [101, 'zemiau']], tekstas: 'Temsta. Kolega guli už smėlio maišų, iš dešinės blauzdos stipriai bėga kraujas. Turi penkias minutes, kol atvyks evakuacija.' },
+};
 const VAIZDAI = { visa: [0.45, 1.12, 2.02, 0.08, 0.14, -0.05], koja: [0.62, 0.86, 1.02, 0.42, 0.1, 0.1] };
 
 export default function (vieta) {
@@ -27,7 +32,8 @@ export default function (vieta) {
 
   // Vieta: laukas prie smėlio maišų, kuprinė, dėžės, medžiai tolumoje
   const nelygu = (x, z) => { const r = Math.hypot(x, z); return r < 2.4 ? 0 : Math.min(1, (r - 2.4) / 5) * (Math.sin(x * 0.42) * 0.22 + Math.cos(z * 0.36 + x * 0.2) * 0.26); };
-  scene.add(dangus(), zeme({ h: nelygu }), zole({ n: 1100, plotas: 10, h: nelygu, tuscia: (x, z) => Math.abs(x) < 1.55 && Math.abs(z - 0.05) < 0.85 || z > 1.2 && z < 3.4 && Math.abs(x - 0.4) < 0.8 }), medziai({ h: nelygu, n: 34, r1: 15, r2: 26 }));
+  const dienosD = dangus(), sutemuD = dangus({ virsus: '#1f2c42', vidurys: '#4b566b', horizontas: '#b98a68', saule: null, debesys: 14, sekla: 8 }), zibintas = new THREE.PointLight(0xffd9a0, 0, 7, 1.6); zibintas.position.set(0.7, 1.25, 0.95); scene.add(zibintas, sutemuD);
+  scene.add(dienosD, zeme({ h: nelygu }), zole({ n: 1100, plotas: 10, h: nelygu, tuscia: (x, z) => Math.abs(x) < 1.55 && Math.abs(z - 0.05) < 0.85 || z > 1.2 && z < 3.4 && Math.abs(x - 0.4) < 0.8 }), medziai({ h: nelygu, n: 34, r1: 15, r2: 26 }));
   scene.add(maisai([[-2.5, 0.2], [-2.0, -0.85], [-0.9, -1.3], [0.4, -1.35], [1.5, -1.15]], 4), maisai([[2.5, -1.6], [3.4, -1.0]], 2));
   const paklotas = kunas(apvaliDeze(2.45, 0.016, 1.12, 3, 0.008), med(0x6d7a5b, { roughness: 1 }), [0.02, 0.006, 0.03], [0, 0.04, 0]); scene.add(paklotas);
   const kup = grupe(kunas(apvaliDeze(0.46, 0.34, 0.26, 4, 0.06), 0x55654a, [0, 0.17, 0]), kunas(apvaliDeze(0.34, 0.17, 0.08, 4, 0.03), 0x4a5a41, [0, 0.14, 0.15]), kunas(apvaliDeze(0.47, 0.06, 0.27, 3, 0.025), 0x4a5a41, [0, 0.33, 0]), deze(0.03, 0.34, 0.012, 0x39452f, [-0.13, 0.17, 0.137]), deze(0.03, 0.34, 0.012, 0x39452f, [0.13, 0.17, 0.137]), kunas(new THREE.CylinderGeometry(0.052, 0.052, 0.006, 28), 0x2f7d5b, [0, 0.15, 0.192], [Math.PI / 2, 0, 0]), deze(0.056, 0.016, 0.004, 0xf6f6f0, [0, 0.15, 0.197]), deze(0.016, 0.056, 0.004, 0xf6f6f0, [0, 0.15, 0.197]));
@@ -39,10 +45,15 @@ export default function (vieta) {
   const X = Math.PI / 2, zm = zmogus({ poza: 'guli', kaire: { kelis: [0.17, 0.52, 0.17], kulksnis: [0.17, 0.17, 0] }, desine: {}, zg: 0.0145 });
   zm.g.matrixAutoUpdate = false; zm.g.matrix.makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0)).setPosition(1.0, 0.135, 0); zm.g.matrixWorldNeedsUpdate = true; scene.add(zm.g);
   scene.add(kunas(apvaliDeze(0.2, 0.05, 0.3, 4, 0.024), 0x8a8468, [-0.72, 0.035, 0]));
-  const Z = kojoje(38), zaizda = grupe(kunas(new THREE.SphereGeometry(1, 20, 12), med(0x7c211d, { roughness: 0.4 }), [0, 0, 0]), kunas(new THREE.SphereGeometry(1, 16, 10), med(0x4f1512, { roughness: 0.3 }), [0.004, 0.006, 0])); zaizda.children[0].scale.set(0.052, 0.012, 0.04); zaizda.children[1].scale.set(0.022, 0.01, 0.013); zaizda.position.set(Z.x, Z.y + Z.r * 0.86, Z.z + Z.r * 0.42); zaizda.rotation.x = 0.45; scene.add(zaizda);
+  let situacija = 'diena'; const Z = kojoje(38), zaizda = grupe(kunas(new THREE.SphereGeometry(1, 20, 12), med(0x7c211d, { roughness: 0.4 }), [0, 0, 0]), kunas(new THREE.SphereGeometry(1, 16, 10), med(0x4f1512, { roughness: 0.3 }), [0.004, 0.006, 0])); zaizda.children[0].scale.set(0.052, 0.012, 0.04); zaizda.children[1].scale.set(0.022, 0.01, 0.013); zaizda.position.set(Z.x, Z.y + Z.r * 0.86, Z.z + Z.r * 0.42); zaizda.rotation.x = 0.45; scene.add(zaizda);
   const demG = new THREE.CircleGeometry(1, 60), dp = demG.getAttribute('position'); for (let i = 1; i < dp.count; i++) { const k = 1 + Math.sin(i * 0.63) * 0.09 + Math.sin(i * 0.31 + 1) * 0.13; dp.setXY(i, dp.getX(i) * k, dp.getY(i) * k); }
   const bala = kunas(demG, med(0x701d19, { roughness: 0.22, transparent: true, opacity: 0.93 }), [Z.x + 0.03, 0.0165, Z.z + 0.17], [-X, 0, 0.4]); bala.castShadow = false; scene.add(bala);
   const tvarstis = grupe(kunas(new THREE.CylinderGeometry(1, 1, 0.1, 36, 1, true), med(0xf1ede2, { side: THREE.DoubleSide }), [0, 0, 0], [0, 0, X]), kunas(new THREE.TorusGeometry(1, 0.05, 8, 36), 0xe3dece, [0.028, 0, 0], [0, X, 0]), kunas(new THREE.TorusGeometry(1, 0.05, 8, 36), 0xe3dece, [-0.03, 0, 0], [0, X, 0])); tvarstis.children[0].scale.set(Z.r + 0.007, 1, Z.r + 0.007); tvarstis.children[1].scale.set(Z.r + 0.003, Z.r + 0.003, 0.4); tvarstis.children[2].scale.copy(tvarstis.children[1].scale); tvarstis.position.set(Z.x, Z.y, Z.z); tvarstis.rotation.y = -Z.k;
+  const dangSv = scene.children.find(x => x.isHemisphereLight);
+  function taikytiSituacija(s) {
+    situacija = s; const q = kojoje(SITUACIJOS[s].zaizda), tams = s === 'sutemos'; dienosD.visible = !tams; sutemuD.visible = tams; zibintas.intensity = tams ? 5 : 0; dangSv.intensity = tams ? 0.62 : 2.1; P.saule.intensity = tams ? 0.35 : 2.7; P.saule.color.set(tams ? 0x9db4dd : 0xfff4e2); scene.fog.color.set(tams ? 0x6f6a69 : 0xdfdfd0);
+    zaizda.position.set(q.x, q.y + q.r * 0.86, q.z + q.r * 0.42); bala.position.set(q.x + 0.03, 0.0165, q.z + 0.17); tvarstis.position.set(q.x, q.y, q.z); tvarstis.rotation.y = -q.k; tvarstis.children[0].scale.set(q.r + 0.007, 1, q.r + 0.007); for (const i of [1, 2]) tvarstis.children[i].scale.set(q.r + 0.003, q.r + 0.003, 0.4); P.atnaujinti?.();
+  }
   // Apklotas: lygus audeklas, prigulęs prie kūno
   const apG = new THREE.PlaneGeometry(1.42, 1.16, 90, 70).rotateX(-X), ap = apG.getAttribute('position'), ky = (x, z) => { const kr = x < -0.02 ? 0.32 * Math.exp(-((z / 0.27) ** 4)) : 0; const ko = Math.max((0.25 + 0.05 * Math.exp(-(((x - 0.16) / 0.12) ** 2))) * Math.exp(-(((z - 0.13) / 0.13) ** 4)), (0.25 + 0.2 * Math.exp(-(((x - 0.44) / 0.25) ** 2))) * Math.exp(-(((z + 0.17) / 0.11) ** 4))); return Math.max(kr, x > -0.12 ? ko : 0, x < 0.24 ? 0.21 * Math.exp(-(((Math.abs(z) - 0.38) / 0.13) ** 4)) : 0); };
   for (let i = 0; i < ap.count; i++) { const x = ap.getX(i) + 0.22, z = ap.getZ(i); let y = 0, n = 0; for (const dx of [-0.05, 0, 0.05]) for (const dz of [-0.04, 0, 0.04]) { y += ky(x + dx, z + dz); n++; } ap.setXYZ(i, x, 0.036 + y / n + Math.sin(x * 23 + z * 13) * 0.004 + Math.sin(z * 31 - x * 9) * 0.004, z); } apG.computeVertexNormals();
@@ -55,9 +66,9 @@ export default function (vieta) {
 
   let b, kamTikslas = null, laisvas = 0;
   function nauja() {
-    b = { t: 0, eina: false, baigta: false, atlikta: {}, ivykiai: [], srautai: [], kraujas: 0, turn: { yra: false, deda: null, vieta: 62, sukta: 0, fiksuota: false, atsileido: false }, samone: 'atsako' };
+    b = { t: 0, eina: false, baigta: false, atlikta: {}, ivykiai: [], srautai: [], kraujas: 0, turn: { yra: false, deda: null, vieta: SITUACIJOS[situacija].pradzia, sukta: 0, fiksuota: false, atsileido: false }, samone: 'atsako' };
   }
-  const zona = v => v < 27 ? 'auksciau' : v < 43 ? 'zaizda' : v < 60 ? 'kelis' : 'zemiau';
+  const zona = v => SITUACIJOS[situacija].ribos.find(r => v < r[0])[1];
   const ZONOS = { auksciau: 'virš žaizdos', zaizda: 'ant žaizdos', kelis: 'ant kelio sąnario', zemiau: 'žemiau žaizdos' };
   // Kiek stipriai bėga kraujas (0–1)
   const srautas = () => { const u = b.turn; if (!u.yra || zona(u.vieta) !== 'auksciau') return 1; const s = Math.min(1, u.sukta / REIKIA_SUKTI); return Math.max(0, 1 - s) + (u.atsileido ? 0.45 : 0); };
@@ -184,14 +195,14 @@ export default function (vieta) {
   function baigti(tekstas) {
     if (b.baigta) return; b.baigta = true; b.eina = false; b.turn.deda = null; rankenele.hidden = ratas.hidden = true; irasyti(tekstas, 'pabaiga'); vaizdas(); rodikliai(); kamTikslas = VAIZDAI.visa;
     const t = taisykles(), ger = t.filter(x => x[1]).length;
-    issaugotiBandyma({ kodas, kada: Date.now(), t: b.t, sust: b.atlikta.sustabdyta ?? null, blogai: t.map((x, i) => x[1] ? -1 : i).filter(i => i >= 0) });
+    issaugotiBandyma({ kodas, kada: Date.now(), t: b.t, sust: b.atlikta.sustabdyta ?? null, blogai: t.map((x, i) => x[1] ? -1 : i).filter(i => i >= 0), ...(situacija === 'diena' ? {} : { sc: situacija }) });
     const pastaba = h('textarea', { rows: 3, 'aria-label': 'Instruktoriaus pastaba', style: { width: '100%', font: 'inherit', padding: '8px 10px', border: '1px solid #9fb0aa', borderRadius: '8px' } });
     const juostosV = h('div'), palyg = h('div'), vardai = t.map(x => x[0]);
     const klaidos = ger === t.length ? h('p.pran', 'Klaidų pagal šio demo taisykles nerasta.') : h('table', t.filter(x => !x[1]).map(([n, , k]) => h('tr', h('td', n), h('td', { style: { color: 'var(--blogai)' } }, k))));
     const eiga = h('ol.ivykiai', b.ivykiai.map(i => h('li', { className: i.tipas === 'klaida' ? 'klaida' : '' }, h('span.sk', laikas(i.t)), h('span', i.tekstas))));
     const suv = h('div.rodikliai', h('div', h('b', `${ger} iš ${t.length}`), h('span', 'atlikta tinkamai')), h('div', h('b', b.atlikta.sustabdyta ? laikas(b.atlikta.sustabdyta) : 'ne'), h('span', 'kraujavimas sustabdytas')), h('div', h('b', laikas(b.t)), h('span', 'trukmė')));
     const rodytiPal = () => pakeisti(palyg, palyginimas(bandymai(kodas), vardai, laikas, () => { istrintiBandymus(kodas); rodytiPal(); }));
-    pakeisti(skyd, h('h2', kodas ? `Ataskaita instruktoriui: ${kodas}` : 'Ataskaita instruktoriui'), suv, h('h3', 'Laiko juosta'), juostosV, h('h3', 'Klaidos'), klaidos,
+    pakeisti(skyd, h('h2', kodas ? `Ataskaita instruktoriui: ${kodas}` : 'Ataskaita instruktoriui'), h('p.pilka', SITUACIJOS[situacija].vardas), suv, h('h3', 'Laiko juosta'), juostosV, h('h3', 'Klaidos'), klaidos,
       ger > 0 && h('details', h('summary', { style: { cursor: 'pointer', padding: '8px 0', fontWeight: 600 } }, `Atlikta tinkamai (${ger})`), h('table', t.filter(x => x[1]).map(([n]) => h('tr', h('td', n))))),
       h('h3', 'Bandymų palyginimas'), palyg, h('h3', 'Eiga'), eiga, h('label.laukas', h('span', 'Instruktoriaus pastaba'), pastaba),
       h('div.eile', h('button.mygt.pagr', { onclick: ivadas }, 'Bandyti dar kartą'), h('button.mygt', { onclick: () => grupe2() }, 'Grupės suvestinė'), h('button.mygt', { onclick: () => { const x = kalba === 'en', html = `<!doctype html><html lang="${document.documentElement.lang}"><meta charset="utf-8"><title>${skyd.querySelector('h2').textContent}</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#1d2b2b}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d5dedb;padding:6px 8px;text-align:left}.rodikliai{display:flex;gap:28px}.rodikliai div{display:grid}.rodikliai b{font-size:26px}ol.ivykiai{padding:0;list-style:none}ol.ivykiai li{display:flex;gap:12px}.klaida{color:#a1312a}.isp{background:#fbe9d3;padding:10px}button,.info{display:none}</style><p class="isp">${vieta.closest('.demo')?.querySelector('.ispejimas')?.textContent ?? 'Demonstracija, mediko nepatikrinta, nesimokykite iš jos gelbėti.'}</p>${[...skyd.children].filter(e => !e.matches('.eile,label')).map(e => { const k = e.cloneNode(true); k.querySelectorAll('details').forEach(d => { d.open = true; }); if (k.matches('details')) k.open = true; return k.outerHTML; }).join('')}<h3>${x ? 'Instructor’s note' : 'Instruktoriaus pastaba'}</h3><p>${(pastaba.value || '–').replace(/[<&]/g, c => ({ '<': '&lt;', '&': '&amp;' })[c])}</p></html>`; issaugotiFaila('mediko-ataskaita.html', html, 'text/html;charset=utf-8'); } }, 'Atsisiųsti ataskaitą')));
@@ -201,22 +212,28 @@ export default function (vieta) {
   let kodas = paskutinisKodas();
   function ivadas() {
     nauja(); vaizdas(); kamTikslas = VAIZDAI.visa; rankenele.hidden = ratas.hidden = true; const visi = visiBandymai(), kodai = [...new Set(visi.map(x => x.kodas).filter(Boolean))].slice(-8);
+    const apr = h('p', SITUACIJOS[situacija].tekstas), sit = pasirinkimas(Object.entries(SITUACIJOS).map(([k, s]) => [k, s.vardas]), situacija, s => { taikytiSituacija(s); nauja(); vaizdas(); apr.textContent = SITUACIJOS[s].tekstas; }, 'Situacija');
     const prad = h('button.mygt.pagr', { type: 'submit' }), rasyti = () => { const n = bandymai(kodas).length; prad.textContent = n ? `Pradėti ${n + 1} bandymą` : 'Pradėti sceną'; };
     const iv = h('input', { type: 'text', value: kodas, autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, placeholder: 'A1', style: { width: '120px' }, oninput: () => { const s = sutvarkytiKoda(iv.value); if (s !== iv.value) iv.value = s; kodas = s; rasyti(); } }); rasyti();
     pakeisti(skyd, h('h2', 'Scena: vienas sužeistasis lauke'),
-      h('p', 'Kolega guli už smėlio maišų. Iš dešinės kojos stipriai bėga kraujas. Turi penkias minutes, kol atvyks evakuacija.'),
+      apr,
       h('p', 'Rinkis veiksmus, o turniketą uždėk pats: patempk jį į vietą ir užsuk svirtelę. Pabaigoje gausi ataskaitą instruktoriui su laiko juosta.'),
-      h('form', { style: { display: 'grid', gap: '10px' }, onsubmit: e => { e.preventDefault(); paskutinisKodas(kodas); pradeti(); } }, h('label.laukas', h('span', 'Mokinio kodas'), iv), h('p.pilka.maz', 'Raidė ir skaičius, pavyzdžiui A1. Vardo nerašyk: kodą išduoda instruktorius. Galima ir be kodo.'),
+      h('form', { style: { display: 'grid', gap: '10px' }, onsubmit: e => { e.preventDefault(); paskutinisKodas(kodas); pradeti(); } }, h('div', h('span', { style: { display: 'block', marginBottom: '6px' } }, 'Situacija'), sit), h('label.laukas', h('span', 'Mokinio kodas'), iv), h('p.pilka.maz', 'Raidė ir skaičius, pavyzdžiui A1. Vardo nerašyk: kodą išduoda instruktorius. Galima ir be kodo.'),
         kodai.length > 1 && h('div.eile', { role: 'group', 'aria-label': 'Anksčiau naudoti kodai' }, kodai.map(k => h('button.mygt', { type: 'button', style: { minHeight: '40px', padding: '4px 12px' }, onclick: () => { iv.value = kodas = k; rasyti(); } }, k))), h('div.eile', prad, h('button.mygt', { type: 'button', onclick: () => grupe2() }, 'Grupės suvestinė'))),
       h('p.pilka.maz', 'Ribos ir taisyklės čia sugalvotos demonstracijai. Tikram mokymui jas turėtų parengti ir patvirtinti medikai.'));
   }
   // Grupės suvestinė ir vieno mokinio kelias
-  function grupe2(pavyzdys = false) {
+  function grupe2(pavyzdys = false, zinute = '') {
     nauja(); vaizdas(); rankenele.hidden = ratas.hidden = true; const B = pavyzdys ? PAVYZDINE : visiBandymai(), vardai = taisykles().map(x => x[0]); let tikrai = false;
     const siusti = (v, e) => { const sk = kalba === 'en' ? ',' : ';', c = x => x?.klaidos ? `"${x.klaidos.map(k => t(k)).join('; ')}"` : /[",;]/.test(t(String(x))) ? `"${t(String(x))}"` : t(String(x)); issaugotiFaila(v, '\ufeff' + e.map(l => l.map(c).join(sk)).join('\r\n'), 'text/csv;charset=utf-8'); };
+    const ikelti = h('input', { type: 'file', accept: '.json,application/json', multiple: true, hidden: true, onchange: async () => {
+      let p = 0, bu = 0, ne = 0, sal = 0; const blogi = []; for (const f of ikelti.files) { const r = f.size < 3e6 ? ikeltiBandymus(await f.text(), vardai.length, IS_VISO) : null; if (!r) { blogi.push(f.name); continue; } p += r.prideta; bu += r.buvo; ne += r.netiko; sal += r.pasalinta; }
+      grupe2(false, [p + bu + ne > 0 || !blogi.length ? `Pridėta bandymų: ${p}.` : '', bu && `Jau buvo: ${bu}.`, ne && `Netinkamų įrašų praleista: ${ne}.`, sal && `Seniausių bandymų netilpo: ${sal}.`, ...blogi.map(n => `Tai ne treniruoklio bandymų failas: ${n}`)].filter(Boolean));
+    } });
+    const perkelti = h('div', h('h3', 'Keli įrenginiai'), h('p.pilka.maz', 'Jei mokiniai naudoja kelis telefonus, kiekviename išsaugok bandymų failą ir visus įkelk čia. Tas pats bandymas du kartus neįrašomas.'), h('div.eile', h('button.mygt', { type: 'button', onclick: () => ikelti.click() }, 'Įkelti bandymų failus'), B.length > 0 && h('button.mygt', { type: 'button', onclick: () => issaugotiFaila('treniruoklio-bandymai.json', bandymuFailas(), 'application/json') }, 'Išsaugoti bandymų failą'), ikelti));
     const mokinys = k => { pakeisti(skyd, h('div.eile', h('button.mygt', { onclick: () => grupe2(pavyzdys) }, 'Atgal į grupę')), h('h2', k ? `Mokinys ${k}` : 'Bandymai be kodo'), B.filter(x => (x.kodas ?? '') === k).length === 1 ? h('p.pran', 'Šis mokinys bandė vieną kartą. Pažanga matysis po antro bandymo.') : palyginimas(B.filter(x => (x.kodas ?? '') === k), vardai, laikas, () => { if (pavyzdys) return; istrintiBandymus(k); grupe2(); }, pavyzdys)); skyd.scrollTop = 0; };
-    pakeisti(skyd, h('div.eile', h('button.mygt', { onclick: ivadas }, 'Atgal į sceną'), h('button.mygt', { 'aria-pressed': pavyzdys, onclick: () => grupe2(!pavyzdys) }, 'Pavyzdinė grupė')), h('h2', pavyzdys ? 'Pavyzdinės grupės suvestinė' : 'Grupės suvestinė'),
-      suvestine(B, vardai, laikas, { pavyzdys, atidaryti: mokinys, siusti, istrinti: e => { if (!tikrai) { tikrai = true; e.target.textContent = 'Tikrai ištrinti visus bandymus?'; return; } istrintiBandymus(); grupe2(); } })); skyd.scrollTop = 0;
+    pakeisti(skyd, h('div.eile', h('button.mygt', { onclick: ivadas }, 'Atgal į sceną'), h('button.mygt', { 'aria-pressed': pavyzdys, onclick: () => grupe2(!pavyzdys) }, 'Pavyzdinė grupė')), h('h2', pavyzdys ? 'Pavyzdinės grupės suvestinė' : 'Grupės suvestinė'), zinute && h('div.pran', { role: 'status' }, zinute.map(z => h('p', { style: { margin: 0, overflowWrap: 'anywhere' } }, z))),
+      suvestine(B, vardai, laikas, { pavyzdys, perkelti, atidaryti: mokinys, siusti, istrinti: e => { if (!tikrai) { tikrai = true; e.target.textContent = 'Tikrai ištrinti visus bandymus?'; return; } istrintiBandymus(); grupe2(); } })); skyd.scrollTop = 0;
   }
   function pradeti() {
     b.eina = true; irasyti('Scenos pradžia', 'pradzia');
