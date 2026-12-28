@@ -94,16 +94,17 @@ Viename faile (ys_Ifc4_Revit_ARC.ifc) po pataisos atsirado viena nauja klaida: 2
 
 ### Ar padeda žmogaus peržiūra
 
-Skaitytuvas gali po vieną parodyti sienas, kurių padėtis nesutampa su failo savybe „IsExternal“, pradėdamas nuo didžiausių. Išmatuota, kiek klaidų (pagal pavadinimus) taip pagautų žmogus:
+Skaitytuvas gali po vieną parodyti abejotinas sienas. Išmatuota, kuris požymis iš tikrųjų padeda rasti klaidas (14 failų, 104 klaidos pagal pavadinimus, 1030 m²):
 
-| Failas | Sienų, iš viso | Klaidų | Nesutampančių sienų | Klaidų tarp 10 / 20 / 40 didžiausių |
-|---|---|---|---|---|
-| dental_clinic.ifc | 1080 | 9 (201 m²) | 9 | 9 / 9 / 9 |
-| os_Jesse.1.ifc | 160 | 15 (343 m²) | 15 | 10 / 15 / 15 |
-| ISSUE_068_ARK_NUS_skolebygg.ifc | 1057 | 35 (347 m²) | 168 | 1 / 2 / 6 |
-| schependomlaan.ifc | 883 | 44 (137 m²) | 191 | 0 / 2 / 3 |
+| Požymis | Pažymėta sienų | Iš jų klaidos | Kokia dalis pažymėtų – klaidos |
+|---|---|---|---|
+| Tokios pat sudėties sienos beveik visos yra kitoje pusėje | 111 | 58 (576 m²) | 52 % |
+| Padėtis nesutampa su failo savybe „IsExternal“ | 895 | 82 (874 m²) | 9 % |
+| Siena iš lauko matoma tik iš dalies | – | 4 | atmesta |
 
-Taigi dviejuose failuose peržiūrėjus kelias sienas pataisoma viskas, o kituose dviejuose nauda maža: ten pati savybė netiksli, todėl nesutampančių sienų per daug. Failuose be šios savybės peržiūros nėra. Bandyta ir kita idėja – rodyti tik iš dalies iš lauko matomas sienas. Ji atmesta: tarp jų buvo 4 iš 104 klaidų.
+Todėl peržiūra pirma rodo sienas su kitokia sudėtimi, o tada – nesutampančias su savybe, abiem atvejais nuo didžiausių. Faile dental_clinic pirmos 9 sienos yra visos 9 klaidos, os_Jesse.1 – 12 iš 15. ISSUE_068_ARK_NUS_skolebygg ir schependomlaan failuose taip pagaunama tik dalis: 7 iš 35 ir 29 iš 44.
+
+Skaičius reikia vertinti atsargiai: tiesa čia laikomi sienų pavadinimai, o pavadinimas ir sudėtis dažnai kyla iš to paties sienos tipo. Failuose be sudėties ir be „IsExternal“ peržiūros nėra.
 
 ## Sklypo sienos
 

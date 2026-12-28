@@ -3,6 +3,13 @@ const mm = x => Math.round(x * 1e4) / 10;
 export const sudetiesRaktas = q => q ? q.map(s => `${s[0] ?? ''}|${s[1] == null ? '' : mm(s[1])}`).join('§') : '';
 export const bendrasStoris = q => q?.length && q.every(s => s[1] != null) ? q.reduce((v, s) => v + s[1], 0) : null;
 
+// Siena įtartina, jei beveik visos tokios pat sudėties sienos yra kitoje pusėje (pvz., gipso pertvara, patekusi į fasadą)
+export function zymetiPagalSudeti(sienos) {
+  const K = new Map(), pl = s => (s.u1 - s.u0) * (s.v1 - s.v0), su = sienos.filter(s => s.medziagos);
+  for (const s of su) { const k = sudetiesRaktas(s.medziagos), x = K.get(k) ?? { true: [0, 0], false: [0, 0] }, q = x[!!s.isorine]; q[0] += pl(s); q[1]++; K.set(k, x); }
+  for (const s of su) { const x = K.get(sudetiesRaktas(s.medziagos)), sava = x[!!s.isorine], kita = x[!s.isorine]; s.kitokia = kita[0] > 3 * sava[0] && kita[1] >= 3 * sava[1]; }
+}
+
 // Vienodos sudėties išorinės sienos sudedamos į vieną eilutę. Eilutės be sluoksnių lieka gale – „faile neįrašyta“.
 export function sienuSudetis(M, rez) {
   const g = new Map(); for (const s of M.isor) {

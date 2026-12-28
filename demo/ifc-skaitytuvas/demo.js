@@ -12,6 +12,7 @@ import { t as versti, kalba } from '../../js/kalba.js';
 // CSV: lietuviškai – kabliataškis ir kablelis skaičiuose, angliškai – kablelis ir taškas
 const EN = kalba === 'en', SK = EN ? ',' : ';';
 
+const abejotina = s => s.nesutampa || s.kitokia;
 const m = v => skaicius(v, 2) + ' m', m2 = v => skaicius(v, 1) + ' m²';
 const FAS = { A: 'priekis', B: 'dešinė', C: 'galas', D: 'kairė' };
 
@@ -53,10 +54,10 @@ export default function (vieta) {
     const d = M.nam.getSize(new THREE.Vector3()), r = Math.max(d.x, d.z, d.y, 1);
     pagr.scale.setScalar(r * 2.2); P.seseliuPlotas(r * 1.3); P.saule.position.set(r * 0.7, r * 1.6, r * 1.1); P.saule.shadow.normalBias = r * 0.007; 
     const k = P.camera.aspect < 1.15 ? 1.75 : 1.2; if (kamera) { P.camera.position.set(r * 0.72 * k, r * 0.55 * k, r * 0.98 * k); P.valdymas.target.set(0, d.y * 0.3, 0); } P.valdymas.maxDistance = r * 6;
-    patMyg.hidden = !M.sienos.some(s => s.nesutampa); if (patMyg.hidden && rezimas === 'patikra') { rezimas = 'atpazinta'; rezMyg.nustatyti(rezimas); }
+    patMyg.hidden = !M.sienos.some(abejotina); if (patMyg.hidden && rezimas === 'patikra') { rezimas = 'atpazinta'; rezMyg.nustatyti(rezimas); }
     M.pradzia ??= { k: pritaikyti(M, pradiniaiPar()).kiekiai, isor: M.isor.length, n: M.angos.length }; // kiekiai tokie, kokie buvo faile
     const sl = (vardas, raktas, pj, max) => pj.tarpas < 0.05 ? h('p.pilka.maz', `${vardas}: ${m(kaMatm[raktas])}. Keisti negalima, nes nėra vietos be langų ir durų, kur pastatą būtų galima ištempti.`) : slankiklis(vardas, { min: -Math.max(0, Math.floor(Math.min(pj.tarpas - 0.1, 3) * 10) / 10), max, step: 0.1, value: par[raktas], rodyti: v => m(kaMatm[raktas] + v), onchange: v => { par[raktas] = v; keista(true); } });
-    const nes = M.sienos.filter(s => s.nesutampa).length, perzM = h('div', nes > 0 && !eile && h('button.mygt', { type: 'button', onclick: pradetiEile }, `Peržiūrėti abejotinas sienas (${nes})`));
+    const nes = M.sienos.filter(abejotina).length, perzM = h('div', nes > 0 && !eile && h('button.mygt', { type: 'button', onclick: pradetiEile }, `Peržiūrėti abejotinas sienas (${nes})`));
     const kaMatm = { ilgis: d.x, plotis: d.z, aukstis: d.y };
     pakeisti(turinys, h('h2', { style: { overflowWrap: 'anywhere' } }, M.vardas), rodikliai,
       h('p.pilka.maz', !M.isor.length ? 'Išorinių sienų neatpažinta. Matmenų keisti nepavyks, bet pastatą galima apžiūrėti.' : M.uzdaras ? 'Išorinė siena – ta, kurią pasiekia lauko oras. Jei programa suklydo, paspausk sieną ir pataisyk.' : 'Pastato kontūras neuždaras, todėl remtasi failo savybe „IsExternal“, o kur jos nėra – padėtimi.'),
@@ -107,15 +108,15 @@ export default function (vieta) {
   function rodytiAuksta(a) { aukst = a; sud = null; paz = null; piesti(); skaiciuoti(); rodytiPasirinkta(); }
   const pranesti2 = t => { paaisk.hidden = !t; paaisk.textContent = t ?? ''; };
   function perziureti(o) { paz = o; rez = pritaikyti(M, par); piesti(); skaiciuoti(); rodytiPasirinkta(); }
-  // Abejotinos sienos (padėtis nesutampa su failo savybe) viena po kitos, nuo didžiausio ploto
-  function pradetiEile() { aukst = sud = null; const pl = s => (s.u1 - s.u0) * (s.v1 - s.v0); eile = { s: M.sienos.filter(s => s.nesutampa).sort((a, b) => pl(b) - pl(a)), i: 0, matyta: new Set(), pradzia: rez.kiekiai.fasadasNeto }; rezimas = 'patikra'; rezMyg.nustatyti(rezimas); rodyti(false); eiti(0); }
+  // Abejotinos sienos viena po kitos: pirma tos, kurių sudėtis kaip kitos pusės sienų (čia klaidų daugiausia), tada nesutampančios su failo savybe; abiem atvejais nuo didžiausio ploto
+  function pradetiEile() { aukst = sud = null; const pl = s => (s.u1 - s.u0) * (s.v1 - s.v0); eile = { s: M.sienos.filter(abejotina).sort((a, b) => !!b.kitokia - !!a.kitokia || pl(b) - pl(a)), i: 0, matyta: new Set(), pradzia: rez.kiekiai.fasadasNeto }; rezimas = 'patikra'; rezMyg.nustatyti(rezimas); rodyti(false); eiti(0); }
   function eiti(i) {
     const s = eile.s[i]; eile.i = i; eile.matyta.add(s.id); paz = s; const rib = new THREE.Box3(), v = new THREE.Vector3(); for (const p of rez.formos.get(s)) for (let j = 0; j < p.length; j += 3) rib.expandByPoint(v.fromArray(p, j));
     const c = rib.getCenter(new THREE.Vector3()), d = Math.max(7, (s.u1 - s.u0) * 1.25, (s.v1 - s.v0) * 2) * (P.camera.aspect < 1.15 ? 1.35 : 1); P.valdymas.target.copy(c); P.camera.position.copy(c).addScaledVector(s.n, d).addScaledVector(s.u, d * 0.35); P.camera.position.y += d * 0.45; piesti(); rodytiPasirinkta();
   }
   function baigtiEile() { const n = eile.matyta.size, viso = eile.s.length, buvo = eile.pradzia; eile = null; paz = null; rezimas = 'atpazinta'; rezMyg.nustatyti(rezimas); rodyti(); pranesti2(`Peržiūrėta sienų: ${n} iš ${viso}. Fasadas be angų: ${m2(buvo)} → ${m2(rez.kiekiai.fasadasNeto)}.`); }
   const keistiB = () => h('button.mygt', { type: 'button', onclick: () => { pataisytiSiena(M, paz.id, !paz.isorine, par); const p = paz; rodyti(false); paz = p; keista(); rodytiPasirinkta(); } }, paz.isorine ? 'Tai ne išorinė siena' : 'Tai išorinė siena');
-  const eilesJuosta = () => eile && h('div', { style: { display: 'grid', gap: '8px', borderBottom: '1px solid var(--linija)', paddingBottom: '10px' } }, h('p', h('b', `Abejotina siena ${eile.i + 1} iš ${eile.s.length}`), h('br'), h('span.pilka.maz', 'Faile parašyta viena, o padėtis pastate rodo kita. Apžiūrėk ir nuspręsk.')), paz && h('div.eile', keistiB(), h('span.maz', paz.isorine ? 'Dabar: fasade' : 'Dabar: ne fasade')), h('div.eile', h('button.mygt', { type: 'button', disabled: eile.i === 0, onclick: () => eiti(eile.i - 1) }, 'Ankstesnė'), h('button.mygt.pagr', { type: 'button', disabled: eile.i === eile.s.length - 1, onclick: () => eiti(eile.i + 1) }, 'Kita siena'), h('button.mygt.tekst', { type: 'button', onclick: baigtiEile }, 'Baigti peržiūrą')));
+  const eilesJuosta = () => eile && h('div', { style: { display: 'grid', gap: '8px', borderBottom: '1px solid var(--linija)', paddingBottom: '10px' } }, h('p', h('b', `Abejotina siena ${eile.i + 1} iš ${eile.s.length}`), h('br'), h('span.pilka.maz', (paz?.kitokia ? (paz.padetis ? 'Tokios pat sudėties sienos beveik visos yra viduje.' : 'Tokios pat sudėties sienos beveik visos yra išorėje.') : 'Faile parašyta viena, o padėtis pastate rodo kita.'), ' ', 'Apžiūrėk ir nuspręsk.')), paz && h('div.eile', keistiB(), h('span.maz', paz.isorine ? 'Dabar: fasade' : 'Dabar: ne fasade')), h('div.eile', h('button.mygt', { type: 'button', disabled: eile.i === 0, onclick: () => eiti(eile.i - 1) }, 'Ankstesnė'), h('button.mygt.pagr', { type: 'button', disabled: eile.i === eile.s.length - 1, onclick: () => eiti(eile.i + 1) }, 'Kita siena'), h('button.mygt.tekst', { type: 'button', onclick: baigtiEile }, 'Baigti peržiūrą')));
   // Pasirinkto elemento skydelis
   function rodytiPasirinkta() {
     pranesti2('');

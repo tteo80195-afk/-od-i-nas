@@ -708,7 +708,10 @@ Durys pašalintos, siena užmūryta. Grąžinti galima mygtuku „Atstatyti matm
 Angos užlipa viena ant kitos arba išlenda iš sienos. Sumažink ar pastumk, kad plotai būtų teisingi. => Openings overlap or extend beyond the wall. Make them smaller or move them so that the areas are correct.
 Peržiūrėti abejotinas sienas ({}) => Review doubtful walls ({})
 Abejotina siena {} iš {} => Doubtful wall {} of {}
-Faile parašyta viena, o padėtis pastate rodo kita. Apžiūrėk ir nuspręsk. => The file says one thing and the position in the building another. Take a look and decide.
+Faile parašyta viena, o padėtis pastate rodo kita. => The file says one thing and the position in the building another.
+Tokios pat sudėties sienos beveik visos yra viduje. => Almost all walls with the same build-up are inside.
+Tokios pat sudėties sienos beveik visos yra išorėje. => Almost all walls with the same build-up are external.
+Apžiūrėk ir nuspręsk. => Take a look and decide.
 Dabar: fasade => Now: in the façade
 Dabar: ne fasade => Now: not in the façade
 Ankstesnė => Previous

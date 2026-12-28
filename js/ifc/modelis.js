@@ -1,6 +1,7 @@
 // IFC pastato logika: išorinės sienos, langai, durys, matmenų keitimas, kiekiai.
 // Failą perskaito skaitymas.js (atskiroje gijoje); čia nėra piešimo, tik duomenys (metrais, y – aukštyn).
 import * as THREE from 'three';
+import { zymetiPagalSudeti } from './sudetis.js';
 import { laukoPaieska } from './laukas.js';
 
 const V2 = (x, y) => new THREE.Vector2(x, y);
@@ -146,7 +147,7 @@ export function analizuoti(duom, vardas, kartoti = false) {
   const auksto = [...sienos, ...stiklai, ...angos], aukstai = duom.aukstai.map(a => { const v = auksto.filter(s => s.aukstas === a.id), w = v.some(s => s.rusis === 'siena') ? v.filter(s => s.rusis === 'siena') : v; return { id: a.id, vardas: a.vardas || 'Aukštas be pavadinimo', irasytas: +a.lygis || 0, lygis: Math.min(...w.map(s => s.rib.min.y)), sienu: v.length }; }).filter(a => a.sienu).sort((p, q) => p.irasytas - q.irasytas || p.lygis - q.lygis);
   const yraA = new Set(aukstai.map(a => a.id)); for (const e of el) if (!yraA.has(e.aukstas)) e.aukstas = 0;
   if (aukstai.length && auksto.some(e => !e.aukstas)) aukstai.push({ id: 0, vardas: 'Aukštas nenurodytas', lygis: 0, sienu: auksto.filter(e => !e.aukstas).length });
-  const isor = sienos.filter(s => s.isorine), suSav = sienos.filter(s => s.savybe != null);
+  zymetiPagalSudeti(sienos); const isor = sienos.filter(s => s.isorine), suSav = sienos.filter(s => s.savybe != null);
   const M = { vardas, schema: duom.schema, programa: duom.programa, el, sienos, sklypoS, stiklai, angos, isor, aukstai, uzdaras, spalvota: spalvos.size > 2, nam, rib, duom, tinklelis: lauk && { c: lauk.c, pjuviai: lauk.pjuviai, vidus: lauk.vidus },
     sutapimas: { n: suSav.length, taip: suSav.filter(s => s.savybe === s.padetis).length } };
   return Object.assign(M, pjuviai(el, isor, angos, nam));

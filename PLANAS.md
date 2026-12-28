@@ -206,7 +206,7 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 - Fasadų brėžiniuose dešinėje pažymėti aukštų lygiai. Imami faile įrašyti lygiai; jei jie nesutampa su pastatu, rodoma sienų apačia.
 - „Išorinių sienų sudėtis“: medžiagos ir storiai iš failo, kiek kvadratinių metrų kokios sienos, CSV, paspaudus matyti tik tos sienos. Su „IfcOpenShell“ palygintos 3336 sienos, skirtumų nėra. Eksportuotame IFC sudėtis išlieka.
 - Lentelė „Kas pakeista“: fasado plotas, langai, durys ir matmenys faile ir dabar. Rodoma tik tada, kai kas nors pakeista.
-- „Peržiūrėti abejotinas sienas“: programa po vieną parodo sienas, dėl kurių pati abejoja, o žmogus nusprendžia. Kiek tai padeda, išmatuota PATIKRA.md: dviejuose failuose pataiso viską, dviejuose – mažai.
+- „Peržiūrėti abejotinas sienas“: programa po vieną parodo sienas, dėl kurių pati abejoja, o žmogus nusprendžia. Pirmos eina sienos, kurių sudėtis kaip kitos pusės sienų: pusė jų (58 iš 111) tikrai klaidos. Matavimas – PATIKRA.md.
 - Failų varduose nebeliko raidžių su ženklais, nes dalis naršyklių tokį vardą pakeičia į „download“.
 
 **Silpna.** Brėžinyje nėra kolonų, balkonų ir laiptų. ArchiCAD ir Revit programose failas nebandytas.

@@ -14,7 +14,7 @@ export const STILIAI = {
   },
   atpazinta: () => e => e.rusis === 'sklypas' || e.rusis === 'kita' ? null : FASADO.has(e.rusis) && e.isorine && !e.dubliuota ? [atpaz(e), 1] : e.stoge ? [SPALVOS.langas, 0.6] : e.rusis === 'sklypoSiena' ? [atpaz(e), 0.55] : [atpaz(e), 0.13],
   fasadas: () => e => FASADO.has(e.rusis) && e.isorine ? [atpaz(e), 1] : null,
-  patikra: () => e => e.rusis === 'sklypas' || e.rusis === 'kita' ? null : e.nesutampa ? [SPALVOS.neatitinka, 1] : FASADO.has(e.rusis) && e.isorine ? [atpaz(e), 0.35] : [atpaz(e), 0.1],
+  patikra: () => e => e.rusis === 'sklypas' || e.rusis === 'kita' ? null : e.nesutampa || e.kitokia ? [SPALVOS.neatitinka, 1] : FASADO.has(e.rusis) && e.isorine ? [atpaz(e), 0.35] : [atpaz(e), 0.1],
 };
 
 export function pastatoVaizdas(scene) {
