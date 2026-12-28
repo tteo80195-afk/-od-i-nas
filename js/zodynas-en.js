@@ -896,6 +896,30 @@ Tinka dienų => Good for days
 Dienų skaičiai apytiksliai. Prieš gamindamas pažiūrėk ir pauostyk. Tavo šaldytuvas įsimenamas tik šiame įrenginyje. => The numbers of days are approximate. Look and smell before cooking. Your fridge is remembered only on this device.
 
 ## ziedas
+Klasikinis => Classic
+Vestuvinis => Wedding band
+Senovinis => Vintage
+Nukaltas => Hammered
+Pradėk nuo pavyzdžio => Start from an example
+Blizgus => Polished
+Matinis => Matte
+Paviršius => Finish
+Paviršius: blizgus => Finish: polished
+Paviršius: matinis => Finish: matte
+Užrašas žiedo viduje => Engraving inside the ring
+Užrašas viduje: => Engraving inside:
+Ruošiu… => Preparing…
+Atsisiųsti brėžinį => Download drawing
+STL matmenys milimetrais. Metalas yra vienas uždaras kūnas, prieš liejimą jį patikrink. => STL dimensions are in millimetres. The metal is one closed solid; check it before casting.
+Žiedo brėžinys => Ring drawing
+Vaizdai padidinti 3 kartus, matmenys milimetrais => Views enlarged 3 times, dimensions in millimetres
+Iš priekio => Front
+Iš šono => Side
+storis => thickness
+akmuo => stone
+Tikras dydis: uždėk savo žiedą => Actual size: place your own ring here
+Šis brūkšnys turi būti 50 mm => This line must be 50 mm long
+Demonstracinis brėžinys, prieš gamybą jį turi patikrinti meistras. => Demonstration drawing; a jeweller must check it before making the ring.
 Geltonas auksas => Yellow gold
 Rožinis auksas => Rose gold
 Baltas auksas => White gold
@@ -941,5 +965,5 @@ Meistrui => For the goldsmith
 Atsisiųsti STL => Download STL
 Atsisiųsti aprašymą => Download description
 Įtraukti akmenį į STL => Include the stone in the STL
-Dydis yra vidinis žiedo apskritimas milimetrais. STL tinka peržiūrai ir pavyzdžiui spausdinti; prieš liejimą meistras turi dalis sujungti ir patikrinti. => Size is the inner circumference of the ring in millimetres. The STL is fit for viewing and printing a sample; before casting, the goldsmith must join and check the parts.
+Dydis yra vidinis žiedo apskritimas milimetrais. STL metalas yra vienas uždaras kūnas. Prieš liejimą meistras turi jį patikrinti. Užrašas į STL neįeina. => The size is the inner circumference of the ring in millimetres. The metal in the STL is one closed solid. A jeweller must check it before casting. The engraving is not included in the STL.
 `;
