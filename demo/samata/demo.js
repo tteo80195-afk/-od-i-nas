@@ -1,7 +1,7 @@
 // Sąmata iš pastato modelio: kiekiai iš IFC, kainos pavyzdinės ir keičiamos.
 import * as THREE from 'three';
 import { h, pakeisti, pasirinkimas, skaicius, eurai, issaugotiFaila } from '../../js/ui.js';
-import { sukurtiPerziura, med, kunas } from '../../js/scena.js';
+import { sukurtiPerziura, kadruoti, med, kunas } from '../../js/scena.js';
 import { atidaryti, nutraukti, gautiPavyzdi, pritaikyti, pradiniaiPar, bendra } from '../../js/ifc/modelis.js';
 import { pastatoVaizdas, STILIAI } from '../../js/ifc/vaizdas.js';
 import { DARBAI, kiekiai, ziniarastis } from './kiekiai.js';
@@ -36,7 +36,7 @@ export default function (vieta) {
     try { const n = await f((t, x) => { if (nr === bandymas) busena.textContent = `${t}…${x ? ` elementų: ${skaicius(x)}` : ''}`; }); if (!gyvas || nr !== bandymas) return; M = n; if (bendra.model !== M) { bendra.model = M; bendra.par = pradiniaiPar(); } busena.hidden = true; }
     catch (e) { if (nr !== bandymas) return; console.warn(e); if (gyvas) { busena.className = 'pran blogai'; busena.textContent = 'Pastato atidaryti nepavyko. ' + (e.message || ''); if (!M) pakeisti(turinys, h('div.eile', krMyg, stab)); } baigta(); return; }
     baigta(); kiek2 = {}; akt = null; skaitytiKiekius(); for (const x of savos) if (x.pastatas !== M.vardas) { x.kiek = 0; x.pastatas = M.vardas; } // kito pastato kiekiai čia netinka
-    const d = M.nam.getSize(new THREE.Vector3()), r = Math.max(d.x, d.y, d.z), k = P.camera.aspect < 1.15 ? 1.7 : 1.25; pagr.scale.setScalar(r * 2.2); P.seseliuPlotas(r * 1.3); P.saule.position.set(r * 0.7, r * 1.6, r * 1.1); P.saule.shadow.normalBias = r * 0.007; P.camera.position.set(r * 0.72 * k, r * 0.6 * k, r * 0.98 * k); P.valdymas.target.set(0, d.y * 0.32, 0); P.valdymas.maxDistance = r * 6;
+    const d = M.nam.getSize(new THREE.Vector3()), r = Math.max(d.x, d.y, d.z); pagr.scale.setScalar(r * 2.2); P.seseliuPlotas(r * 1.3); P.saule.position.set(r * 0.7, r * 1.6, r * 1.1); P.saule.shadow.normalBias = r * 0.007; kadruoti(P, d); P.valdymas.maxDistance = r * 6;
     piesti(); rodyti();
   }
   const keista = () => { const p = bendra.par; return !!(p.ilgis || p.plotis || p.aukstis || p.angos.size); };

@@ -1,7 +1,7 @@
 // IFC skaitytuvas: įkelti pastatą, pamatyti atpažintą fasadą ir keisti jo matmenis.
 import * as THREE from 'three';
 import { h, zodis, pakeisti, slankiklis, pasirinkimas, skaicius, issaugotiFaila } from '../../js/ui.js';
-import { sukurtiPerziura, med, kunas, etikete } from '../../js/scena.js';
+import { sukurtiPerziura, kadruoti, med, kunas, etikete } from '../../js/scena.js';
 import { atidaryti, nutraukti, gautiPavyzdi, pritaikyti, pradiniaiPar, pataisytiSiena, bendra } from '../../js/ifc/modelis.js';
 import { pastatoVaizdas, STILIAI } from '../../js/ifc/vaizdas.js';
 import { pridetiLanga, galimaSalinti, pasalintiAnga, atstatytiAngas, blogosAngos } from '../../js/ifc/keitimas.js';
@@ -55,7 +55,8 @@ export default function (vieta) {
     rez = pritaikyti(M, par);
     const d = M.nam.getSize(new THREE.Vector3()), r = Math.max(d.x, d.z, d.y, 1);
     pagr.scale.setScalar(r * 2.2); P.seseliuPlotas(r * 1.3); P.saule.position.set(r * 0.7, r * 1.6, r * 1.1); P.saule.shadow.normalBias = r * 0.007; 
-    const k = P.camera.aspect < 1.15 ? 1.75 : 1.2; if (kamera) { P.camera.position.set(r * 0.72 * k, r * 0.55 * k, r * 0.98 * k); P.valdymas.target.set(0, d.y * 0.3, 0); } P.valdymas.maxDistance = r * 6;
+    if (kamera) kadruoti(P, { x: d.x + r * 0.2, y: d.y, z: d.z + r * 0.2 }); // su vieta fasadų raidėms
+    P.valdymas.maxDistance = r * 6;
     patMyg.hidden = !M.sienos.some(abejotina); if (patMyg.hidden && rezimas === 'patikra') { rezimas = 'atpazinta'; rezMyg.nustatyti(rezimas); }
     M.pradzia ??= { k: pritaikyti(M, pradiniaiPar()).kiekiai, isor: M.isor.length, n: M.angos.length }; // kiekiai tokie, kokie buvo faile
     const sl = (vardas, raktas, pj, max) => pj.tarpas < 0.05 ? h('p.pilka.maz', `${vardas}: ${m(kaMatm[raktas])}. Keisti negalima, nes nėra vietos be langų ir durų, kur pastatą būtų galima ištempti.`) : slankiklis(vardas, { min: -Math.max(0, Math.floor(Math.min(pj.tarpas - 0.1, 3) * 10) / 10), max, step: 0.1, value: par[raktas], rodyti: v => m(kaMatm[raktas] + v), onchange: v => { par[raktas] = v; keista(true); } });
@@ -132,7 +133,7 @@ export default function (vieta) {
       !eile && keistiB(),
       paz.rusis === 'siena' && paz.isorine && paz.taisoma && h('button.mygt', { onclick: () => { const o = pridetiLanga(M, paz, par); if (o) { par.angos.set(o.id, {}); perziureti(o); } else pranesti2('Šioje sienoje vietos naujam langui nėra.'); } }, 'Pridėti langą'));
     else if (i && paz.siena?.taisoma) {
-      const s = rez.info.get(paz.siena.id), k = () => { let q = par.angos.get(paz.id); if (!q) par.angos.set(paz.id, q = {}); return q; }, ang = i.pradzia, W = ang.u1 - ang.u0, H = ang.v1 - ang.v0, kitos = M.angos.filter(o => o !== paz && o.rusis === paz.rusis && o.isorine === paz.isorine && Math.abs((o.a.u1 - o.a.u0) - (paz.a.u1 - paz.a.u0)) < 0.02 && Math.abs((o.a.v1 - o.a.v0) - (paz.a.v1 - paz.a.v0)) < 0.02);
+      const s = rez.info.get(paz.siena.id), k = () => { let q = par.angos.get(paz.id); if (!q) par.angos.set(paz.id, q = {}); return q; }, ang = i.pradzia, W = ang.u1 - ang.u0, H = ang.v1 - ang.v0, kitos = M.angos.filter(o => o !== paz && o.rusis === paz.rusis && o.isorine === paz.isorine && o.a && Math.abs((o.a.u1 - o.a.u0) - (paz.a.u1 - paz.a.u0)) < 0.02 && Math.abs((o.a.v1 - o.a.v0) - (paz.a.v1 - paz.a.v0)) < 0.02);
       dal.push(slankiklis('Plotis', { min: 0.4, max: Math.max(W, Math.min(5, s.ilgis - 0.4)), step: 0.05, value: i.w, rodyti: m, onchange: v => { k().w = v; keista(); } }),
         slankiklis('Aukštis', { min: 0.4, max: Math.max(H, Math.min(3, s.aukstis - 0.1)), step: 0.05, value: i.h, rodyti: m, onchange: v => { k().h = v; keista(); } }),
         slankiklis('Pastumti į šoną', { min: -(paz.naujas ? Math.round(s.ilgis / 2) : 2), max: paz.naujas ? Math.round(s.ilgis / 2) : 2, step: 0.05, value: par.angos.get(paz.id)?.du || 0, rodyti: m, onchange: v => { k().du = v; keista(); } }),
@@ -177,9 +178,12 @@ export default function (vieta) {
   const drobe = P.renderer.domElement, sp = new THREE.Raycaster(); let pr = null;
   drobe.addEventListener('pointerdown', e => { pr = [e.clientX, e.clientY]; });
   drobe.addEventListener('pointerup', e => {
-    if (!M || !pr || Math.hypot(e.clientX - pr[0], e.clientY - pr[1]) > 6) return;
+    if (!M || !pr || Math.hypot(e.clientX - pr[0], e.clientY - pr[1]) > (e.pointerType === 'mouse' ? 6 : 11)) return;
     sp.setFromCamera(new THREE.Vector2(e.offsetX / drobe.clientWidth * 2 - 1, 1 - e.offsetY / drobe.clientHeight * 2), P.camera);
-    const r = vaizdas.rasti(sp) || vaizdas.rasti(sp, true); pazymeti(!visi() && !(r && tinka(r)) ? null : r);
+    let r = vaizdas.rasti(sp) || vaizdas.rasti(sp, true);
+    // Pirštu į mažą langą pataikyti sunku: jei pataikyta šalia, imama artimiausia anga aplink
+    if (e.pointerType !== 'mouse' && !['langas', 'durys'].includes(r?.rusis)) paieska: for (const R of [6, 11]) for (let i = 0; i < 8; i++) { sp.setFromCamera(new THREE.Vector2((e.offsetX + R * Math.cos(i * Math.PI / 4)) / drobe.clientWidth * 2 - 1, 1 - (e.offsetY + R * Math.sin(i * Math.PI / 4)) / drobe.clientHeight * 2), P.camera); const q = vaizdas.rasti(sp); if (['langas', 'durys'].includes(q?.rusis)) { r = q; break paieska; } }
+    pazymeti(!visi() && !(r && tinka(r)) ? null : r);
   });
   function pazymeti(e) { paz = e; piesti(); rodytiPasirinkta(); if (e) pasirinktas.scrollIntoView({ block: 'nearest' }); }
   // Failą galima ir nutempti
