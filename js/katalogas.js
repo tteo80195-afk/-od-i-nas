@@ -9,7 +9,7 @@ export const parduotuves = [
   ] },
   { id: 'medicina', vardas: 'Medicina', apie: 'Treniruokliai sprendimams ir rankai.', spalva: 0x5f8f94, demo: [
     { id: 'mediko-treniruoklis', vardas: 'Kovos mediko treniruoklis', apie: 'Viena scena, laikmatis ir ataskaita instruktoriui.', ispejimas: MEDICINA },
-    { id: 'rusiavimas', vardas: 'Sužeistųjų rūšiavimas', apie: 'Dvylika sužeistųjų, vienas medikas.', ispejimas: MEDICINA },
+    { id: 'rusiavimas', vardas: 'Sužeistųjų rūšiavimas', apie: 'Dvylika sužeistųjų, vienas arba du medikai.', ispejimas: MEDICINA },
     { id: 'rankos-tikslumas', vardas: 'Rankos tikslumas', apie: 'Vesk liniją ir pamatyk judesio kreivę.', ispejimas: MEDICINA },
   ] },
   { id: 'statyba', vardas: 'Statyba', apie: 'Iš pastato failo – vaizdas ir kiekiai.', spalva: 0xa9805a, demo: [

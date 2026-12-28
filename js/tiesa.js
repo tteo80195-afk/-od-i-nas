@@ -9,16 +9,16 @@ export const TIESA = {
     sugalvota: ["Prilipimas, nukreipimas ir nusileidimas griovyje nupiešti, ne apskaičiuoti.", "Nepatikrinta, ar tai fiziškai įmanoma. Bandymų nedaryta.", "Vietovė, miestelis ir griovys sugalvoti."],
   },
   "evakavimas": {
-    tikra: ["Maršrutai ir atvykimo laikai tikrai skaičiuojami: trumpiausias kelias pagal žemėlapį, vietas ir greitį.", "Siūlomą planą randa programa, o uždarius kelią viskas persiskaičiuoja."],
-    sugalvota: ["Žemėlapis, sužeistieji, greičiai ir skubumo ribos.", "Siūlomas planas nebūtinai geriausias, medikai jo netikrino."],
+    tikra: ["Maršrutai ir atvykimo laikai tikrai skaičiuojami: trumpiausias kelias pagal žemėlapį, vietas ir greitį.", "Siūlomą planą randa programa, o uždarius kelią viskas persiskaičiuoja.", "Kelias gali užsidaryti ir pakeliui: tada skaičiuojama nuo tos vietos ir minutės, kur kiekviena priemonė yra."],
+    sugalvota: ["Žemėlapis, sužeistieji, greičiai ir skubumo ribos.", "Siūlomas planas nebūtinai geriausias, medikai jo netikrino.", "Visi vairuotojai apie užsidariusį kelią sužino iš karto. Tikrovėje taip nebūna."],
   },
   "mediko-treniruoklis": {
     tikra: ["Laikas, veiksmai ir klaidos užrašomi iš to, ką mokinys tikrai padarė.", "Bandymų palyginimas ir grupės suvestinė skaičiuojami iš šiame įrenginyje išsaugotų ir iš kitų įrenginių įkeltų bandymų."],
     sugalvota: ["Kraujavimo tempas, laiko ribos ir devynios vertinimo taisyklės. Medikas jų netikrino.", "Abi situacijos, diena ir sutemos, sugalvotos demonstracijai.", "Pavyzdinė grupė suvestinėje – sugalvoti mokiniai.", "Nežinoma, ar treniruoklis ko nors išmoko: su tikrais mokiniais nebandyta."],
   },
   "rusiavimas": {
-    tikra: ["Kiekvieno žmogaus būklė tikrai priklauso nuo tavo sprendimų ir laiko.", "Geriausia galima eiga randama perrinkus visas pagalbos eiles pagal šio demo taisykles."],
-    sugalvota: ["Sužeistieji, būklės skaičiai, minutės ir spalvų ribos. Medikas jų netikrino.", "Tai ne oficiali rūšiavimo tvarka."],
+    tikra: ["Kiekvieno žmogaus būklė tikrai priklauso nuo tavo sprendimų ir laiko.", "Geriausia galima eiga randama perrinkus visas skubių žmonių apžiūrų ir pagalbos eiles pagal šio demo taisykles, vienam ir dviem medikams.", "Ataskaita skaičiuojama iš tikrų mokinio sprendimų. Bandymai lieka tik šiame įrenginyje."],
+    sugalvota: ["Sužeistieji, būklės skaičiai, minutės ir spalvų ribos. Medikas jų netikrino.", "Tai ne oficiali rūšiavimo tvarka.", "Kelias nuo vieno žmogaus prie kito laiko neužima. Tikrovėje užima."],
   },
   "rankos-tikslumas": {
     tikra: ["Judesys matuojamas iš tikrų piršto, pieštuko ar pelės taškų: nuokrypis, laikas, sustojimai.", "Milimetrai rodomi tik sulyginus ekraną su banko kortele."],

@@ -14,7 +14,7 @@ export function rodytiLapa(vieta, pavadinimas, lapas) {
   let k = kalba; const lng = h('div', { tabIndex: 0, role: 'document', 'aria-label': pavadinimas, style: { height: 'min(54vh,900px)', overflow: 'auto', border: '1px solid var(--linija)', borderRadius: '10px', background: '#fff' } }), sh = lng.appendChild(h('div')).attachShadow({ mode: 'open' });
   const html = () => dokumentas(k, lapas[k].pavadinimas, lapas[k].kunas), rodyti = () => { sh.innerHTML = `<style>${STILIUS}</style><div class="lapas" lang="${k}">${lapas[k].kunas}</div>`; lng.scrollTo(0, 0); };
   const spausdinti = () => { const fr = h('iframe', { title: pavadinimas, style: { position: 'fixed', right: 0, bottom: 0, width: '1px', height: '1px', border: 0, opacity: 0 }, onload: () => { const w = fr.contentWindow; w.addEventListener('afterprint', () => fr.remove()); w.focus(); w.print(); } }); fr.srcdoc = html(); dl.append(fr); };
-  const dl = h('dialog.tiesa.brez', { 'aria-label': pavadinimas, onclose: () => dl.remove(), onclick: e => { if (e.target === dl) dl.close(); } }, h('div', { style: { display: 'grid', gap: '12px' } },
+  const dl = h('dialog.tiesa.brez', { 'aria-label': pavadinimas, onclose: () => dl.remove(), onclick: e => { if (e.target === dl) dl.close(); }, onkeydown: e => { if (e.key === 'Escape') e.stopPropagation(); } }, h('div', { style: { display: 'grid', gap: '12px' } },
     h('div.eile', { style: { justifyContent: 'space-between' } }, h('h2', pavadinimas), h('button.mygt', { type: 'button', onclick: () => dl.close() }, 'Uždaryti')),
     pasirinkimas([['lt', 'Lietuviškai'], ['en', 'Angliškai']], k, v => { k = v; rodyti(); }, 'Lapo kalba'), lng,
     // Privačioje peržiūroje spausdinti iš puslapio neleidžiama, todėl ten lapas pirma atsisiunčiamas
