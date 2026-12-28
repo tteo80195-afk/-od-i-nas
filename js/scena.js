@@ -22,7 +22,7 @@ export function kokybe(renderer) {
 }
 
 // Pastato kadras: kamera pastatoma tiek toli, kad visas d dydžio tūris (x ir z centre, y nuo žemės) tilptų bet kokių proporcijų lange
-export function kadruoti(P, d, kryptis = [0.72, 0.55, 0.98], dalis = 0.86) {
+export function kadruoti(P, d, kryptis = [0.72, 0.55, 0.98], dalis = 0.94) {
   const { camera, valdymas } = P, k = new THREE.Vector3(...kryptis).normalize(), i = new THREE.Vector3(k.z, 0, -k.x).normalize(), v = new THREE.Vector3().crossVectors(k, i), tg = Math.tan(camera.fov * Math.PI / 360) * dalis, c = new THREE.Vector3(0, d.y * 0.42, 0), t = new THREE.Vector3();
   let a = 0; for (let n = 0; n < 8; n++) { t.set((n & 1 ? 0.5 : -0.5) * d.x, n & 2 ? d.y : 0, (n & 4 ? 0.5 : -0.5) * d.z).sub(c); a = Math.max(a, t.dot(k) + Math.max(Math.abs(t.dot(i)) / camera.aspect, Math.abs(t.dot(v))) / tg); }
   valdymas.target.copy(c); camera.position.copy(c).addScaledVector(k, a);

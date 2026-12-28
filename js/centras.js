@@ -135,7 +135,7 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
     vartai[i] = { lauke: [X(-1.6), zc], viduje: [X(1.7), zc], zvilgsnis: sukti, s, zc };
 
     p.demo.forEach((d, k) => {
-      const n = p.demo.length, w = (k - (n - 1) / 2) * (n > 2 ? 2.3 : 2.4) * s, x = X(n > 2 ? (k === 1 ? 4.1 : 6.3) : 5.6), z = zc + w;
+      const n = p.demo.length, w = (k - (n - 1) / 2) * (n > 2 ? 2.3 : 2.1) * s, x = X(n > 2 ? (k === 1 ? 4.1 : 6.3) : 5.6), z = zc + w;
       const yra = baigti.has(d.id), pak = new THREE.Group();
       pak.add(cilindras(0.62, 0.68, 0.95, med(0xfafbf9), [0, 0.475, 0], undefined, 40), cilindras(0.66, 0.66, 0.04, med(p.spalva), [0, 0.97, 0], undefined, 40));
       const mini = miniatiuros[d.id](); mini.scale.multiplyScalar(1.25); const laik = grupe(mini); laik.position.y = 1.0; pak.add(laik);
@@ -206,7 +206,7 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
     if (pat.point.y > 0.3) { const f = Math.max(0, ats - 1.6) / ats; x = poz.x + (x - poz.x) * f; z = poz.z + (z - poz.z) * f; ats *= f; } // prie sienos neprisiglaudžiam
     for (let k = 0; k <= 20; k++) { const f = 1 - k / 20, tx = poz.x + (x - poz.x) * f, tz = poz.z + (z - poz.z) * f; if (galima(tx, tz) && !kliutys.some(q => Math.hypot(tx - q.x, tz - q.z) < q.r + 0.05)) { if (ats * f > 0.3) eiti(tx, tz); return; } }
   });
-  function iParduotuve(i) { const v = vartai[i]; eiti(v.s * (PUSE + (camera.aspect < 1 ? 0.1 : 0.4)), v.zc, { yaw: v.zvilgsnis }); }
+  function iParduotuve(i) { const v = vartai[i]; eiti(v.s * (PUSE + (camera.aspect < 1 ? -0.2 : 0.4)), v.zc, { yaw: v.zvilgsnis }); }
 
   const KL = { KeyW: 'p', ArrowUp: 'p', KeyS: 'a', ArrowDown: 'a', KeyA: 'k', KeyD: 'd', ArrowLeft: 'sk', ArrowRight: 'sd', KeyQ: 'sk' };
   addEventListener('keydown', e => {

@@ -75,14 +75,16 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 | 8 | Kiti demo likusiu laiku | padaryta | 09:20–09:38 |
 | 9 | Peržiūros pastabos A–K | padaryta | 09:38–10:13 |
 | 10 | Privati peržiūra savininkui (L) | padaryta, atnaujinama | 10:12–10:21 |
-| 11 | IFC ir treniruoklio gilinimas | vyksta | nuo 10:21 |
+| 11 | IFC ir treniruoklio gilinimas | padaryta | 10:21–10:58 |
+| 12 | Trečio patikrinimo pastabos M–T | padaryta | 10:58–11:27 |
+| 13 | Tik taisymai ir pilna patikra | vyksta | nuo 11:27 |
 
 ### 1. IFC skaitytuvas
 
 - **Padaryta.** Skaito svetimus IFC2X, IFC2X3, IFC4 ir IFC4X3 failus (ir `.ifczip`) atskiroje gijoje, todėl puslapis nestringa, skaitymą galima nutraukti. Fasadas randamas „leidžiant lauko orą“ į pastatą, o ne vien pagal failo savybę. Atpažįstami stiklo fasadai, stogo langai, dvigubai įrašytos angos. Yra failo ataskaita (kiek faile, kiek atpažinta, kas nepavyko), vaizdas „Patikrinti“, mygtukas pataisyti klaidingai atpažintą sieną, pakeisto pastato atsisiuntimas IFC4 formatu.
 - **Patikra.** 46 vieši failai iš daugiau kaip 10 programų: lentelė `demo/ifc-skaitytuvas/PATIKRA.md`. Perskaityta 8452 iš 8507 sienų, visi langai ir durys. Fasadas atpažįstamas ne be klaidų: pagal sienų pavadinimus rasta 90 % išorinių sienų, 1,9 % vidinių priskirta fasadui klaidingai (po pastabų A ir H).
 - **Našumas.** Visas pastatas piešiamas keliais kvietimais. 57 MB mokykla (1,28 mln. trikampių) bandymų kompiuteryje atsidaro per 6,5 s, perpiešiama per 55 ms; kai niekas nejuda, nepiešiama visai.
-- **Silpna.** Lietuviškų projektų failų nebandyta. Dvigubų sienų ir spalvotų intarpų fasade dalis praleidžiama. Eksportuotame IFC paprastos sienos yra kūnai su angomis, sudėtingos – trikampių tinklas; sluoksnių nėra.
+- **Silpna.** Lietuviškų projektų failų nebandyta. Dvigubų sienų ir spalvotų intarpų fasade dalis praleidžiama. Eksportuotame IFC paprastos sienos yra kūnai su angomis, sudėtingos – trikampių tinklas.
 - **Toliau.** Išbandyti su savininko pastato failu; matmenis leisti keisti po vieną sieną.
 
 ### 2. Kovos mediko treniruoklis
@@ -93,7 +95,7 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 
 **Silpna.** Medikas scenos ir taisyklių netikrino. Bandymai saugomi tik tame pačiame įrenginyje. Apkloto klostėse prie kelio lieka plyšys. Veidas iš arti dar supaprastintas.
 
-**Toliau.** Mediko peržiūra; antra scena su kitu sužalojimu.
+**Toliau.** Mediko atsakymai lape „Klausimai medikui“ ir jų perkėlimas į taisykles.
 
 ### 3. Teo Shahedas
 

@@ -55,7 +55,7 @@ export default function (vieta) {
     rez = pritaikyti(M, par);
     const d = M.nam.getSize(new THREE.Vector3()), r = Math.max(d.x, d.z, d.y, 1);
     pagr.scale.setScalar(r * 2.2); P.seseliuPlotas(r * 1.3); P.saule.position.set(r * 0.7, r * 1.6, r * 1.1); P.saule.shadow.normalBias = r * 0.007; 
-    if (kamera) kadruoti(P, { x: d.x + r * 0.2, y: d.y, z: d.z + r * 0.2 }); // su vieta fasadų raidėms
+    if (kamera) kadruoti(P, { x: d.x + r * 0.16, y: d.y, z: d.z + r * 0.16 }); // su vieta fasadų raidėms
     P.valdymas.maxDistance = r * 6;
     patMyg.hidden = !M.sienos.some(abejotina); if (patMyg.hidden && rezimas === 'patikra') { rezimas = 'atpazinta'; rezMyg.nustatyti(rezimas); }
     M.pradzia ??= { k: pritaikyti(M, pradiniaiPar()).kiekiai, isor: M.isor.length, n: M.angos.length }; // kiekiai tokie, kokie buvo faile
