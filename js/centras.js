@@ -104,17 +104,17 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
     vartai[i] = { lauke: [X(-1.6), zc], viduje: [X(1.7), zc], zvilgsnis: sukti, s, zc };
 
     p.demo.forEach((d, k) => {
-      const n = p.demo.length, w = (k - (n - 1) / 2) * (n > 2 ? 3.2 : 3.8) * s, x = X(n > 2 && k !== 1 ? 4.6 : 5.6), z = zc + w;
+      const n = p.demo.length, w = (k - (n - 1) / 2) * (n > 2 ? 2.3 : 2.4) * s, x = X(n > 2 ? (k === 1 ? 4.1 : 6.3) : 5.6), z = zc + w;
       const yra = baigti.has(d.id), pak = new THREE.Group();
       pak.add(cilindras(0.62, 0.68, 0.95, med(0xfafbf9), [0, 0.475, 0], undefined, 40), cilindras(0.66, 0.66, 0.04, med(p.spalva), [0, 0.97, 0], undefined, 40));
       const mini = miniatiuros[d.id](); mini.scale.multiplyScalar(1.25); const laik = grupe(mini); laik.position.y = 1.0; pak.add(laik);
-      const kort = lenta(1.7, 0.42, (g, W, A) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, A); g.fillStyle = hex(p.spalva); g.fillRect(0, A - 7, W, 7); rasyti(g, d.vardas, W / 2, A * (yra ? 0.62 : 0.5), 48, 640, '#1d2b2b', W * 0.9, 'center'); if (!yra) rasyti(g, 'ruošiama', W / 2, A * 0.82, 28, 450, '#53645f', W * 0.9, 'center'); });
-      kort.position.set(-s * 0.86, 0.6, 0); kort.rotation.set(0, sukti, 0); pak.add(kort);
+      const kort = lenta(1.36, 0.36, (g, W, A) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, A); g.fillStyle = hex(p.spalva); g.fillRect(0, A - 6, W, 6); rasyti(g, d.vardas, W / 2, A * (yra ? 0.62 : 0.5), 40, 640, '#1d2b2b', W * 0.9, 'center'); if (!yra) rasyti(g, 'ruošiama', W / 2, A * 0.82, 28, 450, '#53645f', W * 0.9, 'center'); });
+      kort.position.set(-s * 0.78, 0.62, 0); kort.rotation.set(0, sukti, 0); pak.add(kort);
       pak.position.set(x, 0, z); scene.add(pak);
       const taikinys = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 2.1, 10), new THREE.MeshBasicMaterial({ visible: false }));
       taikinys.position.set(x, 1.05, z); taikinys.userData = { pakyla: pakylos.length }; scene.add(taikinys); ant.push(taikinys);
       kliutys.push({ x, z, r: 1.5 });
-      pakylos.push({ demo: d, i, x, z, laik, prie: [x - s * 2.3, z], yaw: sukti });
+      pakylos.push({ demo: d, i, x, z, laik, prie: [x - s * 2.8, z], yaw: sukti });
     });
   });
   renderer.shadowMap.needsUpdate = true;
@@ -172,7 +172,7 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
     let { x, z } = pat.point; const ats = Math.hypot(x - poz.x, z - poz.z);
     for (let k = 0; k <= 20; k++) { const f = 1 - k / 20, tx = poz.x + (x - poz.x) * f, tz = poz.z + (z - poz.z) * f; if (galima(tx, tz) && !kliutys.some(q => Math.hypot(tx - q.x, tz - q.z) < q.r + 0.05)) { if (ats * f > 0.3) eiti(tx, tz); return; } }
   });
-  function iParduotuve(i) { const v = vartai[i]; eiti(v.s * (PUSE + 1.5), v.zc, { yaw: v.zvilgsnis }); }
+  function iParduotuve(i) { const v = vartai[i]; eiti(v.s * (PUSE + (camera.aspect < 1 ? 0.7 : 1.2)), v.zc, { yaw: v.zvilgsnis }); }
 
   const KL = { KeyW: 'p', ArrowUp: 'p', KeyS: 'a', ArrowDown: 'a', KeyA: 'k', KeyD: 'd', ArrowLeft: 'sk', ArrowRight: 'sd', KeyQ: 'sk' };
   addEventListener('keydown', e => {
@@ -200,7 +200,7 @@ export async function sukurtiCentra(vieta, { arti, atidaryti }) {
       else { judeti(dx / a * zing, dz / a * zing); if (!vilk) sukis(kelias.length === 1 && galinisYaw != null && a < 2 ? galinisYaw : Math.atan2(-dx, -dz), dt, 3.5); }
     } else if (galinisYaw != null) { pitch += (-0.12 - pitch) * Math.min(1, dt * 4); if (sukis(galinisYaw, dt, maziauJudesio ? 100 : 6) < 0.05) { galinisYaw = null; const f = pabaiga; pabaiga = null; f?.(); } }
     // Artimiausia pakyla, į kurią žiūrima
-    let nauja = null, maz = 3;
+    let nauja = null, maz = 3.3;
     if (veikia) for (const p of pakylos) { const dx = p.x - poz.x, dz = p.z - poz.z, a = Math.hypot(dx, dz); if (a < maz && (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / a > 0.6) { maz = a; nauja = p; } }
     if (nauja !== artima) { artima = nauja; arti(nauja?.demo ?? null); }
     if (!maziauJudesio) for (const p of pakylos) if (Math.abs(p.z - poz.z) < 14) p.laik.rotation.y = t0 * 0.35 + p.z;

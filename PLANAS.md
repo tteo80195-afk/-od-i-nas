@@ -28,7 +28,7 @@ užeina į vidų ir ant pakylų apžiūri bei išbando produktų demo. Tai demon
 | 8 | 6 | Medicina | Rankos tikslumas | `demo/rankos-tikslumas` | veikia | 07:54–07:55 | 1 min |
 | 9 | 9 | Juvelyrika | Žiedo konfigūratorius | `demo/ziedas` | veikia | 07:55–07:57 | 2 min |
 | 10 | 10 | Maistas | Šaldytuvo likučiai | `demo/saldytuvas` | veikia | 07:57–07:59 | 2 min |
-| 11 | 11 | Žaidimai | Karo chirurgo naktis | `demo/chirurgo-naktis` | laukia | | |
+| 11 | 11 | Žaidimai | Karo chirurgo naktis | `demo/chirurgo-naktis` | veikia | 07:59–08:02 | 3 min |
 
 Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA paramos terminas – sausio 27 d.).
 
@@ -48,7 +48,8 @@ Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA param
 - Rankos tikslumas: matuojama ekrano taškais (px), nes tikri milimetrai priklauso nuo įrenginio; liečiant žymeklis rodomas virš piršto.
 - Žiedas: STL milimetrais, kiekviena dalis uždara, bet dalys persidengia – sujungti turi meistras; metalo svoris apytikslis.
 - Šaldytuvas: 18 paprastų patiekalų, planas parenkamas paieška, kad pirmiausia būtų suvartota tai, kas greičiausiai genda; skaičiai apytiksliai.
+- Karo chirurgo naktis: visi žmonės išgalvoti, teisingo atsakymo nėra; kiekvienas iš trijų pasirinkimų keičia rytą.
 
 ## Kas toliau
 
-1. Kitas pagal eilę: Karo chirurgo naktis
+1. Kitas pagal eilę: silpniausių demo tobulinimas ir ataskaita
