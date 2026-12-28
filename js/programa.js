@@ -2,6 +2,7 @@
 import { kalba, perjungti, t } from './kalba.js';
 import { h, pakeisti } from './ui.js';
 import { parduotuves, baigti, rastiDemo } from './katalogas.js';
+import { TIESA } from './tiesa.js';
 
 window.__paleista = true;
 const kalbosMygt = () => { const m = h('button.mygt.kalba', { onclick: perjungti, lang: kalba === 'en' ? 'lt' : 'en', 'aria-label': kalba === 'en' ? 'Rodyti lietuviškai' : 'Switch to English' }, kalba === 'en' ? 'LT' : 'EN'); m.translate = false; return m; };
@@ -52,12 +53,17 @@ function rodytiSarasa() {
   uzd.focus();
 }
 
+function rodytiTiesa(d) {
+  const T = TIESA[d.id], sar = (v, e, k) => h('section', { className: k }, h('h3', v), h('ul', e.map(x => h('li', x)))), dl = h('dialog.tiesa', { 'aria-label': 'Kas čia tikra, o kas sugalvota', onclose: () => dl.remove(), onclick: e => { if (e.target === dl) dl.close(); } }, h('div', h('h2', 'Kas čia tikra, o kas sugalvota'), sar('Tikra', T.tikra, 'taip'), sar('Sugalvota arba nepatikrinta', T.sugalvota, 'ne'), h('button.mygt.pagr', { type: 'button', onclick: () => dl.close() }, 'Uždaryti')));
+  dl.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation(); }); langas.append(dl); dl.showModal();
+}
+
 async function rodytiDemo(d) {
   const mano = ++eile;
   const turinys = h('div.demo-turinys', h('p.kraunama', 'Kraunama…'));
   const atgal = h('button.mygt.tekst', { 'aria-label': 'Atgal į parduotuvę', onclick: () => { location.hash = iejo || !centras ? '' : 'sarasas'; } }, '← Atgal');
   const antr = h('h1', { tabIndex: -1 }, d.vardas);
-  pakeisti(langas, h('div.demo', h('header', atgal, antr, kalbosMygt()), d.ispejimas && h('p.ispejimas', { role: 'note' }, d.ispejimas), turinys));
+  pakeisti(langas, h('div.demo', h('header', atgal, antr, kalbosMygt()), h('p', { className: 'ispejimas' + (d.ispejimas ? '' : ' ramus'), role: 'note' }, d.ispejimas && h('span', d.ispejimas), h('button.nuor', { type: 'button', onclick: () => rodytiTiesa(d) }, 'Kas tikra, o kas sugalvota?')), turinys));
   antr.focus({ preventScroll: true });
   try {
     const modulis = await import(`../demo/${d.id}/demo.js`);

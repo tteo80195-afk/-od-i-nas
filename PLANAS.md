@@ -73,11 +73,14 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 | 6 | Prekybos centras | padaryta | 09:05–09:10 |
 | 7 | LT/EN perjungiklis visur | padaryta | 09:11–09:18 |
 | 8 | Kiti demo likusiu laiku | padaryta | 09:20–09:38 |
+| 9 | Peržiūros pastabos A–K | padaryta | 09:38–10:13 |
+| 10 | Privati peržiūra savininkui (L) | laukia | |
+| 11 | IFC ir treniruoklio gilinimas | laukia | |
 
 ### 1. IFC skaitytuvas
 
 - **Padaryta.** Skaito svetimus IFC2X, IFC2X3, IFC4 ir IFC4X3 failus (ir `.ifczip`) atskiroje gijoje, todėl puslapis nestringa, skaitymą galima nutraukti. Fasadas randamas „leidžiant lauko orą“ į pastatą, o ne vien pagal failo savybę. Atpažįstami stiklo fasadai, stogo langai, dvigubai įrašytos angos. Yra failo ataskaita (kiek faile, kiek atpažinta, kas nepavyko), vaizdas „Patikrinti“, mygtukas pataisyti klaidingai atpažintą sieną, pakeisto pastato atsisiuntimas IFC4 formatu.
-- **Patikra.** 46 vieši failai iš daugiau kaip 10 programų: lentelė `demo/ifc-skaitytuvas/PATIKRA.md`. Perskaityta 8452 iš 8507 sienų, visi langai ir durys. Fasadas atpažįstamas ne be klaidų: pagal sienų pavadinimus rasta 84 % išorinių sienų, 2 % vidinių priskirta fasadui klaidingai.
+- **Patikra.** 46 vieši failai iš daugiau kaip 10 programų: lentelė `demo/ifc-skaitytuvas/PATIKRA.md`. Perskaityta 8452 iš 8507 sienų, visi langai ir durys. Fasadas atpažįstamas ne be klaidų: pagal sienų pavadinimus rasta 90 % išorinių sienų, 1,9 % vidinių priskirta fasadui klaidingai (po pastabų A ir H).
 - **Našumas.** Visas pastatas piešiamas keliais kvietimais. 57 MB mokykla (1,28 mln. trikampių) bandymų kompiuteryje atsidaro per 6,5 s, perpiešiama per 55 ms; kai niekas nejuda, nepiešiama visai.
 - **Silpna.** Lietuviškų projektų failų nebandyta. Dvigubų sienų ir spalvotų intarpų fasade dalis praleidžiama. Eksportuotame IFC sienos yra trikampių tinklas be sluoksnių.
 - **Toliau.** Išbandyti su savininko pastato failu; matmenis leisti keisti po vieną sieną.
@@ -88,9 +91,9 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 
 **Patikrinta.** Du pilni bandymai lietimu (390 px) ir pele (1280 px), dar 844×390 px gulsčiai: klaidų naršyklės konsolėje nėra, puslapis į šoną neslenka. Vaizde apie 243 tūkst. trikampių ir 92–100 piešimo kvietimų. Kadrų laikas tikrame telefone nematuotas.
 
-**Silpna.** Medikas scenos ir taisyklių netikrino. Bandymai saugomi tik tame pačiame įrenginyje, be mokinio vardo, todėl instruktorius negali palyginti kelių žmonių. Apkloto klostėse prie kelio lieka plyšys. Veidas iš arti dar supaprastintas.
+**Silpna.** Medikas scenos ir taisyklių netikrino. Bandymai saugomi tik tame pačiame įrenginyje. Apkloto klostėse prie kelio lieka plyšys. Veidas iš arti dar supaprastintas.
 
-**Toliau.** Mediko peržiūra; mokinio vardas ar kodas ir grupės suvestinė; antra scena su kitu sužalojimu.
+**Toliau.** Mediko peržiūra; antra scena su kitu sužalojimu.
 
 ### 3. Teo Shahedas
 
@@ -161,6 +164,28 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 **Silpna.** Žiedo užrašas į STL neįeina. STL paruošimas šiame kompiuteryje trunka 0,4–2,6 s, telefone gali trukti ilgiau. Šaldytuvo gramai ir terminai pavyzdiniai. Rankos balai sugalvoti, su chirurgais nelyginti.
 
 **Toliau.** Žiedą parodyti juvelyrui, pratimus – chirurgijos dėstytojui.
+
+### 9. Peržiūros pastabos A–K
+
+| Pastaba | Kas padaryta | Sprendimas |
+|---|---|---|
+| A. Sklypo sienos | IFC skaitytuvas laisvai stovinčias tvoras ir atramines sienas deda į atskirą grupę. Ifc4_Revit_ARC fasadas: 25 → 12 sienų, 693 → 311 m². | Siena laikoma sklypo, jei iš abiejų pusių laukas, virš jos nėra stogo ir joje nėra langų. Vienu mygtuku grąžinama į fasadą. |
+| B. Konfigūratoriaus namai | Trys namai iš „Nakties siutas“: visos sienos, langai ir durys rasti, fasado plotas skiriasi iki 1,7 % nuo atskiros programos. | Repozicija tik skaityta. Mansardos namo antro aukšto plotas konfigūratoriuje ir jo IFC faile nesutampa (10,8 ir 35,7 m²), tai parašyta PATIKRA.md. |
+| C. Sąmata | Rezervo eilutės ir slankiklio nebėra, kainos jau su +10 %. | Suma lieka ta pati, 70 124 €: priedas perkeltas į vieneto kainas. |
+| D. Evakavimas | Laiko langelis telefone nebedengia sužeistojo, transportas matomas visas. | – |
+| E. Rūšiavimas | Naujos supaprastintos figūros, telefone numeriai pusantro karto didesni. | 12 žmonių dalijasi ta pačia geometrija. |
+| F. Karo chirurgo naktis | Naujos figūros. | – |
+| G. schependomlaan | Pataisyta formuluotė ir paaiškinta, kodėl 51, o ne 55. | 4 sienas skaitytuvas surenka iš jų dalių. |
+| H. Fasado tikslumas | Lentelėje abu skaičiai: rasta išorinių 754 → 810 iš 900, vidinių klaidingai 57 → 53 iš 2791. | Stogo parapetai ir liukai (33) rodomi atskirai. |
+| I. Teo Shahedas | Medžiai, kurie iš bet kurios kameros uždengtų dronus, į sceną nededami. | Programa pati patikrina visų kamerų kelius trims ekrano formoms, 5 medžiai iš 95 iškrito. |
+| J. Mediko treniruoklis | Mokinio kodas, grupės suvestinė su kiekvieno pažanga, dažniausiai neatliekami veiksmai, CSV, pavyzdinė grupė. | Kodas – iki dviejų raidžių ir trijų skaitmenų, kad netilptų vardas. Duomenys tik įrenginyje. |
+| K. Kas tikra, o kas sugalvota | Nuoroda kiekviename demo, abiem kalbomis (`js/tiesa.js`). | Rodoma kaip atskiras langas, kad demo ekranas neapsunktų. |
+
+**Patikrinta.** 390 px, 1100 ir 1280 px, lietuviškai ir angliškai: konsolėje klaidų nėra, neišversto teksto nėra.
+
+**Silpna.** Sklypo sienos atpažįstamos tik ten, kur faile yra stogas ar perdanga. Vis dar praleidžiamos 57 išorinės sienos. Išvalius naršyklės duomenis, dingsta ir mokinių bandymai; kelių įrenginių sujungti dar negalima.
+
+**Toliau.** Privati peržiūra savininkui, kelių įrenginių suvestinių sujungimas per CSV, lenktos tvoros.
 
 <!-- etapas2 -->
 

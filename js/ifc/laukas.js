@@ -43,7 +43,7 @@ export function laukoPaieska({ sienos, angos = [], barjerai, dangos, rib }) {
   // Neuždengtas plotas yra kiemas tik tada, kai pastatas turi stogą (kitaip faile jo tiesiog nėra)
   const didz = Math.max(...pjuviai.map(p => p.vidus)), virsus = pjuviai.filter(p => p.sandarus && p.vidus > didz * 0.4).at(-1), suStogu = !!virsus && virsus.dengta > virsus.vidus * 0.5;
   for (const p of pjuviai) { if (suStogu && p.dengta > p.vidus * 0.5) for (const k of p.kiemai) for (const q of k) p.lauke[q] = 3; delete p.kiemai; }
-  const R = (r + 2.6) * c;
+  const R = (r + 2.6) * c, zeme = Math.min(...sienos.map(s => s.v0));
   // Ar nuo sienos paviršiaus taško pagal normalę patenkama į lauką, nekliudant kitos sienos
   const sien = new Map(sienos.map(s => [s.id, s]));
   // Kita siena dengia tik tada, kai išsikiša prieš tiriamą paviršių (greta toje pačioje plokštumoje esanti – ne)
@@ -60,6 +60,16 @@ export function laukoPaieska({ sienos, angos = [], barjerai, dangos, rib }) {
       if (n) { pl = Math.max(pl, a / n); mi = Math.max(mi, b / n); }
     }
     s.laukas = { pl: Math.min(1, pl), mi: Math.min(1, mi) };
+    if (s.konturas && s.plokscia && Math.min(pl, mi) > 0.6) { // abi pusės lauke: ar ją laiko pastatas (virš jos stogas, po ja patalpos arba ji stovi ant perdangos), ar ji stovi pati
+      let n = 0, prie = 0; const d = (s.d0 + s.d1) / 2, a = (s.d1 - s.d0) / 2 + 0.35;
+      for (let i = 0; i < 24; i++) { const u = s.u0 + (s.u1 - s.u0) * (i + 0.5) / 24; n++;
+        if ([0, a, -a].some(k => { const x = ix(s.ux * u + s.nx * (d + k)), z = iz(s.uz * u + s.nz * (d + k)); if (x < 0 || z < 0 || x >= W || z >= H) return false; const q = z * W + x, g = danga[q]; return g > s.v1 - 0.3 || (Math.abs(g - s.v0) < 0.4 && s.v0 > zeme + 2) || pjuviai.some(p => p.sandarus && p.y < s.v0 && p.lauke[q] === 2); })) prie++; }
+      s.stoviPati = prie < n * 0.5;
+    }
+    if (s.konturas && s.v1 - s.v0 < 1.3) { // parapetas, stogo liukas: virš jo dangus, o šalia apačioje – stogas
+      const dg = (x, z) => { const i = ix(x), j = iz(z); return i < 0 || j < 0 || i >= W || j >= H ? -1e9 : danga[j * W + i]; }, u = (s.u0 + s.u1) / 2, d = (s.d0 + s.d1) / 2, cx = s.ux * u + s.nx * d, cz = s.uz * u + s.nz * d, a = (s.d1 - s.d0) / 2 + 0.35, sal = [1, -1].map(q => dg(cx + s.nx * a * q, cz + s.nz * a * q));
+      s.antStogo = dg(cx, cz) <= s.v1 + 0.25 && sal.every(q => q <= s.v1 + 0.25) && sal.some(q => q > s.v0 - 0.8);
+    }
   }
   return { c, pjuviai: pjuviai.length, vidus: didz, suStogu, arLauke };
 }

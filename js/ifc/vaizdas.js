@@ -1,9 +1,9 @@
 // Pastato piešimas iš js/ifc/modelis.js duomenų. Visi elementai sujungiami į 2–3 tinklus,
 // todėl ir tūkstančių sienų pastatas piešiamas keliais kvietimais, o ne tūkstančiais.
 import * as THREE from 'three';
-export const SPALVOS = { isorine: 0xd9a55b, vidine: 0xb4bdba, langas: 0x3f87a6, durys: 0x7d4f35, stiklas: 0x5fb0b7, stogas: 0x8a6f62, perdanga: 0xa9b1ae, kita: 0xb9bfbd, sklypas: 0xaab59d, sluoksnis: 0xe9dcc3, neatitinka: 0x8a5fb0, pazymeta: 0xe4572e };
+export const SPALVOS = { isorine: 0xd9a55b, vidine: 0xb4bdba, sklypoSiena: 0x7f9465, langas: 0x3f87a6, durys: 0x7d4f35, stiklas: 0x5fb0b7, stogas: 0x8a6f62, perdanga: 0xa9b1ae, kita: 0xb9bfbd, sklypas: 0xaab59d, sluoksnis: 0xe9dcc3, neatitinka: 0x8a5fb0, pazymeta: 0xe4572e };
 const FASADO = new Set(['siena', 'stiklas', 'langas', 'durys']);
-const natur = { stogas: 0x8c5a48, langas: 0x5f97ad, durys: 0x7d4f35, perdanga: 0xb9bdb8, stiklas: 0x8fc0c8, sklypas: 0xb5bfa6 };
+const natur = { stogas: 0x8c5a48, langas: 0x5f97ad, durys: 0x7d4f35, perdanga: 0xb9bdb8, sklypoSiena: 0xc3c4ba, stiklas: 0x8fc0c8, sklypas: 0xb5bfa6 };
 const atpaz = e => e.rusis === 'siena' ? SPALVOS[e.isorine ? 'isorine' : 'vidine'] : SPALVOS[e.rusis];
 
 // Stilius: elementas (ir jo dalies numeris) → [spalva, neskaidrumas] arba null, jei nepiešti
@@ -12,7 +12,7 @@ export const STILIAI = {
     if (M.spalvota) { const [r, g, b, a] = d.spalva; return [new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace), a < 0.98 ? Math.max(0.25, a) : 1]; }
     return [e.rusis === 'langas' && e.dalys.length > 1 && i === 0 ? 0xf7f7f4 : e.rusis === 'siena' ? (e.isorine ? 0xf0e9dc : 0xdedfda) : natur[e.rusis] ?? 0xb9bfbd, 1];
   },
-  atpazinta: () => e => e.rusis === 'sklypas' || e.rusis === 'kita' ? null : FASADO.has(e.rusis) && e.isorine && !e.dubliuota ? [atpaz(e), 1] : e.stoge ? [SPALVOS.langas, 0.6] : [atpaz(e), 0.13],
+  atpazinta: () => e => e.rusis === 'sklypas' || e.rusis === 'kita' ? null : FASADO.has(e.rusis) && e.isorine && !e.dubliuota ? [atpaz(e), 1] : e.stoge ? [SPALVOS.langas, 0.6] : e.rusis === 'sklypoSiena' ? [atpaz(e), 0.55] : [atpaz(e), 0.13],
   fasadas: () => e => FASADO.has(e.rusis) && e.isorine ? [atpaz(e), 1] : null,
   patikra: () => e => e.rusis === 'sklypas' || e.rusis === 'kita' ? null : e.nesutampa ? [SPALVOS.neatitinka, 1] : FASADO.has(e.rusis) && e.isorine ? [atpaz(e), 0.35] : [atpaz(e), 0.1],
 };

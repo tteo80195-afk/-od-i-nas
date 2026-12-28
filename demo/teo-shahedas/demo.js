@@ -52,7 +52,6 @@ export default function (vieta) {
   [[34, -6, 4, 2.9, 0xa65f4b, 0.1], [40, -1, 5, 3.4, 0x8c5546, -0.3], [35, 3, 3.6, 2.7, 0xb0705a, 0.4], [46, 5, 4.4, 3, 0x7b6a5b, 0.1], [42, -11, 4.6, 3, 0x9a5c4a, 0.2], [50, -5, 5, 3.6, 0xa65f4b, -0.2], [35, -15, 3.8, 2.7, 0x7b6a5b, 0.6], [52, -14, 4.6, 3, 0xb0705a, 0.1], [55, 2, 4, 3, 0x8c5546, 0.5]].forEach(n => scene.add(namas(...n)));
   const tvora = new THREE.InstancedMesh(apvaliDeze(0.1, 0.9, 0.03, 1, 0.01), med(0xe9e3d3), 96), M = new THREE.Matrix4(); for (let i = 0; i < 96; i++) { const z = -17 + i * 0.25, x = 30.4 + Math.sin(z * 0.2) * 0.8; tvora.setMatrixAt(i, M.makeRotationY(Math.PI / 2).setPosition(x, aukstis(x, z) + 0.4, z)); } tvora.castShadow = true; scene.add(tvora);
   const rnd = atsit(11), vietos = []; while (vietos.length < 95) { const x = rnd() * 190 - 85, z = rnd() * 150 - 85, g = -(x - GR.x) * GR.kz + (z - GR.z) * GR.kx; if (Math.abs(g) < 8 || Math.abs(z) < 10 && x > -60 && x < 60 || z > 8 && z < 60 && x < 44 && x > -45 || x > 28 && x < 60 && z < 10 && z > -20) continue; vietos.push([x, z]); }
-  scene.add(medziai({ vietos, m: 1.35, h: aukstis, spalvos: ['#6f8c4e', '#5b7c48', '#87994f', '#4f7049'] }));
   const krumai = zole({ n: 700, plotas: 34, h: (x, z) => aukstis(x + GR.x, z + GR.z), tuscia: (x, z) => aukstis(x + GR.x, z + GR.z) < -2, dydis: 0.55, spalva: '#8a9a55' }); krumai.position.set(GR.x, 0, GR.z); scene.add(krumai);
 
   // Keliai: raudonas – kur skrido, žalias išsipiešia skrendant
@@ -95,7 +94,7 @@ export default function (vieta) {
   const tk0 = V(0, 0, 0);
 
   // Kameros: kiekvienas kadras grąžina vietą ir žiūrėjimo tašką, tarp jų pereinama sklandžiai
-  const siauras = () => camera.aspect < 1 ? 1.35 : camera.aspect < 1.3 ? 1.12 : 1, KP = V(1, 0, 0), saul = V(0, 0, 0);
+  let bandomas = null; const siauras = () => bandomas ?? (camera.aspect < 1 ? 1.35 : camera.aspect < 1.3 ? 1.12 : 1), KP = V(1, 0, 0), saul = V(0, 0, 0);
   const salia = (x, y, z, ty = 0) => (p, l) => { const k = siauras(); l.copy(taikinys.position); p.copy(l).add(tk0.set(x * k, y * k, z * k)); l.y += ty; };
   const paskos = (r, y) => (p, l) => { const k = siauras(); l.copy(taikinys.position); p.copy(l).addScaledVector(KP, -r * k); p.y += y * k; l.addScaledVector(KP, 2); };
   const KAM = {
@@ -111,6 +110,14 @@ export default function (vieta) {
     [9.8, (p, l) => { paskos(9, 4.6)(p, l); l.y -= 0.9; }],
     [14, (p, l, t, s) => { const k = siauras(), q = lygus(0, 6, s); l.copy(taikinys.position); l.y -= 0.6 + q * 0.9; p.set(33 - 5 * q + 3 * k, 3.4 + 2.4 * q + k, 22 + 5 * q + 3 * k); }],
   ];
+  let medziuLiko;
+  // Medžiai, kurie iš bet kurios kameros bent akimirką uždengtų dronus arba stovėtų tiesiai už jų ir su jais susilietų, į sceną nededami
+  { const kliudo = new Set(), tikrinti = () => { for (const kas of [taikinys.position, dron.position]) { const dx = kas.x - tk0b.x, dz = kas.z - tk0b.z, L2 = dx * dx + dz * dz || 1; vietos.forEach(([x, z], i) => { const u = ((x - tk0b.x) * dx + (z - tk0b.z) * dz) / L2; const y = tk0b.y + (kas.y - tk0b.y) * u - aukstis(x, z); if (u > -0.05 && u < 1 + 34 / Math.sqrt(L2) && Math.hypot(tk0b.x + dx * u - x, tk0b.z + dz * u - z) < 5.5 + 2 * Math.max(0, u - 1) && y > -3 && y < 11) kliudo.add(i); }); } }, tk0b = V(0, 0, 0), i0 = V(0, 0, 0);
+    for (bandomas of [1, 1.12, 1.35]) {
+      for (let i = 0; i <= 80; i++) { nustatyti(i / 80); KP.set(kryptis.x, 0, kryptis.z).normalize(); for (const k of ['sonas', 'paskos', 'griovys']) { KAM[k](tk0b, i0, i / 80); tikrinti(); } }
+      for (let s = 0; s <= PRISTATYMAS; s += 0.25) { const t = eigoje(s), k = KADRAI.findLast(q => s >= q[0]); nustatyti(t); KP.set(kryptis.x, 0, kryptis.z).normalize(); k[1](tk0b, i0, t, s - k[0]); tikrinti(); }
+    }
+    bandomas = null; KP.set(1, 0, 0); scene.add(medziai({ vietos: vietos.filter((_, i) => !kliudo.has(i)), m: 1.35, h: aukstis, spalvos: ['#6f8c4e', '#5b7c48', '#87994f', '#4f7049'] })); medziuLiko = vietos.length - kliudo.size; }
   let kamera = 'sonas', judesys = null, prist = null, paskKadras = -1; // judesys: perėjimas iš ankstesnio vaizdo
   const tk = V(0, 0, 0), tt = V(0, 0, 0);
   const keisti = (il = 1.5) => { judesys = maziauJudesio ? null : { s: 0, il, p: camera.position.clone().sub(taikinys.position), l: valdymas.target.clone().sub(taikinys.position) }; };
@@ -170,6 +177,6 @@ export default function (vieta) {
     kameraDabar(dt, t); seseliai();
   });
   nustatyti(0); kameraDabar(0, 0); seseliai();
-  vieta.testas = { laikas: v => { t = v; eina = false; juosta.nustatyti(v * 1000); myg(); }, kamera: k => { kameron(k); judesys = null; kamMyg.nustatyti(k); }, prist: s => { if (!prist) pristatyti(); if (s != null) prist.s = s; return prist.s; }, P };
+  vieta.testas = { laikas: v => { t = v; eina = false; juosta.nustatyti(v * 1000); myg(); }, kamera: k => { kameron(k); judesys = null; kamMyg.nustatyti(k); }, medziai: () => medziuLiko, prist: s => { if (!prist) pristatyti(); if (s != null) prist.s = s; return prist.s; }, P };
   return () => { window.removeEventListener('keydown', esc, true); P.uzdaryti(); };
 }

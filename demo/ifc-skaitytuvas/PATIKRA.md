@@ -6,16 +6,16 @@ Patikrinta 2026-12-28. Failai – vieši pavyzdžiai iš GitHub, ne mūsų sukur
 
 ## Lentelė
 
-„Faile“ suskaičiavo atskira programa, skaitanti IFC tekstą, o ne pats skaitytuvas. Paryškinta ten, kur skaičiai skiriasi. Laikas – skaitymas ir atpažinimas bandymų kompiuteryje, sekundėmis; telefone bus lėčiau (nematuota).
+„Faile“ suskaičiavo atskira programa, skaitanti IFC tekstą, o ne pats skaitytuvas. Paryškinta ten, kur skaičiai skiriasi. Laikas – skaitymas ir atpažinimas bandymų kompiuteryje, sekundėmis, matuotas prieš paskutines pataisas; dabar kiek ilgiau, o telefone bus dar lėčiau (nematuota).
 
 | Failas | Programa | IFC versija | MB | Sienos: faile / atpažinta | Langai: faile / atpažinta | Durys: faile / atpažinta | Fasade: sienos / langai / durys | Savybė „IsExternal“ sutampa su padėtimi | Laikas, s | Kas nepavyko ar pastebėta |
 |---|---|---|---|---|---|---|---|---|---|---|
-| os_Ettenheim-GIS-05-11-2006.ifc | Autodesk Architectural Desktop | IFC2X_FINAL | 31.1 | 1650 / 1650 | 380 / 380 | 27 / 27 | 1392 / 376 / 26 | nėra | 4.0 | Miesto kvartalas, ne vienas pastatas: tinklelis tik 0,5 m, todėl fasadai apytiksliai. |
-| ISSUE_068_ARK_NUS_skolebygg.ifc | Autodesk Revit 2019 (ENG) | IFC2X3 | 57.3 | 1057 / 1057 | 266 / 266 | 310 / 310 | 209 / 135 / 30 | 838 iš 1057 | 9.1 | Dukart įrašytų angų: 1, skaičiuojamos kartą. Neatpažinta dalis spalvotų fasado skydų prie langų. |
-| schependomlaan.ifc | ArchiCAD-64 | IFC2X3 | 49.3 | **934 / 883** | 259 / 259 | 205 / 205 | 503 / 134 / 53 | 711 iš 883 | 4.6 | Sienų be formos: 51, jos nerodomos. Dukart įrašytų angų: 156, skaičiuojamos kartą. 58 lauko langai ir durys be sienos, į kurią būtų įrašyti. |
-| dental_clinic.ifc | Autodesk Revit Architecture 2011 | IFC2X3 | 13.0 | 1080 / 1080 | 58 / 58 | 254 / 254 | 77 / 58 / 11 | 1067 iš 1080 | 2.2 | Dukart įrašytų angų: 5, skaičiuojamos kartą. |
-| os_HITOS_070308.ifc | ArchiCAD 11.0 | IFC2X3 | 64.1 | **849 / 846** | 226 / 226 | 198 / 198 | 380 / 215 / 53 | nėra | 3.9 | Sienų be formos: 3, jos nerodomos. Dukart įrašytų angų: 1, skaičiuojamos kartą. 11 langų liko nepriskirti fasadui. |
-| whale_AdvancedProject.ifc | Autodesk Revit 2021 (ENU) | IFC2X3 | 44.3 | 390 / 390 | 263 / 263 | 126 / 126 | 148 / 263 / 13 | 148 iš 390 | 7.5 | – |
+| os_Ettenheim-GIS-05-11-2006.ifc | Autodesk Architectural Desktop | IFC2X_FINAL | 31.1 | 1650 / 1650 | 380 / 380 | 27 / 27 | 1365 / 376 / 26 | nėra | 4.0 | Miesto kvartalas, ne vienas pastatas: tinklelis tik 0,5 m, todėl fasadai apytiksliai. Atskirtos sklypo sienos: 6 (422 m²). |
+| ISSUE_068_ARK_NUS_skolebygg.ifc | Autodesk Revit 2019 (ENG) | IFC2X3 | 57.3 | 1057 / 1057 | 266 / 266 | 310 / 310 | 260 / 135 / 30 | 889 iš 1057 | 9.1 | Neatpažinta dalis spalvotų fasado skydų prie langų. Dukart įrašytų angų: 1, skaičiuojamos kartą. |
+| schependomlaan.ifc | ArchiCAD-64 | IFC2X3 | 49.3 | **934 / 883** | 259 / 259 | 205 / 205 | 498 / 77 / 28 | 692 iš 883 | 4.6 | Sienos, kurių forma aprašyta, bet iš jos nieko nelieka arba jos nepavyko sukurti: 51. Dukart įrašytų angų: 255, skaičiuojamos kartą. 45 lauko langai ir durys be sienos, į kurią būtų įrašyti. |
+| dental_clinic.ifc | Autodesk Revit Architecture 2011 | IFC2X3 | 13.0 | 1080 / 1080 | 58 / 58 | 254 / 254 | 81 / 58 / 11 | 1071 iš 1080 | 2.2 | Dukart įrašytų angų: 5, skaičiuojamos kartą. |
+| os_HITOS_070308.ifc | ArchiCAD 11.0 | IFC2X3 | 64.1 | **849 / 846** | 226 / 226 | 198 / 198 | 383 / 215 / 53 | nėra | 3.9 | Sienos, kurių forma aprašyta, bet iš jos nieko nelieka arba jos nepavyko sukurti: 3. 11 langų liko nepriskirti fasadui. Dukart įrašytų angų: 1, skaičiuojamos kartą. |
+| whale_AdvancedProject.ifc | Autodesk Revit 2021 (ENU) | IFC2X3 | 44.3 | 390 / 390 | 263 / 263 | 126 / 126 | 149 / 263 / 13 | 149 iš 390 | 7.5 | – |
 | Office_A_20110811.ifc | Autodesk Revit Architecture 2011 | IFC2X3 | 4.1 | 487 / 487 | 69 / 69 | 102 / 102 | 18 / 69 / 6 | 487 iš 487 | 0.8 | – |
 | os_AC-20-Smiley-West-10-Bldg_fix.ifc | ARCHICAD-64 | IFC4 | 6.1 | 281 / 281 | 80 / 80 | 170 / 170 | 99 / 80 / 70 | 208 iš 262 | 2.1 | – |
 | C20-Institute-Var-2.ifc | ARCHICAD-64 | IFC4 | 10.9 | 121 / 121 | 206 / 206 | 77 / 77 | 46 / 206 / 1 | nėra | 1.1 | – |
@@ -24,12 +24,12 @@ Patikrinta 2026-12-28. Failai – vieši pavyzdžiai iš GitHub, ne mūsų sukur
 | S_Office_Integrated_Design_Archi.ifc | ARCHICAD | IFC2X3 | 31.1 | 226 / 226 | 0 / 0 | 65 / 65 | 10 / 0 / 0 | 226 iš 226 | 7.4 | – |
 | os_Allplan-Smiley-West.ifc | Allplan | IFC2X_FINAL | 4.1 | 135 / 135 | 40 / 40 | 85 / 85 | 38 / 31 / 35 | nėra | 0.4 | 40 langų ar durų be savo formos, vietoj jų imta anga. 9 langai liko nepriskirti fasadui. |
 | advanced_model.ifc | Autodesk Revit 2021 (ENU) | IFC2X3 | 35.3 | 133 / 133 | 0 / 0 | 124 / 124 | 14 / 0 / 3 | 14 iš 133 | 2.8 | Faile visos 133 sienos pažymėtos kaip išorinės. |
-| os_Jesse.1.ifc | Autodesk Revit 2013 | IFC2X3 | 2.7 | 160 / 160 | 0 / 0 | 61 / 61 | 59 / 0 / 17 | 145 iš 160 | 0.6 | Dukart įrašytų angų: 6, skaičiuojamos kartą. Rūsio sienos neatpažintos, 12 vidinių palaikytos išorinėmis. |
-| ISSUE_034_HouseZ.ifc | Asuni IFC Rhino Export Plug-In | IFC2X3 | 5.2 | 140 / 140 | 22 / 22 | 15 / 15 | 93 / 21 / 6 | nėra | 0.6 | – |
+| os_Jesse.1.ifc | Autodesk Revit 2013 | IFC2X3 | 2.7 | 160 / 160 | 0 / 0 | 61 / 61 | 59 / 0 / 17 | 145 iš 160 | 0.6 | Rūsio sienos neatpažintos, 12 vidinių palaikytos išorinėmis. Dukart įrašytų angų: 6, skaičiuojamos kartą. |
+| ISSUE_034_HouseZ.ifc | Asuni IFC Rhino Export Plug-In | IFC2X3 | 5.2 | 140 / 140 | 22 / 22 | 15 / 15 | 91 / 21 / 6 | nėra | 0.6 | Atskirtos sklypo sienos: 5 (57 m²). |
 | duplex.ifc | Autodesk Revit Architecture 2011 | IFC2X3 | 2.4 | 57 / 57 | 24 / 24 | 14 / 14 | 16 / 22 / 4 | 50 iš 57 | 0.2 | Stogo langų: 2. |
 | ISSUE_126_model.ifc | ARCHICAD-64 | IFC2X3 | 4.5 | 65 / 65 | 13 / 13 | 16 / 16 | 33 / 13 / 3 | 63 iš 65 | 0.2 | – |
 | os_Vogel_Gesamt.ifc | GtsIfc2xUtility for ADT3.3 | IFC2X_FINAL | 0.9 | 63 / 63 | 15 / 15 | 13 / 13 | 28 / 15 / 2 | nėra | 0.1 | – |
-| ys_Ifc4_Revit_ARC.ifc | Autodesk Revit 2021 (ENU) | IFC4 | 13.6 | 47 / 47 | 17 / 17 | 16 / 16 | 25 / 16 / 4 | 42 iš 47 | 0.7 | – |
+| ys_Ifc4_Revit_ARC.ifc | Autodesk Revit 2021 (ENU) | IFC4 | 13.6 | 47 / 47 | 17 / 17 | 16 / 16 | 12 / 16 / 4 | 27 iš 33 | 0.7 | Atskirtos sklypo sienos: 14 (382 m²). |
 | whale_LargeBuilding.ifc | Autodesk Revit 2021 (ENU) | IFC2X3 | 1.3 | 18 / 18 | 42 / 42 | 18 / 18 | 12 / 42 / 10 | 12 iš 18 | 0.2 | – |
 | os_AC90R1-niedriha-V2-2x3.ifc | ArchiCAD 9.0 | IFC2X3 | 2.4 | 45 / 45 | 16 / 16 | 16 / 16 | 23 / 16 / 4 | nėra | 0.4 | – |
 | os_4351.ifc | Autodesk Revit Architecture 2011 | IFC2X3 | 7.3 | 43 / 43 | 3 / 3 | 17 / 17 | 12 / 3 / 8 | 22 iš 43 | 0.5 | – |
@@ -49,7 +49,7 @@ Patikrinta 2026-12-28. Failai – vieši pavyzdžiai iš GitHub, ne mūsų sukur
 | bS_Building_2.3.ifc | IFC manager for sketchup | IFC2X3 | 0.1 | 4 / 4 | 0 / 0 | 0 / 0 | 3 / 0 / 0 | nėra | 0.0 | Viena iš 4 sienų klaidingai laikoma vidine. |
 | bS_Building_4.0.ifc | IFC manager for sketchup | IFC4 | 0.1 | 4 / 4 | 0 / 0 | 0 / 0 | 4 / 0 / 0 | nėra | 0.0 | Kontūras neuždaras, todėl remtasi savybe arba padėtimi. |
 | bS_Building_4.3.ifc | IFC manager for sketchup | IFC4X3_ADD2 | 0.1 | 4 / 4 | 0 / 0 | 0 / 0 | 4 / 0 / 0 | nėra | 0.0 | Kontūras neuždaras, todėl remtasi savybe arba padėtimi. |
-| os_06-03-01_windows_in_curved_wall_vw.ifc | VectorWorks 12.5.0 by Nemetschek North America | IFC2X3 | 0.5 | **1 / 0** | 2 / 2 | 0 / 0 | 0 / 0 / 0 | nėra | 0.0 | Sienų be formos: 1, jos nerodomos. |
+| os_06-03-01_windows_in_curved_wall_vw.ifc | VectorWorks 12.5.0 by Nemetschek North America | IFC2X3 | 0.5 | **1 / 0** | 2 / 2 | 0 / 0 | 0 / 0 / 0 | nėra | 0.0 | Sienos, kurių forma aprašyta, bet iš jos nieko nelieka arba jos nepavyko sukurti: 1. |
 | bS_wall_window.ifc | Test Application | IFC4 | 0.0 | 1 / 1 | 1 / 1 | 0 / 0 | 1 / 1 / 0 | 1 iš 1 | 0.0 | Kontūras neuždaras, todėl remtasi savybe arba padėtimi. |
 | os_Paolo.ifc | manual | IFC2X3 | 0.0 | – | – | – | – | – | – | Neatidaromas: faile nėra 3D geometrijos. |
 | os_FJK-Project-Final.ifc | Autodesk Architectural Desktop | IFC2X_FINAL | 0.2 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 / 0 | nėra | 0.1 | Rodomas, bet pastato elementų faile nėra. |
@@ -63,26 +63,53 @@ Skaitytuvas į pastatą „leidžia lauko orą“: horizontaliuose pjūviuose i�
 
 Tikro atsakymo šie failai neturi, todėl palyginta su **sienų pavadinimais** (Exterior, Interior, buitenblad, YV ir panašiai). Tai irgi ne tiesa, o tik kitas šaltinis:
 
-| Failas | Pavadinta išorine: atpažinta / praleista | Pavadinta vidine: teisingai / klaidingai fasade |
-|---|---|---|
-| schependomlaan.ifc | 336 / 27 | 82 / 23 |
-| FM_ARC_DigitalHub.ifc | 0 / 0 | 28 / 0 |
-| dental_clinic.ifc | 72 / 8 | 995 / 5 |
-| ISSUE_159_kleine_Wohnung_R22.ifc | 24 / 0 | 130 / 4 |
-| Office_A_20110811.ifc | 18 / 0 | 469 / 0 |
-| AC20-FZK-Haus.ifc | 8 / 0 | 5 / 0 |
-| duplex.ifc | 12 / 0 | 38 / 0 |
-| ISSUE_068_ARK_NUS_skolebygg.ifc | 164 / 92 | 547 / 8 |
-| os_ADT-FZK-Haus-2005-2006.ifc | 6 / 0 | 5 / 0 |
-| os_Jesse.1.ifc | 33 / 3 | 98 / 12 |
-| os_4351.ifc | 8 / 0 | 10 / 0 |
-| whale_AdvancedProject.ifc | 24 / 0 | 155 / 0 |
-| whale_LargeBuilding.ifc | 12 / 2 | 4 / 0 |
-| whale_TallBuilding.ifc | 16 / 0 | 8 / 0 |
-| ys_Ifc4_Revit_ARC.ifc | 0 / 0 | 17 / 0 |
-| **Iš viso** | **733 / 132** | **2591 / 52** |
+Lentelėje abu skaičiai rodomi kartu, kad gerinant vieną nepablogėtų kitas. Rodyklė reiškia „prieš pataisą → po jos“ (tie patys failai, ta pati pavadinimų taisyklė).
 
-Taigi pagal pavadinimus rasta 84 % išorinių sienų, o iš vidinių klaidingai fasadui priskirta 2 %. Dalis „praleistų“ – vidinis to paties fasado sluoksnis, parapetas ar stogo šulinėlis, bet dalis yra tikros klaidos.
+| Failas | Pavadinta išorine, iš viso | Iš jų rasta fasade | Praleista | Atpažinta kaip stogo parapetas ar liukas | Pavadinta vidine, iš viso | Iš jų klaidingai fasade |
+|---|---|---|---|---|---|---|
+| dental_clinic.ifc | 80 | 72 → 76 | 8 → 4 | 0 | 1000 | 5 → 5 |
+| ISSUE_068_ARK_NUS_skolebygg.ifc | 276 | 174 → 225 | 102 → 22 | 29 | 648 | 13 → 13 |
+| Office_A_20110811.ifc | 18 | 18 → 18 | 0 → 0 | 0 | 469 | 0 → 0 |
+| schependomlaan.ifc | 367 | 336 → 337 | 31 → 26 | 4 | 105 | 23 → 18 |
+| whale_AdvancedProject.ifc | 24 | 24 → 24 | 0 → 0 | 0 | 155 | 0 → 0 |
+| ISSUE_159_kleine_Wohnung_R22.ifc | 24 | 24 → 24 | 0 → 0 | 0 | 134 | 4 → 4 |
+| os_Jesse.1.ifc | 36 | 33 → 33 | 3 → 3 | 0 | 110 | 12 → 12 |
+| FM_ARC_DigitalHub.ifc | 4 | 4 → 4 | 0 → 0 | 0 | 78 | 0 → 0 |
+| duplex.ifc | 12 | 12 → 12 | 0 → 0 | 0 | 34 | 0 → 0 |
+| whale_TallBuilding.ifc | 16 | 16 → 16 | 0 → 0 | 0 | 8 | 0 → 0 |
+| os_4351.ifc | 8 | 8 → 8 | 0 → 0 | 0 | 10 | 0 → 0 |
+| whale_LargeBuilding.ifc | 14 | 12 → 12 | 2 → 2 | 0 | 4 | 0 → 0 |
+| ys_Ifc4_Revit_ARC.ifc | 0 | 0 → 0 | 0 → 0 | 0 | 17 | 0 → 1 |
+| AC20-FZK-Haus.ifc | 8 | 8 → 8 | 0 → 0 | 0 | 5 | 0 → 0 |
+| whale_BasicHouse.ifc | 4 | 4 → 4 | 0 → 0 | 0 | 9 | 0 → 0 |
+| os_ADT-FZK-Haus-2005-2006.ifc | 6 | 6 → 6 | 0 → 0 | 0 | 5 | 0 → 0 |
+| xbim_SampleHouse.ifc | 3 | 3 → 3 | 0 → 0 | 0 | 0 | 0 → 0 |
+| **Iš viso** | **900** | **754 → 810** | **146 → 57** | **33** | **2791** | **57 → 53** |
+
+Pagal pavadinimus fasade dabar randama 90 % išorinių sienų (buvo 84 %), o klaidingai fasadui priskirtos 1,9 % vidinių (57 → 53). Pagal plotą tai 959 → 846 m² vidinių sienų, kurių fasade neturėtų būti. Praleistų išorinių liko 319 m².
+
+Stulpelis „parapetas ar liukas“ – žemos sienelės ant stogo. Jos pavadintos išorinėmis, bet fasado plokštumai nepriklauso, todėl rodomos atskirai ir į fasado plotą neskaičiuojamos. Kieno nors nuomone jos galėtų būti fasadas, tada praleistų būtų 90, o ne 57.
+
+Viename faile (ys_Ifc4_Revit_ARC.ifc) po pataisos atsirado viena nauja klaida: 2 m² vidinė siena laikoma išorine.
+
+## Sklypo sienos
+
+Tvoros ir atraminės sienos, prie kurių iš abiejų pusių yra laukas ir virš kurių nėra stogo, dabar sudedamos į atskirą grupę „sklypo sienos“. Į fasado plotą ir sąmatą jos nepatenka. Atpažinus klaidingai, sieną galima vienu mygtuku grąžinti į fasadą.
+
+| Failas | Fasado sienos: prieš → po | Fasado plotas be angų, m²: prieš → po („–“: prieš neužrašytas) | Atskirtos sklypo sienos |
+|---|---|---|---|
+| ys_Ifc4_Revit_ARC.ifc | 25 → 12 | 693 → 311 | 14 (382 m²) |
+| ISSUE_034_HouseZ.ifc | 93 → 91 | – → 512 | 5 (57 m²), terasos sienelės |
+| os_Ettenheim-GIS-05-11-2006.ifc | 1392 → 1365 | – → 77623 | 6 (422 m²) |
+
+Kituose failuose sklypo sienų nerasta. Taisyklė veikia tik tada, kai faile yra stogas ar perdanga, o sienoje nėra langų. Lenktų tvorų ji neieško.
+
+## Kodėl schependomlaan faile 51 siena nerodoma
+
+Tai ne sienos „be formos“. Failas turi 934 sienas, ir tik 4 iš jų neturi savo formos aprašo (Body): jų forma sudėta į atskiras dalis. Kitų 51 forma aprašyta, bet iš jos nieko nelieka arba jos nepavyko sukurti: anga, įrašyta tokioje sienoje, didesnė už pačią sieną ir ją visą išpjauna. Dažniausiai tai langų rėmai, faile įrašyti kaip sienos.
+
+- „IfcOpenShell“ geometrijos negauna 55 sienoms: šioms 51 ir 4 sudėtinėms.
+- Šis skaitytuvas jos negauna 51 sienai, nes 4 sudėtines surenka iš jų dalių.
 
 ## Plotai
 
@@ -94,16 +121,32 @@ Kai kurios programos į failą įrašo savo suskaičiuotą sienos plotą be ang�
 | C20-Institute-Var-2.ifc | 121 | 2378,6 | 2443,9 | +2,7 % |
 | os_AC-20-Smiley-West-10-Bldg_fix.ifc | 270 | 3325,9 | 3448,1 | +3,7 % |
 | ISSUE_159_kleine_Wohnung_R22.ifc | 210 | 2192,6 | 2169,8 | −1,0 % |
-| ys_Ifc4_Revit_ARC.ifc | 47 | 946,0 | 954,6 | +0,9 % |
+| ys_Ifc4_Revit_ARC.ifc | 47 | 946,0 | 951,8 | +0,6 % |
 
 Skaitytuvas matuoja išorinę sienos plokštumą, o ArchiCAD – ne visada, todėl kampuose gaunama kiek daugiau. whale_* failuose tuo pačiu vardu įrašytas viso sienos paviršiaus plotas, todėl jie nepalyginti.
+
+## Savininko namų konfigūratoriaus failai
+
+Iš „Nakties siutas“ konfigūratoriaus (repozicija `Nakties-siutas`, šaka `naktis-cedreo`, eksportas `app/js/ifc.js`, įkėlimas b5cba5b) vietoje eksportuoti 3 skirtingi namai. Toje repozicijoje niekas nekeista. Fasado plotą be angų nepriklausomai suskaičiavo atskira programa („IfcOpenShell“ ir „shapely“) iš to paties failo.
+
+| Namas | Sienos: faile / atpažinta | Langai: faile / atpažinta | Durys: faile / atpažinta | Fasade: sienos / langai / durys | „IsExternal“ sutampa | Fasadas be angų, m²: skaitytuvas / atskira programa | Skirtumas |
+|---|---|---|---|---|---|---|---|
+| L formos namas (l-150) | 16 / 16 | 13 / 13 | 11 / 11 | 6 / 13 / 1 | 16 iš 16 | 159,1 / 156,5 | +1,7 % |
+| Namas su mansarda (mansarda-130) | 19 / 19 | 8 / 8 | 12 / 12 | 8 / 8 / 1 | 19 iš 19 | 160,4 / 160,4 | 0,0 % |
+| Dviaukštis klasikinis (dviaukstis-180) | 25 / 25 | 17 / 17 | 17 / 17 | 10 / 17 / 2 | 25 iš 25 | 290,9 / 291,0 | 0,0 % |
+
+L formos namo skirtumas atsiranda vidiniame kampe, kur sienų galai persidengia.
+
+Paties konfigūratoriaus rodomas fasado plotas kitoks: 210,3, 135,5 ir 343,5 m². Jis skaičiuojamas kitaip, su perdangos kraštu ir frontonais. Mansardos name verta pasitikrinti: konfigūratorius antram aukštui rodo 10,8 m² fasado, o jo paties IFC faile to aukšto lauko sienų yra 35,7 m². Kuris skaičius teisingas, čia nenustatyta.
 
 ## Kas dar silpna
 
 - Tai demonstracija: jokiam realiam užsakymui kiekių naudoti negalima, kol jų nepatikrino žmogus.
 - Lietuviškų projektų failų tarp bandytų nėra.
 - Lenktos ir L formos sienos rodomos, jų plotas skaičiuojamas, bet angų jose keisti negalima.
-- Dvigubos sienos (atskiri plytų ir šilumos sluoksniai): fasadu laikomas tik išorinis sluoksnis, kartais ir vidinis.
+- Dvigubos sienos (atskiri plytų ir šilumos sluoksniai): fasadu laikomas tik išorinis sluoksnis. Vidinis kartais vis dar patenka į fasadą.
+- Perdangos kraštas (juosta tarp aukštų) į fasado plotą neįskaičiuojamas.
+- Sklypo sienos atpažįstamos tik ten, kur faile yra stogas ar perdanga. Lenktos tvoros nepatikrintos.
 - Keičiant pastato matmenis, jis „perpjaunamas“ vietoje be langų. Kai tokios vietos nėra, matmens keisti neleidžiama.
 - Pakeistas pastatas išsaugomas IFC4 formatu kaip trikampių tinklas: kitos programos jį atidaro, bet sienos nebeturi savo sluoksnių ir parametrų. Trys tokie failai patikrinti „IfcOpenShell“ taisyklėmis, klaidų nerasta; ArchiCAD ir Revit programose nebandyta.
 

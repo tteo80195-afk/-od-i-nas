@@ -1,0 +1,47 @@
+// Kas kiekviename demo tikra, o kas sugalvota. Rodoma demo lange po nuoroda „Kas tikra, o kas sugalvota?“.
+export const TIESA = {
+  "dronu-salonas": {
+    tikra: ["Aprašytos užduotys – stebėjimas, perėmimas tinklu, krovinio pristatymas, ryšio perdavimas – yra bendrai žinomos dronų paskirtys.", "Modelius galima sukioti ir matyti vaizdinėje scenoje."],
+    sugalvota: ["Visi keturi dronai nupiešti šiai demonstracijai. Tokių gaminių nėra.", "Darbo scenos – animacija, o ne skrydžio skaičiavimas ar bandymas.", "Techninių duomenų čia nėra sąmoningai."],
+  },
+  "teo-shahedas": {
+    tikra: ["Mintis, kad gynyba gali panaudoti paties atskrendančio objekto judesį, yra savininko idėja, pasiskolinta iš aikido."],
+    sugalvota: ["Prilipimas, nukreipimas ir nusileidimas griovyje nupiešti, ne apskaičiuoti.", "Nepatikrinta, ar tai fiziškai įmanoma. Bandymų nedaryta.", "Vietovė, miestelis ir griovys sugalvoti."],
+  },
+  "evakavimas": {
+    tikra: ["Maršrutai ir atvykimo laikai tikrai skaičiuojami: trumpiausias kelias pagal žemėlapį, vietas ir greitį.", "Siūlomą planą randa programa, o uždarius kelią viskas persiskaičiuoja."],
+    sugalvota: ["Žemėlapis, sužeistieji, greičiai ir skubumo ribos.", "Siūlomas planas nebūtinai geriausias, medikai jo netikrino."],
+  },
+  "mediko-treniruoklis": {
+    tikra: ["Laikas, veiksmai ir klaidos užrašomi iš to, ką mokinys tikrai padarė.", "Bandymų palyginimas ir grupės suvestinė skaičiuojami iš šiame įrenginyje išsaugotų bandymų."],
+    sugalvota: ["Kraujavimo tempas, laiko ribos ir devynios vertinimo taisyklės. Medikas jų netikrino.", "Pavyzdinė grupė suvestinėje – sugalvoti mokiniai.", "Nežinoma, ar treniruoklis ko nors išmoko: su tikrais mokiniais nebandyta."],
+  },
+  "rusiavimas": {
+    tikra: ["Kiekvieno žmogaus būklė tikrai priklauso nuo tavo sprendimų ir laiko.", "Geriausia galima eiga randama perrinkus visas pagalbos eiles pagal šio demo taisykles."],
+    sugalvota: ["Sužeistieji, būklės skaičiai, minutės ir spalvų ribos. Medikas jų netikrino.", "Tai ne oficiali rūšiavimo tvarka."],
+  },
+  "rankos-tikslumas": {
+    tikra: ["Judesys matuojamas iš tikrų piršto, pieštuko ar pelės taškų: nuokrypis, laikas, sustojimai.", "Milimetrai rodomi tik sulyginus ekraną su banko kortele."],
+    sugalvota: ["Balo formulė ir pratimai. Su chirurgų rezultatais jie nelyginti.", "Ryšys tarp šio balo ir tikrų chirurgijos įgūdžių neįrodytas."],
+  },
+  "ifc-skaitytuvas": {
+    tikra: ["Failas tikrai skaitomas naršyklėje ir niekur nesiunčiamas. Matmenys ir plotai skaičiuojami iš jo geometrijos.", "Išbandyta su viešais svetimais failais, rezultatai su klaidomis surašyti faile PATIKRA.md.", "Pakeistą pastatą galima atsisiųsti kaip IFC4 failą."],
+    sugalvota: ["„Pavyzdinis namas“ sugeneruotas mūsų, tokio pastato nėra.", "Išorinės sienos atpažįstamos ne visada teisingai, todėl skaičius turi patikrinti žmogus.", "ArchiCAD ir Revit programose pakeistas failas nebandytas."],
+  },
+  "samata": {
+    tikra: ["Kiekiai skaičiuojami iš atidaryto pastato failo. Prie kiekvieno darbo parodyta, iš ko.", "Sudėtis, PVM ir CSV failas veikia iš tikrųjų."],
+    sugalvota: ["Visos kainos sugalvotos. Prie jų jau pridėta +10 %, atskiros rezervo eilutės nėra.", "Darbų sąrašas sutrumpintas: tikroje sąmatoje jų būtų daugiau."],
+  },
+  "ziedas": {
+    tikra: ["Atsisiunčiamas STL – vientisas uždaras kūnas milimetrais. Tai patikrinta programa penkiems žiedo pavyzdžiams.", "Dydis, tūris ir brėžinys skaičiuojami iš tavo pasirinkto žiedo."],
+    sugalvota: ["Žiedo formos nupieštos demonstracijai. Juvelyras jų nematė, nė vienas žiedas neatspausdintas ir neatlietas.", "Akmens blizgesys – vaizdo efektas, ne tikro akmens įvertinimas."],
+  },
+  "saldytuvas": {
+    tikra: ["Valgiaraštis tikrai sudaromas iš pažymėtų produktų, pirmiausia iš greičiausiai gendančių.", "Pirkinių sąrašas ir sunaudotas kiekis suskaičiuoti iš receptų."],
+    sugalvota: ["Produktų galiojimo dienos ir porcijos apytikslės, šaltinio jos neturi.", "Šaldytuvo turinys pradžioje sugalvotas."],
+  },
+  "chirurgo-naktis": {
+    tikra: ["Istorijos eiga ir pabaiga tikrai priklauso nuo trijų tavo sprendimų."],
+    sugalvota: ["Žmonės, vieta ir įvykiai. Sutapimai su tikrais žmonėmis atsitiktiniai.", "Medicininiai sprendimai parašyti istorijai, ne mokymui."],
+  },
+};

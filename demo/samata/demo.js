@@ -1,6 +1,6 @@
 // Sąmata iš pastato modelio: kiekiai iš IFC, kainos pavyzdinės ir keičiamos.
 import * as THREE from 'three';
-import { h, pakeisti, pasirinkimas, slankiklis, skaicius, eurai } from '../../js/ui.js';
+import { h, pakeisti, pasirinkimas, skaicius, eurai } from '../../js/ui.js';
 import { sukurtiPerziura, med, kunas } from '../../js/scena.js';
 import { atidaryti, nutraukti, gautiPavyzdi, pritaikyti, pradiniaiPar, bendra } from '../../js/ifc/modelis.js';
 import { pastatoVaizdas, STILIAI } from '../../js/ifc/vaizdas.js';
@@ -9,14 +9,14 @@ import { t as versti, kalba } from '../../js/kalba.js';
 // CSV: lietuviškai – kabliataškis ir kablelis skaičiuose, angliškai – kablelis ir taškas
 const EN = kalba === 'en', SK = EN ? ',' : ';', csvEil = e => e.split(';').map(x => versti(x)).join(SK);
 
-const LYGIAI = { paprastas: ['Paprastas', 0.85], vidutinis: ['Vidutinis', 1], geresnis: ['Geresnis', 1.3] }, RAKTAS = 'zpc-samata-kainos';
+const LYGIAI = { paprastas: ['Paprastas', 0.85], vidutinis: ['Vidutinis', 1], geresnis: ['Geresnis', 1.3] }, RAKTAS = 'zpc-samata-kainos', PRIEDAS = 1.1;
 const tiksliai = (n, v) => skaicius(n, v === 'vnt.' ? 0 : 1), sp = d => '#' + d.spalva.toString(16).padStart(6, '0');
 
 export default function (vieta) {
   const scena = h('div.scena'), skyd = h('div.skyd'); vieta.append(h('div.dalys', scena, skyd));
   const P = sukurtiPerziura(scena, { kamera: [12, 8, 16], taikinys: [0, 2.5, 0], fonas: 0xe6e9e4, max: 400, min: 1, ramus: true }); P.camera.far = 1500; P.saule.shadow.mapSize.set(2048, 2048);
   const pagr = kunas(new THREE.CircleGeometry(1, 64), med(0xd2d5c9), [0, -0.03, 0], [-Math.PI / 2, 0, 0]); pagr.castShadow = false; P.scene.add(pagr);
-  const vaizdas = pastatoVaizdas(P.scene); let M, rez, K, K0, gyvas = true, bandymas = 0, lygis = 'vidutinis', rezervas = 10, pvm = true, akt = null, savoNr = 1;
+  const vaizdas = pastatoVaizdas(P.scene); let M, rez, K, K0, gyvas = true, bandymas = 0, lygis = 'vidutinis', pvm = true, akt = null, savoNr = 1;
   // Įrašytos kainos lieka šiame įrenginyje, kiekiai – ne, nes jie priklauso konkrečiam pastatui
   let kainos = {}, savos = [], kiek2 = {}; const be = new Set();
   try { const s = JSON.parse(localStorage.getItem(RAKTAS)); if (s) { for (const d of DARBAI) if (Number.isFinite(s.kainos?.[d.id]?.med) && Number.isFinite(s.kainos[d.id].darb)) kainos[d.id] = s.kainos[d.id]; savos = (s.savos || []).filter(x => typeof x.vardas === 'string' && Number.isFinite(x.med) && Number.isFinite(x.darb) && Number.isFinite(x.kiek)).map(x => ({ ...x, id: 'savo' + savoNr++ })); } } catch { /* saugykla neprieinama */ }
@@ -43,10 +43,11 @@ export default function (vieta) {
   function skaitytiKiekius() { rez = pritaikyti(M, bendra.par); K = kiekiai(M, rez); K0 = keista() ? kiekiai(M, pritaikyti(M, pradiniaiPar())) : null; }
 
   // Eilutės: iš modelio ir pridėtos ranka
-  const kaina = d => d.savo ?? kainos[d.id] ?? { med: Math.round(d.med * LYGIAI[lygis][1]), darb: Math.round(d.darb * LYGIAI[lygis][1]) };
+  const suPriedu = x => Math.round(x * LYGIAI[lygis][1] * PRIEDAS * 10) / 10; // atskiros rezervo eilutės nėra: rinkos kaina iškart +10 %
+  const kaina = d => d.savo ?? kainos[d.id] ?? { med: suPriedu(d.med), darb: suPriedu(d.darb) };
   const eilute = (d, k) => { const q = d.savo ? d.savo.kiek : k ? k[d.id].kiek : kiek2[d.id] ?? K[d.id].kiek, p = kaina(d); return { d, kiek: q, med: p.med, darb: p.darb, vieneto: p.med + p.darb, suma: q * (p.med + p.darb) }; };
   const eil = k => [...DARBAI.filter(d => (k ?? K)[d.id].kiek > 0.01 || kiek2[d.id] > 0).map(d => eilute(d, k)), ...savos.map(s => eilute({ ...s, savo: s, gr: 'Papildomi darbai', spalva: 0x6b7f8f }))];
-  const suma = e => { const s = e.filter(x => !be.has(x.d.id)).reduce((a, x) => a + x.suma, 0), rz = s * rezervas / 100, mok = pvm ? (s + rz) * 0.21 : 0; return { s, rz, mok, viso: s + rz + mok }; };
+  const suma = e => { const s = e.filter(x => !be.has(x.d.id)).reduce((a, x) => a + x.suma, 0), mok = pvm ? s * 0.21 : 0; return { s, mok, viso: s + mok }; };
 
   function piesti() { // aktyvus darbas nuspalvinamas pastate
     const d = DARBAI.find(q => q.id === akt), vis = STILIAI.visas(M);
@@ -56,7 +57,7 @@ export default function (vieta) {
   function skaiciuoti() {
     const e = eil(), q = suma(e), grindys = K.grindys.kiek, did = Math.max(1, ...e.map(x => x.suma)), pok = K0 && !Object.keys(kiek2).length ? q.viso - suma(eil(K0)).viso : 0;
     pakeisti(sumos, h('div.rodikliai', h('div', h('b', { style: { fontSize: '34px' } }, eurai(q.viso)), h('span', `pavyzdinė suma ${pvm ? 'su PVM' : 'be PVM'}`)), grindys > 5 && h('div', h('b', eurai(q.viso / grindys)), h('span', 'vienam m² grindų'))),
-      h('p.pilka.maz', { style: { marginTop: '6px' } }, `Darbai ${eurai(q.s)}, rezervas ${eurai(q.rz)}${pvm ? `, PVM ${eurai(q.mok)}` : ''}.`),
+      h('p.pilka.maz', { style: { marginTop: '6px' } }, `${pvm ? `Darbai ${eurai(q.s)}, PVM ${eurai(q.mok)}. ` : ''}Kainos jau su +10 % prie rinkos kainos.`),
       Math.abs(pok) >= 1 && h('p.pran', { style: { marginTop: '10px' } }, `Dėl tavo pakeistų matmenų suma ${pok > 0 ? 'padidėjo' : 'sumažėjo'} ${eurai(Math.abs(pok))}.`));
     for (const x of e) { const el = lent.querySelector(`[data-suma="${x.d.id}"]`); if (!el) continue; const ne = be.has(x.d.id); el.textContent = eurai(ne ? 0 : x.suma); lent.querySelector(`[data-jst="${x.d.id}"]`).style.width = (ne ? 0 : Math.max(2, x.suma / did * 100)) + '%'; lent.querySelector(`[data-kiek="${x.d.id}"]`).textContent = `${tiksliai(x.kiek, x.d.vnt)} ${x.d.vnt} ×`; }
   }
@@ -85,10 +86,10 @@ export default function (vieta) {
     pakeisti(turinys, h('div', h('h2', { style: { overflowWrap: 'anywhere' } }, M.vardas), h('p.pilka.maz', keista() ? 'Naudojami tavo IFC skaitytuve pakeisti matmenys.' : 'Kiekiai suskaičiuoti iš pastato failo.')), sumos,
       !M.isor.length && h('p.pran.blogai', 'Išorinių sienų neatpažinta, todėl fasado darbų nėra. Jas galima pažymėti IFC skaitytuve.'),
       h('div', h('h3', { style: { marginBottom: '8px' } }, 'Kainų lygis'), pasirinkimas(Object.entries(LYGIAI).map(([k, v]) => [k, v[0]]), lygis, v => { lygis = v; lentele(); }, 'Kainų lygis')),
-      h('p.pilka.maz', 'Paspausk darbą: pastate matysi, kas skaičiuojama, o čia – iš ko kiekis ir kaina.'), lent, prideti(), slankiklis('Rezervas netikėtumams', { min: 0, max: 25, value: rezervas, rodyti: v => v + ' %', onchange: v => { rezervas = v; skaiciuoti(); } }), h('label.zyma', pv, 'Pridėti 21 % PVM'),
+      h('p.pilka.maz', 'Paspausk darbą: pastate matysi, kas skaičiuojama, o čia – iš ko kiekis ir kaina.'), lent, prideti(), h('label.zyma', pv, 'Pridėti 21 % PVM'),
       h('div.eile', h('button.mygt.pagr', { onclick: csv }, 'Atsisiųsti sąmatą (CSV)'), h('button.mygt', { onclick: csvKiekiai }, 'Kiekių žiniaraštis (CSV)')),
       h('div.eile', h('button.mygt', { onclick: () => kainuF.click() }, 'Įkelti kainas iš CSV'), atst, kainuF),
-      h('p.pilka.maz', 'Visos kainos išgalvotos kaip pavyzdys. Įrašyk savo, suma persiskaičiuos, o kainos liks šiame įrenginyje. Atsisiųstą sąmatą gali pataisyti skaičiuoklėje ir įkelti atgal.'),
+      h('p.pilka.maz', 'Visos kainos išgalvotos kaip pavyzdys ir jau su +10 % prie rinkos kainos, todėl atskiros rezervo eilutės nėra. Tavo įrašyta kaina skaičiuojama tokia, kokią įrašei, ir lieka šiame įrenginyje. Atsisiųstą sąmatą gali pataisyti skaičiuoklėje ir įkelti atgal.'),
       h('h3', 'Kitas pastatas'), h('div.eile', krMyg, stab, failas));
     lentele();
   }
@@ -99,7 +100,7 @@ export default function (vieta) {
     const e = eil().filter(x => !be.has(x.d.id)), q = suma(e);
     siusti('pavyzdine-samata.csv', [versti('PAVYZDINĖ SĄMATA – kainos pavyzdinės, ne pasiūlymas').replaceAll(EN ? ',' : '\0', ''), versti('Pastatas') + SK + tv(versti(M.vardas)), '', csvEil('Kodas;Grupė;Darbo pavadinimas;Vnt.;Kiekis;Medžiaga EUR;Darbas EUR;Vieneto kaina EUR;Suma EUR;Kiekis iš modelio;Iš ko suskaičiuota'),
       ...e.map(x => [x.d.id, versti(x.d.gr), tv(versti(x.d.vardas)), versti(x.d.vnt), n(x.kiek), n(x.med), n(x.darb), n(x.vieneto), n(x.suma), x.d.savo ? '' : n(K[x.d.id].kiek), tv(x.d.savo ? versti('įrašyta ranka') : K[x.d.id].is.map(i => i.map(z => versti(String(z))).join(' ')).join('; '))].join(SK)),
-      '', csvEil(`;;Darbai iš viso;;;;;;${n(q.s)}`), csvEil(`;;Rezervas ${rezervas} %;;;;;;${n(q.rz)}`), pvm && csvEil(`;;PVM 21 %;;;;;;${n(q.mok)}`), csvEil(`;;Iš viso;;;;;;${n(q.viso)}`)]);
+      '', csvEil(`;;Darbai iš viso;;;;;;${n(q.s)}`), pvm && csvEil(`;;PVM 21 %;;;;;;${n(q.mok)}`), csvEil(`;;Iš viso;;;;;;${n(q.viso)}`), csvEil(';;Pavyzdinės kainos jau su +10 % prie rinkos kainos;;;;;;')]);
   }
   const csvKiekiai = () => siusti('kiekiu-ziniarastis.csv', [csvEil('Tipas;Pavadinimas;GlobalId;Fasadas;Ilgis ar plotis m;Aukštis m;Plotas be angų m²'), ...ziniarastis(M, rez).map(([t, v, g, f, a, b, c]) => [versti(t), tv(v), tv(g), f, n(a, 3), n(b, 3), n(c, 3)].join(SK))]);
   function ikeltiKainas(t) {

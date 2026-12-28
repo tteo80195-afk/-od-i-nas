@@ -1,5 +1,5 @@
 // Pakeisto pastato įrašymas į IFC4 (IfcTriangulatedFaceSet). GlobalId paliekami tie patys, kad elementus būtų galima susieti su pradiniu failu.
-const TIPAI = { siena: 'IFCWALL', stiklas: 'IFCCURTAINWALL', langas: 'IFCWINDOW', durys: 'IFCDOOR', stogas: 'IFCROOF', perdanga: 'IFCSLAB', kita: 'IFCBUILDINGELEMENTPROXY', sklypas: 'IFCGEOGRAPHICELEMENT' };
+const TIPAI = { siena: 'IFCWALL', sklypoSiena: 'IFCWALL', stiklas: 'IFCCURTAINWALL', langas: 'IFCWINDOW', durys: 'IFCDOOR', stogas: 'IFCROOF', perdanga: 'IFCSLAB', kita: 'IFCBUILDINGELEMENTPROXY', sklypas: 'IFCGEOGRAPHICELEMENT' };
 const t = s => s == null || s === '' ? '$' : "'" + String(s).replaceAll('\\', '\\\\').replaceAll("'", "''").replace(/[\r\n\t]+/g, ' ').replace(/[^\x20-\x7e]+/g, x => '\\X2\\' + [...Array(x.length).keys()].map(i => x.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0')).join('') + '\\X0\\') + "'";
 const n = x => { const s = String(Math.round(x * 1e5) / 1e5); return s.includes('.') || s.includes('e') ? s : s + '.'; };
 const ABC = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';
@@ -28,7 +28,7 @@ export function ifcTekstas(M, rez) {
     const pd = rez.perdarytos.get(x), fr = rez.formos.get(x), i = rez.info.get(x.id);
     const id = irasyti(x.rusis, x.vardas || x.tipas, x.guid, pd ? [forma(pd.getAttribute('position').array, pd.index?.array)] : x.dalys.map((d, k) => forma(fr[k], d.idx)), i);
     if (x.isorine != null) savybes[!!x.isorine].push(id);
-    if (x.rusis === 'siena' && i) { const q = nauja(`IFCELEMENTQUANTITY(${g()},${ow},'Qto_WallBaseQuantities',$,$,(${nauja(`IFCQUANTITYAREA('GrossSideArea',$,$,${n(i.bruto)},$)`)},${nauja(`IFCQUANTITYAREA('NetSideArea',$,$,${n(i.neto)},$)`)}))`); nauja(`IFCRELDEFINESBYPROPERTIES(${g()},${ow},$,$,(${id}),${q})`); }
+    if ((x.rusis === 'siena' || x.rusis === 'sklypoSiena') && i) { const q = nauja(`IFCELEMENTQUANTITY(${g()},${ow},'Qto_WallBaseQuantities',$,$,(${nauja(`IFCQUANTITYAREA('GrossSideArea',$,$,${n(i.bruto)},$)`)},${nauja(`IFCQUANTITYAREA('NetSideArea',$,$,${n(i.neto)},$)`)}))`); nauja(`IFCRELDEFINESBYPROPERTIES(${g()},${ow},$,$,(${id}),${q})`); }
   }
   for (const s of rez.sluoksniai) irasyti('siena', 'Papildomas fasado sluoksnis', null, [forma(s.getAttribute('position').array, s.index?.array)]);
   for (const v of ['true', 'false']) if (savybes[v].length) nauja(`IFCRELDEFINESBYPROPERTIES(${g()},${ow},$,$,(${savybes[v].join()}),${nauja(`IFCPROPERTYSET(${g()},${ow},'Pset_WallCommon',$,(${nauja(`IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(${v === 'true' ? '.T.' : '.F.'}),$)`)}))`)})`);

@@ -58,7 +58,7 @@ export default function (vieta) {
   vieta.append(h('div.dalys', scena, skyd));
   const P = sukurtiPerziura(scena, { kamera: [0, 7.6, 9.4], taikinys: [0, 0, 0.1], fonas: 0xdfe3da, max: 22, min: 3, lubos: 1.42, fov: 40 });
   P.seseliuPlotas(7.5); P.saule.position.set(6, 11, 5); P.saule.shadow.mapSize.set(2048, 2048); P.saule.intensity = 2.6; const { scene, camera } = P; P.renderer.shadowMap.autoUpdate = false; scene.fog = new THREE.Fog(0xe2e2d2, 16, 60);
-  if (camera.aspect < 1.2) camera.position.multiplyScalar(1.12);
+  if (camera.aspect < 1.2) camera.position.multiplyScalar(1.2);
   const nelygu = (x, z) => { const r = Math.hypot(x, z); return r < 6.5 ? 0 : Math.min(1, (r - 6.5) / 6) * (Math.sin(x * 0.35) * 0.3 + Math.cos(z * 0.3 + x * 0.17) * 0.35); };
   const vietos = [[-3.3, -2], [-1.1, -2.3], [1.1, -2], [3.3, -2.2], [-3.5, 0.5], [-1.2, 0.3], [1.2, 0.5], [3.4, 0.3], [-3.2, 2.9], [-1.1, 3], [1.2, 2.9], [3.3, 3]];
   scene.add(dangus({ r: 120 }), zeme({ dydis: 90, d: 110, h: nelygu, spalvos: ['#b3b184', '#a5a878', '#c2b48a'] }), zole({ n: 700, plotas: 13, h: nelygu, tuscia: (x, z) => vietos.some(v => Math.hypot(v[0] - x, v[1] - z) < 1.15), dydis: 0.16 }), medziai({ n: 30, r1: 15, r2: 30, h: nelygu, det: 1 }), maisai([[-6.4, -1.5], [-5.9, -3.6], [-4.2, -4.9]], 4), maisai([[5.6, -4.4], [6.6, -2.8], [6.8, -1]], 3));
@@ -76,7 +76,7 @@ export default function (vieta) {
       const g = grupe(), f = figura(z.poza), a = atsit(i * 31 + 7 + sit); f.material.color.setHSL(0.1 + a() * 0.12, 0.12 * a(), 0.82 + a() * 0.16); if (i % 3 === 1) f.scale.setScalar(0.97); g.position.set(vietos[i][0], 0, vietos[i][1]); g.rotation.y = (i * 1.7) % 0.9 - 0.45;
       const zenkl = new THREE.Mesh(zenklG, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); zenkl.position.y = 0.022;
       const pagalba = grupe(deze(0.34, 0.03, 0.1, 0xffffff), deze(0.1, 0.032, 0.34, 0xffffff), kunas(new THREE.CylinderGeometry(0.27, 0.27, 0.02, 30), 0x2f7d5b)); pagalba.position.set(-0.78, 0.05, 0.1); pagalba.visible = false;
-      const hit = new THREE.Mesh(hitG, new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 0.6; hit.userData.i = i; const nr = etikete(String(i + 1), { dydis: 0.4 }); nr.position.set(0.82, 0.3, 0.1);
+      const hit = new THREE.Mesh(hitG, new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 0.6; hit.userData.i = i; const maza = camera.aspect < 1.2, nr = etikete(String(i + 1), { dydis: maza ? 0.68 : 0.46 }); nr.position.set(maza ? 0.86 : 0.82, maza ? 0.42 : 0.3, 0.1);
       g.add(f, zenkl, pagalba, hit, nr); scene.add(g); return { g, f, zenkl, pagalba, hit };
     });
     medT.set(2.4, 0, -3.7); medikas.position.copy(medT); dirba = false;
