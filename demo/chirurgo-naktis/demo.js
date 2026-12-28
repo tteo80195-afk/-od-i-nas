@@ -1,8 +1,8 @@
 // Karo chirurgo naktis: trumpa išgalvota istorija su trimis sprendimais ir pasekmėmis.
 import * as THREE from 'three';
 import { h, pakeisti, maziauJudesio } from '../../js/ui.js';
-import { sukurtiPerziura, med, kunas, deze, cilindras, rutulys, grupe } from '../../js/scena.js';
-import { kapsule } from '../../js/modeliai/dronai.js';
+import { sukurtiPerziura } from '../../js/scena.js';
+import { palapine, lietausGarsas } from './palapine.js';
 
 // Kiekviena scena: laikas, vaizdas, tekstas (gali priklausyti nuo ankstesnių sprendimų) ir pasirinkimai
 const SCENOS = {
@@ -20,59 +20,56 @@ const SCENOS = {
 };
 const PAVAD = { pirmas: { tomas: 'Pirmas ant stalo gulėjo Tomas', ona: 'Pirma ant stalo gulėjo Ona' }, antras: { sviesa: 'Kuras atiteko lempoms', siluma: 'Kuras atiteko šildytuvams' }, trecias: { priesas: 'Operavai priešo kareivį', savas: 'Pirma sutvarkei savo kareivį' } };
 
+const BAIGTYS = 'zpc-chirurgo-naktys', skaityti = () => { try { return new Set(JSON.parse(localStorage.getItem(BAIGTYS)) || []); } catch { return new Set(); } };
+
 export default function (vieta) {
   const scena = h('div.scena', { style: { background: '#10181c' } }), skyd = h('div.skyd'); vieta.append(h('div.dalys', scena, skyd));
-  const P = sukurtiPerziura(scena, { kamera: [0, 2.3, 5.2], taikinys: [0, 0.9, 0], fonas: 0x121c22, min: 1.2, max: 7.5, lubos: 1.5 }), { scene, camera, valdymas } = P;
-  const hemi = scene.children.find(o => o.isHemisphereLight); P.saule.castShadow = false; scene.fog = new THREE.Fog(0x121c22, 7, 16);
-  // Palapinė
-  const br = med(0x59664f, { side: THREE.DoubleSide, roughness: 1 }); const gr = kunas(new THREE.PlaneGeometry(9, 8), med(0x5a5144), [0, 0, 0], [-Math.PI / 2, 0, 0]); scene.add(gr);
-  const siena = kunas(new THREE.PlaneGeometry(8, 2.2), br, [0, 1.1, -3]), sk = new THREE.Shape([[-4, 2.2], [4, 2.2], [0, 3.6]].map(t => new THREE.Vector2(...t))); scene.add(siena, kunas(new THREE.ShapeGeometry(sk), br, [0, 0, -3]));
-  for (const s of [-1, 1]) scene.add(kunas(new THREE.PlaneGeometry(6.4, 2.2), br, [s * 4, 1.1, 0], [0, -s * Math.PI / 2, 0]), kunas(new THREE.PlaneGeometry(4.25, 6.4), br, [s * 2, 2.9, 0], [-Math.PI / 2, s * 0.336, 0]));
-  for (const x of [-4, 0, 4]) scene.add(cilindras(0.035, 0.035, x ? 2.2 : 3.6, 0x8a8f86, [x * 0.985, x ? 1.1 : 1.8, -2.9]));
-  const durys = kunas(new THREE.PlaneGeometry(1.3, 1.9), new THREE.MeshBasicMaterial({ color: 0x1c2b38 }), [2.6, 0.95, -2.97]); durys.castShadow = false; scene.add(durys);
-  // Stalas, lovos, žmonės
-  const zmogus = (sp, x, y, z, ant) => { const X = Math.PI / 2, g = grupe(rutulys(0.12, 0xd3a98a, [-0.72, 0.12, 0]), kapsule(0.16, 0.4, sp, [-0.32, 0.1, 0], [0, 0, X]), kapsule(0.09, 0.62, sp, [0.38, 0.08, 0.1], [0, 0, X]), kapsule(0.09, 0.62, sp, [0.38, 0.08, -0.1], [0, 0, X])); if (ant) g.add((k => { k.scale.z = 1.35; return k; })(kapsule(0.2, 0.75, ant, [0.36, 0.05, 0], [0, 0, X]))); g.position.set(x, y, z); return g; };
-  const stovintis = (sp, x, z, r) => { const g = grupe(kapsule(0.18, 0.55, sp, [0, 1.05, 0]), rutulys(0.13, 0xd3a98a, [0, 1.62, 0]), kunas(new THREE.SphereGeometry(0.138, 20, 12, 0, 7, 0, 1.4), sp, [0, 1.64, 0]), kapsule(0.085, 0.55, 0x3a4440, [0.1, 0.36, 0]), kapsule(0.085, 0.55, 0x3a4440, [-0.1, 0.36, 0]), kapsule(0.06, 0.36, sp, [0.2, 1.08, 0.18], [1.1, 0, 0]), kapsule(0.06, 0.36, sp, [-0.2, 1.08, 0.18], [1.1, 0, 0])); g.position.set(x, 0, z); g.rotation.y = r; return g; };
-  const lova = (x, z, r) => { const g = grupe(deze(1.9, 0.07, 0.75, 0x7d8579, [0, 0.42, 0]), ...[[-0.85, 0.3], [0.85, 0.3], [-0.85, -0.3], [0.85, -0.3]].map(([a, c]) => cilindras(0.025, 0.025, 0.4, 0x6b7270, [a, 0.2, c]))); g.position.set(x, 0, z); g.rotation.y = r; return g; };
-  const stalas = grupe(deze(2, 0.09, 0.8, 0x8fa09f, [0, 0.88, 0]), cilindras(0.12, 0.2, 0.84, 0x7e8a88, [0, 0.42, 0])); scene.add(stalas);
-  scene.add(lova(-2.7, -1.6, 0.15), lova(-2.7, 0.2, -0.1), lova(2.5, 0.5, 0.1), deze(0.6, 0.5, 0.5, 0x4e6a55, [1.6, 0.25, -2.4]), deze(0.5, 0.35, 0.45, 0x6a5b45, [1.65, 0.68, -2.42]), deze(0.16, 0.05, 0.51, 0xe8ebe6, [1.6, 0.3, -2.39]), deze(0.05, 0.16, 0.51, 0xe8ebe6, [1.6, 0.3, -2.39]));
-  scene.add(grupe(deze(0.7, 0.45, 0.45, 0xa06a2c, [-0.9, 0.24, -2.4]), cilindras(0.09, 0.09, 0.2, 0x39464a, [-0.9, 0.5, -2.4])));
-  const Z = { tomas: zmogus(0x6d7a5a, 0, 0, 0, 0x9fb3b4), ona: zmogus(0x8a5f6f, 0, 0, 0, 0xc4b99b), priesas: zmogus(0x6b6257, 0, 0, 0, 0x8d8a83), savas: stovintis(0x5f6f50, 1.5, 0.9, -2.2), kitas: zmogus(0x65705f, -2.7, 0.47, -1.6, 0xa9a48c) }; Object.values(Z).forEach(z => scene.add(z)); Z.kitas.rotation.y = 0.15;
-  const tu = stovintis(0x3f8a80, 0, -0.85, 0), ieva = stovintis(0x7fa9a0, 1.05, -0.5, -0.7); scene.add(tu, ieva);
-  const lempa = grupe(cilindras(0.3, 0.42, 0.16, 0xdfe4e1, [0, 0, 0]), cilindras(0.36, 0.36, 0.02, new THREE.MeshBasicMaterial({ color: 0xfff3cf }), [0, -0.09, 0]), cilindras(0.012, 0.012, 1, 0x39464a, [0, 0.55, 0])); lempa.position.set(0, 2.5, 0); lempa.traverse(o => { o.castShadow = false; }); scene.add(lempa);
-  const sviesa = new THREE.SpotLight(0xffe9bf, 17, 9, 0.85, 0.55, 1.6); sviesa.position.set(0, 2.4, 0.05); sviesa.target.position.set(0, 0, 0); sviesa.castShadow = true; sviesa.shadow.mapSize.set(1024, 1024); sviesa.shadow.normalBias = 0.03; scene.add(sviesa, sviesa.target);
-  const zib = new THREE.PointLight(0xffb566, 5, 7); zib.position.set(-2.2, 1.5, 0.9); const silp = new THREE.PointLight(0x9cc3ff, 1.2, 6); silp.position.set(2.7, 1.6, -2.2); scene.add(zib, silp, rutulys(0.05, new THREE.MeshBasicMaterial({ color: 0xffd596 }), [-2.2, 1.5, 0.9]));
+  const P = sukurtiPerziura(scena, { kamera: [0, 2.3, 5.2], taikinys: [0, 0.9, 0], fonas: 0x121c22, min: 1.2, max: 5.6, lubos: 1.5 }), { scene, camera, valdymas } = P;
+  const hemi = scene.children.find(o => o.isHemisphereLight); P.saule.castShadow = false; P.saule.position.set(2.6, 2.4, -6); scene.fog = new THREE.Fog(0x121c22, 7, 16); P.renderer.shadowMap.autoUpdate = false;
+  const L = palapine(P), { Z } = L;
 
-  const KAM = { visa: [[0.4, 2.2, 5.1], [0, 1, -0.4]], lovos: [[-0.4, 2, 3.4], [-1.3, 0.6, -0.5]], stalas: [[0.9, 1.95, 2.5], [0, 0.95, -0.1]], lempa: [[-1.5, 1.35, 3], [0.1, 1.6, -0.4]], durys: [[-0.9, 1.7, 3.1], [1.6, 0.85, -1.2]], rytas: [[-1.6, 2, 4.6], [0.7, 1, -1]] };
-  let p = {}, dab, tk = new THREE.Vector3(), tt = new THREE.Vector3(), veda = true, rytas = 0;
+  // Kiekvienos scenos kamera: iš kur ir į ką
+  const KAM = { visa: [[0.2, 1.95, 3.1], [0.35, 1.0, -0.9]], pirmas: [[-0.35, 1.95, 3.1], [-1.75, 0.3, 0.7]], 'pirmas-tomas': [[1.15, 1.85, 2.0], [-0.5, 0.8, 0.1]], 'pirmas-ona': [[1.15, 1.85, 2.0], [-0.5, 0.8, 0.1]], antras: [[-0.95, 1.45, 2.5], [0.15, 1.45, -0.5]], 'antras-sviesa': [[0.3, 1.7, 2.7], [-2.4, 0.5, 0.2]], 'antras-siluma': [[0.35, 1.75, 2.8], [-1.0, 0.75, 0.1]], trecias: [[0.85, 1.95, 1.5], [1.95, 0.5, -1.5]], 'trecias-priesas': [[1.35, 1.8, 1.9], [-0.05, 1.0, -0.2]], 'trecias-savas': [[1.0, 1.95, 1.5], [1.6, 0.6, -1.6]], rytas: [[-1.5, 1.85, 2.7], [1.0, 0.95, -1.4]] };
+  let p = {}, dab, tk = new THREE.Vector3(), tt = new THREE.Vector3(), veda = true, rytas = 0, garsas = null, garsu = false, nuo = 0;
   const deti = (z, x, y, zz, r = 0) => { z.visible = true; z.position.set(x, y, zz); z.rotation.y = r; };
-  function isdestyti(id) { // kas kur guli šioje scenoje
-    const ant = (z) => deti(z, 0, 0.93, 0), L1 = z => deti(z, -2.7, 0.47, 0.2, -0.1), L2 = z => deti(z, 2.5, 0.47, 0.5, 0.1), A = p.pirmas === 'ona' ? Z.ona : Z.tomas, B = p.pirmas === 'ona' ? Z.tomas : Z.ona;
-    Object.values(Z).forEach(z => { z.visible = false; }); Z.kitas.visible = true;
-    if (id === 'pirmas') { L1(Z.tomas); L2(Z.ona); deti(Z.ona, -1.35, 0.03, 1.35, 0.2); }
-    else if (id.startsWith('pirmas-')) { ant(A); L1(B); } else if (id !== 'pradzia') { L1(A); L2(B); }
-    if (id === 'trecias') { deti(Z.priesas, 1.9, 0.03, -1.4, 0.4); Z.savas.visible = true; } if (id === 'trecias-priesas') { ant(Z.priesas); Z.savas.visible = true; } if (id === 'trecias-savas') deti(Z.priesas, 1.9, 0.03, -1.4, 0.4), Z.savas.visible = true; if (id === 'rytas' && p.trecias === 'priesas') ant(Z.priesas);
-    const prieLovu = id === 'antras-sviesa'; ieva.position.set(prieLovu ? -1.75 : id === 'trecias-savas' ? 2.0 : 1.05, 0, prieLovu ? -0.7 : id === 'trecias-savas' ? -2.3 : -0.55); ieva.rotation.y = prieLovu ? -1.6 : id === 'trecias-savas' ? 0.2 : -0.7;
+  const LOVOS = [[-2.75, 0.46, 0.2, -0.06], [2.65, 0.46, 0.5, 0.06]], STALAS = [0, 0.925, 0, 0], GRINDYS = [-1.2, 0.145, 1.45, 0.12], DURYS = [2.05, 0.145, -1.35, 0.25];
+  function isdestyti(id) { // kas kur guli ir stovi šioje scenoje
+    const A = p.pirmas === 'ona' ? Z.ona : Z.tomas, B = p.pirmas === 'ona' ? Z.tomas : Z.ona, trecia = id.startsWith('trecias');
+    Object.values(Z).forEach(z => { z.visible = false; }); L.N.grindu.visible = L.N.durys.visible = false; deti(Z.kitas, -2.75, 0.46, -1.75, 0.1); deti(Z.kitas2, -2.75, 0.46, 2.0, 0.04);
+    if (id === 'pirmas') { deti(Z.tomas, ...LOVOS[0]); deti(Z.ona, ...GRINDYS); L.N.grindu.visible = true; } else if (id.startsWith('pirmas-')) { deti(A, ...STALAS); deti(B, ...LOVOS[0]); } else if (id === 'rytas' && p.pirmas === 'ona') { deti(Z.onaSedi, 2.6, 0.46, 0.42, -Math.PI / 2); deti(Z.tomas, ...LOVOS[0]); } else if (id !== 'pradzia') { deti(A, ...LOVOS[0]); deti(B, ...LOVOS[1]); }
+    if (id === 'trecias' || id === 'trecias-savas') { deti(Z.priesas, ...DURYS); L.N.durys.visible = true; } if (id === 'trecias-priesas' || id === 'rytas' && p.trecias === 'priesas') deti(Z.priesas, ...STALAS);
+    if (id === 'trecias') deti(Z.savas, 3.25, 0, -0.75, -1.9); if (id === 'trecias-priesas') deti(Z.savas, -1.0, 0, 0.62, 1.35); if (id === 'trecias-savas') deti(Z.savas, 1.15, 0, -1.2, -1.1);
+    const tu = { pradzia: [0.1, -0.78, 0.15], pirmas: [-0.35, 0.35, -1.1], 'antras-sviesa': [-0.2, -0.75, -0.6], trecias: [0.95, -1.35, 1.25], 'trecias-savas': [0.5, -1.0, 1.75], rytas: [0.5, -1.5, 0.75] }[id] || [0.05, -0.72, 0]; deti(Z.tu, tu[0], 0, tu[1], tu[2]);
+    if (id === 'pirmas-tomas') deti(Z.ievaTupi, -1.95, 0, 0.3, -Math.PI / 2); else { const v = { pradzia: [1.15, -1.7, -0.5], pirmas: [-1.6, -0.35, -0.7], 'pirmas-ona': [0.75, -0.72, -0.35], antras: [1.0, -0.65, -0.9], 'antras-sviesa': [-1.75, 0.05, -1.5], trecias: [1.75, -2.2, 0.35], 'trecias-savas': [2.55, -2.35, -0.25], rytas: [1.75, 0.35, 1.45] }[id] || [0.8, -0.72, -0.3]; deti(Z.ieva, v[0], 0, v[1], v[2]); }
+    const sviecia = id === 'antras-siluma' || id === 'trecias-priesas' && p.antras === 'siluma'; if (sviecia) deti(Z.vairuotojas, -0.95, 0, -0.75, 0.95); else if (id === 'trecias') deti(Z.vairuotojas, 2.75, 0, -2.4, -0.35);
+    L.zsv.intensity = sviecia ? 26 : 0; L.zsv.position.set(-0.6, 1.42, -0.42); L.zsv.target.position.set(0.15, 0.95, 0.05); Z.priesas.userData.tyli = id === 'trecias-savas';
+    if (id === 'rytas' || trecia) L.uzl.forEach((u, i) => { u.rotation.y = (i ? -1 : 1) * 1.1; }); else L.uzl.forEach((u, i) => { u.rotation.y = (i ? -1 : 1) * 0.5; });
+    P.renderer.shadowMap.needsUpdate = true;
   }
   function rodyti(id) {
-    dab = id; const s = SCENOS[id], t = s.tekstas.map(x => typeof x === 'function' ? x(p) : x); isdestyti(id); const [a, b] = KAM[s.vaizdas], k = camera.aspect < 1.2 ? 1.12 : 1; tk.set(a[0] * k, a[1], a[2] * k); tt.set(...b); veda = true; if (maziauJudesio || id === 'pradzia') { camera.position.copy(tk); valdymas.target.copy(tt); }
-    const antr = h('h2', { tabIndex: -1, style: { outline: 'none' } }, s.antr);
+    dab = id; nuo = performance.now(); const s = SCENOS[id], t = s.tekstas.map(x => typeof x === 'function' ? x(p) : x); isdestyti(id); L.laikas(s.laikas); const [a, b] = KAM[id] || KAM.visa; const siaura = camera.aspect < 1.2; tk.set(a[0], a[1], a[2]); tt.set(...b); camera.fov = siaura ? 52 : 45; camera.updateProjectionMatrix(); veda = true; if (maziauJudesio || id === 'pradzia') { camera.position.copy(tk); valdymas.target.copy(tt); }
+    const antr = h('h2', { tabIndex: -1, style: { outline: 'none' } }, s.antr); let naktys = null; if (s.pabaiga) { naktys = skaityti(); naktys.add([p.pirmas, p.antras, p.trecias].join('-')); try { localStorage.setItem(BAIGTYS, JSON.stringify([...naktys])); } catch { /* privatus langas */ } }
     pakeisti(skyd, h('p.pilka', { style: { fontVariantNumeric: 'tabular-nums', fontWeight: 600 } }, s.laikas), antr, t.map(x => h('p', { style: { fontSize: '17.5px', lineHeight: 1.6 } }, x)),
       s.pasirinkimai && h('div', { style: { display: 'grid', gap: '10px', marginTop: '4px' } }, h('h3', 'Ką darai?'), s.pasirinkimai.map(([v, tx]) => h('button.mygt', { style: { justifyContent: 'flex-start', textAlign: 'left', minHeight: '52px' }, onclick: () => { p[id] = v; rodyti(`${id}-${v}`); } }, tx))),
       s.toliau && h('button.mygt.pagr', { style: { alignSelf: 'start' }, onclick: () => rodyti(s.toliau) }, 'Toliau'),
-      s.pabaiga && [h('div', { style: { borderTop: '1px solid var(--linija)', paddingTop: '14px' } }, h('h3', 'Tavo naktis'), h('ol', { style: { margin: '8px 0', paddingLeft: '22px' } }, Object.entries(PAVAD).map(([k2, v]) => h('li', v[p[k2]] + '.'))), h('p.pilka', 'Teisingo atsakymo čia nėra. Yra tik kita naktis.')), h('button.mygt.pagr', { style: { alignSelf: 'start' }, onclick: () => { p = {}; rodyti('pradzia'); } }, 'Išgyventi naktį iš naujo'), h('p.pilka.maz', 'Istorija ir visi žmonės išgalvoti.')]);
-    skyd.scrollTop = 0; if (id !== 'pradzia') antr.focus({ preventScroll: true });
+      s.pabaiga && [h('div', { style: { borderTop: '1px solid var(--linija)', paddingTop: '14px', display: 'grid', gap: '10px' } }, h('h3', 'Tavo naktis'), Object.entries(PAVAD).map(([k2, v]) => h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' } }, h('span', v[p[k2]] + '.'), h('button.mygt', { style: { flex: 'none' }, onclick: () => { const e = Object.keys(PAVAD); for (const q of e.slice(e.indexOf(k2))) delete p[q]; rodyti(k2); } }, 'Grįžti čia'))), h('p.pilka', 'Teisingo atsakymo čia nėra. Yra tik kita naktis.')), h('p.pilka.maz', `Matei ${naktys.size} iš 8 galimų naktų.`), h('button.mygt.pagr', { style: { alignSelf: 'start' }, onclick: () => { p = {}; rodyti('pradzia'); } }, 'Išgyventi naktį iš naujo'), h('p.pilka.maz', 'Istorija ir visi žmonės išgalvoti.')]);
+    skyd.scrollTop = 0; if (id !== 'pradzia') antr.focus({ preventScroll: true }); garsas?.stipris(garsu ? (dab === 'rytas' ? 0.12 : 1) : 0);
   }
+  const garsoMyg = h('button.mygt', { 'aria-pressed': false, style: { position: 'absolute', right: '10px', top: '10px', minHeight: '40px' }, onclick: () => { try { garsas ??= lietausGarsas(); } catch { garsoMyg.hidden = true; return; } garsu = !garsu; garsas.stipris(garsu ? (dab === 'rytas' ? 0.12 : 1) : 0); garsoMyg.setAttribute('aria-pressed', garsu); } }, 'Lietaus garsas'); scena.append(garsoMyg);
   P.renderer.domElement.addEventListener('pointerdown', () => { veda = false; });
-  const naktis = new THREE.Color(0x121c22), ausra = new THREE.Color(0xc9b8a6), dN = new THREE.Color(0x1c2b38), dR = new THREE.Color(0xffd9a8);
+  const naktis = new THREE.Color(0x121c22), ausra = new THREE.Color(0xc9b8a6);
   P.kadras((dt, t) => {
     if (veda && !maziauJudesio) { const f = 1 - Math.exp(-dt * 1.8); camera.position.lerp(tk, f); valdymas.target.lerp(tt, f); }
-    const s = SCENOS[dab]; rytas += ((dab === 'rytas' ? 1 : dab.startsWith('trecias-') ? 0.35 : 0) - rytas) * Math.min(1, dt * 1.4);
-    const mirga = s.lempa === 'mirga' && !maziauJudesio ? (Math.sin(t * 13) + Math.sin(t * 7.3) > 1.1 ? 0.12 : 0.8) : s.lempa === 'mirga' ? 0.5 : s.lempa === 'silpna' || p.antras === 'siluma' ? 0.22 : 1;
-    sviesa.intensity += (17 * mirga * (1 - rytas * 0.6) - sviesa.intensity) * Math.min(1, dt * 9); lempa.children[1].material.color.setScalar(0.25 + 0.75 * mirga);
-    zib.intensity = (p.antras === 'siluma' ? 11 : 5) * (1 - rytas * 0.5) + Math.sin(t * 5) * 0.25; hemi.intensity = 0.55 + rytas * 1.5; P.saule.intensity = rytas * 0.8; scene.background.copy(naktis).lerp(ausra, rytas); scene.fog.color.copy(scene.background); durys.material.color.copy(dN).lerp(dR, rytas);
-    const kv = Math.sin(t * 1.7) * 0.012; tu.scale.y = ieva.scale.y = 1 + kv * 0.6; for (const k in Z) if (k !== 'savas') Z[k].scale.y = dab === 'trecias-savas' && k === 'priesas' ? 1 : 1 + kv * 2;
+    const s = SCENOS[dab], silta = p.antras === 'siluma', tn = (performance.now() - nuo) / 1000; rytas += ((dab === 'rytas' ? 1 : dab.startsWith('trecias-') ? 0.3 : 0) - rytas) * Math.min(1, dt * 1.4);
+    const mirga = s.lempa === 'mirga' && !maziauJudesio ? (Math.sin(t * 13) + Math.sin(t * 7.3) > 1.1 ? 0.12 : 0.8) : s.lempa === 'mirga' ? 0.5 : s.lempa === 'silpna' || silta ? 0.16 : 1;
+    L.sv.intensity += (15 * mirga * (1 - rytas * 0.6) - L.sv.intensity) * Math.min(1, dt * 9); L.stikl.material.color.setRGB(1, 0.95, 0.81).multiplyScalar(0.25 + 0.75 * mirga); L.lempa.rotation.z = Math.sin(t * 0.9) * 0.012;
+    const kait = p.antras === 'sviesa' ? 0.04 : silta ? 1 : 0.5; L.kait.color.setRGB(1, 0.36, 0.12).multiplyScalar(0.12 + kait * 1.1); L.kais.intensity = kait * (9 + Math.sin(t * 5) * 0.5) * (1 - rytas * 0.6);
+    L.zib.intensity = 5.5 * (1 - rytas * 0.6) + Math.sin(t * 6.1) * 0.2; hemi.intensity = 0.75 + rytas * 1.7; P.saule.intensity = rytas * 1.4; scene.background.copy(naktis).lerp(ausra, rytas); scene.fog.color.copy(scene.background);
+    const zib = dab === 'pradzia' || dab === 'trecias' ? Math.exp(-(((tn - 1.6) / 0.7) ** 2)) : 0; L.lauk.intensity = 1.8 + zib * 22 + rytas * 7; L.lauk.color.setRGB(0.6 + 0.4 * Math.max(zib, rytas), 0.76 + 0.12 * Math.max(zib, rytas), 1 - 0.3 * Math.max(zib, rytas)); // pravažiuojančios mašinos žibintai, vėliau aušra
+    L.rytas(rytas); L.lietus(maziauJudesio ? 0 : dt, dab === 'rytas' ? Math.max(0, 1 - tn / 3) : 1);
+    let i = 0; for (const k in Z) { const m = Z[k].userData.kunas; i++; if (Z[k].visible) m.morphTargetInfluences[0] = Z[k].userData.tyli ? 0 : 0.5 + 0.5 * Math.sin(t * (k === 'priesas' ? 3.4 : 1.7) + i * 1.3); }
   });
   rodyti('pradzia');
-  return () => P.uzdaryti();
+  vieta.testas = { rodyti: (id, q) => { p = q; rodyti(id); camera.position.copy(tk); valdymas.target.copy(tt); }, P };
+  return () => { garsas?.uzdaryti(); P.uzdaryti(); };
 }

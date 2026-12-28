@@ -301,6 +301,9 @@ Toliau => Next
 Tavo naktis => Your night
 Teisingo atsakymo čia nėra. Yra tik kita naktis. => There is no right answer here. There is only the next night.
 Išgyventi naktį iš naujo => Live the night again
+Grįžti čia => Go back here
+Matei {} iš 8 galimų naktų. => You have seen {} of 8 possible nights.
+Lietaus garsas => Rain sound
 Istorija ir visi žmonės išgalvoti. => The story and all the people are fictional.
 
 ## dronu-salonas

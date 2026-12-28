@@ -59,7 +59,7 @@ export function vientisas(z) {
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; return m;
 }
 // Sukuria figūrą. Kairė ir dešinė pusės gali turėti skirtingas pozas (kaire / desine perrašo bendrą).
-export function zmogus({ poza = 'stovi', kaire = {}, desine = {}, oda = 0xd8ae8c, svarkas = [0x66745a, 0x56634b, 0x77846a], kelnes = [0x5f6c54, 0x515d47, 0x6f7c62], batai = 0x3b372f, salmas = 0x59664f, plaukai = 0x4a3728, liemene = 0x4c5944, zg = 0.013, seselis = true } = {}) {
+export function zmogus({ poza = 'stovi', kaire = {}, desine = {}, oda = 0xd8ae8c, svarkas = [0x66745a, 0x56634b, 0x77846a], kelnes = [0x5f6c54, 0x515d47, 0x6f7c62], batai = 0x3b372f, salmas = 0x59664f, plaukai = 0x4a3728, liemene = 0x4c5944, dirzas = 0x3f3a2e, zg = 0.013, seselis = true } = {}) {
   const K = { ...POZOS[poza], ...kaire }, D = Object.fromEntries(Object.entries({ ...POZOS[poza], ...desine }).map(([k, p]) => [k, [-p[0], p[1], p[2]]])), g = new THREE.Group(), pus = [K, D];
   const mat = (o) => new THREE.MeshStandardMaterial({ roughness: 0.88, ...o }), deti = (geo, m, kur = g) => { const t = new THREE.Mesh(geo, m); t.castShadow = t.receiveShadow = seselis; kur.add(t); return t; };
   const tarp = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
@@ -83,7 +83,7 @@ export function zmogus({ poza = 'stovi', kaire = {}, desine = {}, oda = 0xd8ae8c
     lg.morphAttributes.position = [new THREE.BufferAttribute(m2, 3)]; lg.morphTargetsRelative = true; kvep.push(deti(lg, mat({ color: liemene })));
   }
   // Diržas
-  deti(pavirsius((x, y, z) => Math.max(lie(x, y, z) - 0.008, Math.abs(y - 1.0) - 0.021), [-0.22, 0.95, -0.18], [0.22, 1.05, 0.18], zg * 0.8), mat({ color: 0x3f3a2e, roughness: 0.6 }));
+  deti(pavirsius((x, y, z) => Math.max(lie(x, y, z) - 0.008, Math.abs(y - 1.0) - 0.021), [-0.22, 0.95, -0.18], [0.22, 1.05, 0.18], zg * 0.8), mat({ color: dirzas, roughness: 0.6 }));
   // Batai
   for (const p of pus) { const a = p.kulksnis, k = tarp(a, p.kelis, 0.33), s = Math.sign(a[0]) * 0.02; const b = jungti(0.03, kap(a, k, 0.047, 0.049), kap([a[0], a[1] - 0.02, a[2] + 0.01], [a[0] + s * 0.6, a[1] - 0.048, a[2] + 0.09], 0.046, 0.036), elip([a[0] + s, a[1] - 0.055, a[2] + 0.105], [0.044, 0.036, 0.085]), elip([a[0], a[1] - 0.055, a[2] - 0.02], [0.041, 0.045, 0.055])); deti(pavirsius((x, y, z) => Math.max(b(x, y, z), a[1] - 0.095 - y), [a[0] - 0.13, a[1] - 0.12, a[2] - 0.12], [a[0] + 0.13, k[1] + 0.09, a[2] + 0.26], zg * 0.8, (x, y) => y < a[1] - 0.072 ? 0x24211c : batai), mat({ vertexColors: true, roughness: 0.65 })); }
   // Plaštakos
