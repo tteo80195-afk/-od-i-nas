@@ -10,7 +10,7 @@ export const parduotuves = [
   { id: 'medicina', vardas: 'Medicina', apie: 'Treniruokliai sprendimams ir rankai.', spalva: 0x5f8f94, demo: [
     { id: 'mediko-treniruoklis', vardas: 'Kovos mediko treniruoklis', apie: 'Viena scena, laikmatis ir ataskaita instruktoriui.', ispejimas: MEDICINA },
     { id: 'rusiavimas', vardas: 'Sužeistųjų rūšiavimas', apie: 'Dvylika sužeistųjų, vienas arba du medikai.', ispejimas: MEDICINA },
-    { id: 'rankos-tikslumas', vardas: 'Rankos tikslumas', apie: 'Vesk liniją ir pamatyk judesio kreivę.', ispejimas: MEDICINA },
+    { id: 'rankos-tikslumas', vardas: 'Rankos tikslumas', apie: 'Penki pratimai ir tavo pažanga per dienas.', ispejimas: MEDICINA },
   ] },
   { id: 'statyba', vardas: 'Statyba', apie: 'Iš pastato failo – vaizdas ir kiekiai.', spalva: 0xa9805a, demo: [
     { id: 'ifc-skaitytuvas', vardas: 'IFC failo skaitytuvas', apie: 'Įkelk pastatą, pamatyk fasadą ir keisk jo matmenis.' },
@@ -23,7 +23,7 @@ export const parduotuves = [
     { id: 'saldytuvas', vardas: 'Šaldytuvo likučiai', apie: 'Savaitės valgiaraštis iš to, ką jau turi.' },
   ] },
   { id: 'zaidimai', vardas: 'Žaidimai', apie: 'Trumpos istorijos su pasekmėmis.', spalva: 0x5e6f9c, demo: [
-    { id: 'chirurgo-naktis', vardas: 'Karo chirurgo naktis', apie: 'Trys sprendimai vieną naktį.', ispejimas: MEDICINA },
+    { id: 'chirurgo-naktis', vardas: 'Karo chirurgo naktis', apie: 'Šeši sprendimai vieną naktį.', ispejimas: MEDICINA },
   ] },
 ];
 // Baigti demo (papildoma po kiekvieno įkėlimo)

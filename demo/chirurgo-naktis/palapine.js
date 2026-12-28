@@ -23,8 +23,10 @@ function antklode(spalva, nuo = -0.36, sekla = 2) {
 }
 
 const DARBO = { rieszas: [0.13, 1.1, 0.36], alkune: [0.27, 1.17, 0.1] }, LAIKO = { rieszas: [-0.02, 1.2, 0.2], alkune: [0.27, 1.16, 0.08] };
-function figura(k, kauke) {
-  const z = zmogus({ zg: 0.0235, salmas: null, liemene: null, ...k }); if (k.poza === 'guli') z.uzmerkti(k.akys !== 1);
+// Sėdi ant dėžės: klubai virš kulnų, kūnas nuleidžiamas per SEDI_Y
+const SEDI = { klubas: [0.09, 0.93, 0], kelis: [0.115, 0.93, 0.42], kulksnis: [0.125, 0.51, 0.41] }, SEDI_Y = -0.43, spr = p => ({ ...SEDI, ...p });
+function figura(k, kauke) { // k.galva – galvos pokrypis: žemyn, į šoną, į petį
+  const z = zmogus({ zg: 0.0235, salmas: null, liemene: null, ...k }); if (k.galva) z.galva.rotation.set(...k.galva); if (k.poza === 'guli') z.uzmerkti(k.akys !== 1);
   if (kauke) { const m = kunas(new THREE.SphereGeometry(1, 18, 12), med(0xbfd9de), [0, 0.078, 0.046]); m.scale.set(0.066, 0.05, 0.062); z.galva.add(m); }
   const m = vientisas(z), g = grupe(m); m.morphTargetInfluences = [0]; g.userData.kunas = m; return g;
 }
@@ -66,7 +68,6 @@ export function palapine(P) {
   // Lašelinė, laikrodis, arbata, malkos, degalų bakas
   S(cilindras(0.012, 0.012, 1.9, 0x9aa5a4, [-1.2, 0.95, 0.42], undefined, 8), cilindras(0.16, 0.2, 0.03, 0x6b7674, [-1.2, 0.015, 0.42]), deze(0.2, 0.012, 0.012, 0x9aa5a4, [-1.13, 1.88, 0.42]));
   const mais = kunas(apvaliDeze(0.1, 0.17, 0.035, 4, 0.016), new THREE.MeshStandardMaterial({ color: 0xe8efe6, transparent: true, opacity: 0.75, roughness: 0.2 }), [-1.05, 1.77, 0.42]); scene.add(mais, kunas(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-1.05, 1.68, 0.42], [-1.04, 1.4, 0.43], [-0.86, 1.16, 0.46], [-0.42, 1.03, 0.42]].map(a => new THREE.Vector3(...a))), 24, 0.004, 6), 0xe3e8e0));
-  S(cilindras(0.045, 0.036, 0.075, 0xd8d3c4, [1.32, 0.84, -2.42], undefined, 20), cilindras(0.04, 0.04, 0.004, 0x7a4a22, [1.32, 0.872, -2.42], undefined, 20), kunas(new THREE.TorusGeometry(0.022, 0.006, 8, 16), 0xd8d3c4, [1.375, 0.84, -2.42]));
   const laikr = grupe(cilindras(0.17, 0.17, 0.04, 0x3c423c, [0, 0, 0], [X, 0, 0], 36), cilindras(0.15, 0.15, 0.042, 0xf1efe6, [0, 0, 0.002], [X, 0, 0], 36)); for (let i = 0; i < 12; i++) laikr.add(deze(0.008, i % 3 ? 0.014 : 0.026, 0.004, 0x2a2f2c, [Math.sin(i * 0.5236) * 0.128, Math.cos(i * 0.5236) * 0.128, 0.025], [0, 0, -i * 0.5236])); laikr.position.set(0.75, 1.95, -2.86); S(laikr);
   const rod = [[0.075, 0.011], [0.115, 0.007]].map(([a, w]) => { const g = grupe(deze(w, a, 0.004, 0x1f2523, [0, a / 2 - 0.01, 0])); g.position.set(0.75, 1.95, -2.828); scene.add(g); return g; });
   const bakas = grupe(kunas(apvaliDeze(0.34, 0.42, 0.17, 4, 0.03), 0x8f3b2c, [0, 0.21, 0]), deze(0.2, 0.025, 0.03, 0x742e22, [0, 0.46, 0]), cilindras(0.025, 0.025, 0.05, 0x2a2f2c, [0.12, 0.44, 0])); bakas.position.set(0.35, 0, -2.55); S(bakas);
@@ -82,33 +83,46 @@ export function palapine(P) {
 
   // Žmonės
   const gyd = sp => ({ svarkas: tris(sp, 0.94, 1.05), kelnes: tris(sp, 0.9, 1), plaukai: sp, batai: 0x2f3432, dirzas: new THREE.Color(sp).multiplyScalar(0.8).getHex() });
-  const Z = {
-    tomas: gulintis({ svarkas: tris(0xb9b9a6, 0.93, 1.05), plaukai: 0x5a3f28 }, 0x8a9c9c), ona: gulintis({ svarkas: tris(0x7e5567, 0.9, 1.1), plaukai: 0xc9c7c0, oda: 0xe0bfa4 }, 0xb7a988),
-    priesas: gulintis({ svarkas: tris(0x5a5348, 0.8, 1.25), kelnes: tris(0x4f4a42), plaukai: 0x2b2420, oda: 0xdcb596 }, 0x7d7b72, -0.2), kitas: gulintis({ svarkas: tris(0xa9a48c), plaukai: 0x3a2f28 }, 0x6f7f74), kitas2: gulintis({ svarkas: tris(0xa9a48c), plaukai: 0x8a6a42 }, 0x7b6d73, -0.3),
-    savas: figura({ desine: LAIKO, kaire: { rieszas: [0.02, 1.17, 0.23], alkune: [0.28, 1.15, 0.06] }, plaukai: 0x6b4a2c }), onaSedi: figura({ poza: 'sedi', svarkas: tris(0x7e5567, 0.9, 1.1), kelnes: tris(0x4d4a55), plaukai: 0xc9c7c0, oda: 0xe0bfa4 }),
-    tu: figura({ ...gyd(0x3f8a80), kaire: DARBO, desine: DARBO }, true), ieva: figura({ ...gyd(0x8fb8b0), kaire: DARBO, desine: { rieszas: [0.1, 1.02, 0.34] } }, true), ievaTupi: figura({ poza: 'tupi', ...gyd(0x8fb8b0) }, true), vairuotojas: figura({ svarkas: tris(0x5d5a4a), kelnes: tris(0x4a4a44), plaukai: 0x353a30, desine: { rieszas: [0.1, 1.33, 0.4], alkune: [0.27, 1.17, 0.12] } }),
+  const seda = (k, kauke) => { const v = figura(k, kauke); v.userData.kunas.position.y = SEDI_Y; return v; }, prideti = (v, ...o) => { v.add(...o); return v; }, tvarstis = () => kunas(apvaliDeze(0.24, 0.13, 0.03, 3, 0.012), 0xe6e2d4, [-0.12, 1.17, 0.17], [0, 0.15, 0.12]);
+  const zibin = () => { const g = grupe(cilindras(0.018, 0.018, 0.15, 0x2a2f2c, [0, 0, 0], [X, 0, 0]), cilindras(0.026, 0.02, 0.04, 0x2a2f2c, [0, 0, 0.09], [X, 0, 0]), cilindras(0.022, 0.022, 0.004, new THREE.MeshBasicMaterial({ color: 0xffffff }), [0, 0, 0.112], [X, 0, 0])); g.position.set(-0.12, 1.36, 0.47); g.rotation.x = 0.4; return g; };
+  const puodelis = (x, y, z) => grupe(cilindras(0.045, 0.036, 0.075, 0xd8d3c4, [x, y, z], undefined, 20), cilindras(0.04, 0.04, 0.004, 0x7a4a22, [x, y + 0.032, z], undefined, 20), kunas(new THREE.TorusGeometry(0.022, 0.006, 8, 16), 0xd8d3c4, [x + 0.055, y, z]));
+  const TOMAS = { svarkas: tris(0xb9b9a6, 0.93, 1.05), plaukai: 0x5a3f28 }, ONA = { svarkas: tris(0x7e5567, 0.9, 1.1), plaukai: 0xc9c7c0, oda: 0xe0bfa4 }, PRIESAS = { svarkas: tris(0x5a5348, 0.8, 1.25), kelnes: tris(0x4f4a42), plaukai: 0x2b2420, oda: 0xdcb596 }, IEVA = gyd(0x8fb8b0), TU = gyd(0x3f8a80), VAIR = { svarkas: tris(0x5d5a4a), kelnes: tris(0x4a4a44), plaukai: 0x353a30 }, SAVAS = { desine: LAIKO, kaire: { rieszas: [0.02, 1.17, 0.23], alkune: [0.28, 1.15, 0.06] }, plaukai: 0x6b4a2c };
+  const KURTI = {
+    tomas: () => gulintis(TOMAS, 0x8a9c9c), tomasBudi: () => gulintis({ ...TOMAS, akys: 1, galva: [0.12, -0.75, 0] }, 0x8a9c9c), ona: () => gulintis(ONA, 0xb7a988), onaBudi: () => gulintis({ ...ONA, akys: 1, galva: [0.1, -0.7, 0] }, 0xb7a988),
+    priesas: () => gulintis(PRIESAS, 0x7d7b72, -0.2), priesasBudi: () => gulintis({ ...PRIESAS, akys: 1, galva: [0.18, -0.7, 0] }, 0x7d7b72, -0.2), kitas: () => gulintis({ svarkas: tris(0xa9a48c), plaukai: 0x3a2f28 }, 0x6f7f74), kitas2: () => gulintis({ svarkas: tris(0xa9a48c), plaukai: 0x8a6a42 }, 0x7b6d73, -0.3),
+    savas: () => prideti(figura({ ...SAVAS, galva: [0.2, 0.2, 0] }), tvarstis()), savasSedi: () => { const t = tvarstis(); t.position.y += SEDI_Y; return prideti(seda({ ...SAVAS, desine: spr(LAIKO), kaire: spr(SAVAS.kaire), galva: [0.16, -0.35, 0] }), t); },
+    onaSedi: () => seda({ poza: 'stovi', ...ONA, kelnes: tris(0x4d4a55), kaire: spr({ rieszas: [0.09, 1.02, 0.3], alkune: [0.26, 1.16, 0.05] }), desine: spr({ rieszas: [0.09, 1.0, 0.33], alkune: [0.26, 1.16, 0.05] }), galva: [0.05, 0.5, 0] }),
+    tu: () => figura({ ...TU, kaire: DARBO, desine: DARBO, galva: [0.38, 0, 0] }, true), tuRamus: () => figura({ ...TU, kaire: { rieszas: [0.22, 0.92, 0.12] }, galva: [0.12, 0.2, 0] }), ieva: () => figura({ ...IEVA, kaire: DARBO, desine: { rieszas: [0.1, 1.02, 0.34] }, galva: [0.34, 0.1, 0] }, true), ievaTupi: () => figura({ poza: 'tupi', ...IEVA, galva: [0.3, 0, 0] }, true),
+    ievaStovi: () => figura({ ...IEVA, kaire: { rieszas: [0.05, 1.05, 0.2], alkune: [0.26, 1.13, 0.02] }, desine: { rieszas: [0.05, 1.02, 0.22], alkune: [0.26, 1.12, 0.02] }, galva: [0.42, 0, 0] }),
+    ievaSedi: () => prideti(seda({ ...IEVA, kaire: spr({ rieszas: [0.05, 1.12, 0.27], alkune: [0.25, 1.14, 0.06] }), desine: spr({ rieszas: [0.05, 1.12, 0.27], alkune: [0.25, 1.14, 0.06] }), galva: [0.3, 0.12, 0] }), puodelis(0, 0.72, 0.33)), ievaDuoda: () => prideti(figura({ ...IEVA, desine: { rieszas: [0.06, 1.12, 0.4], alkune: [0.25, 1.14, 0.12] }, galva: [0.12, 0, 0] }), puodelis(-0.05, 1.18, 0.46)),
+    ievaSviecia: () => prideti(figura({ ...IEVA, desine: { rieszas: [0.1, 1.33, 0.4], alkune: [0.27, 1.17, 0.12] }, galva: [0.3, 0, 0] }, true), zibin()),
+    ievaMiega: () => gulintis({ ...IEVA, galva: [0, 0.5, 0] }, 0x4f4a3e, -0.3), vairuotojas: () => prideti(figura({ ...VAIR, desine: { rieszas: [0.1, 1.33, 0.4], alkune: [0.27, 1.17, 0.12] }, galva: [0.25, 0, 0] }), zibin()), vairuotojasRamus: () => figura({ ...VAIR, desine: { rieszas: [0.17, 1.06, 0.2], alkune: [0.27, 1.14, -0.02] }, galva: [0.3, 0.15, 0] }),
   };
-  Z.savas.add(kunas(apvaliDeze(0.24, 0.13, 0.03, 3, 0.012), 0xe6e2d4, [-0.12, 1.17, 0.17], [0, 0.15, 0.12])); Z.onaSedi.userData.kunas.position.y = -0.81;
-  const zibin = grupe(cilindras(0.018, 0.018, 0.15, 0x2a2f2c, [0, 0, 0], [X, 0, 0]), cilindras(0.026, 0.02, 0.04, 0x2a2f2c, [0, 0, 0.09], [X, 0, 0]), cilindras(0.022, 0.022, 0.004, new THREE.MeshBasicMaterial({ color: 0xffffff }), [0, 0, 0.112], [X, 0, 0])); zibin.position.set(-0.12, 1.36, 0.47); zibin.rotation.x = 0.4; Z.vairuotojas.add(zibin);
-  Object.values(Z).forEach(z => { z.visible = false; scene.add(z); });
+  // Figūra sukuriama tik tada, kai jos pirmą kartą prireikia: demo atsidaro greičiau
+  const Z = {}, z = v => { if (!Z[v]) { Z[v] = KURTI[v](); Z[v].visible = false; scene.add(Z[v]); } return Z[v]; };
+  // Smulkmenos: dėžė sėdėti, guolis iš dėžių, puodelis, striukė su švilpuku, užrašai
+  const dk = (x, y, zz, w, a, d, sp, r = 0) => { const m = kunas(apvaliDeze(w, a, d, 3, 0.015), sp, [x, y + a / 2, zz], [0, r, 0]); return m; }, svilp = () => grupe(cilindras(0.011, 0.012, 0.075, 0xb98a52, [0, 0, 0], [0, 0, X], 14), cilindras(0.0045, 0.0045, 0.004, 0x3a2614, [0.008, 0.0105, 0], undefined, 10), deze(0.012, 0.004, 0.012, 0x3a2614, [-0.022, 0.0095, 0]), cilindras(0.0125, 0.0125, 0.005, 0x8e6535, [0.03, 0, 0], [0, 0, X], 14));
+  const uzr = document.createElement('canvas'); uzr.width = 512; uzr.height = 360; const uzT = new THREE.CanvasTexture(uzr); uzT.colorSpace = THREE.SRGBColorSpace; uzT.anisotropy = 4;
+  const uzrasai = grupe(deze(0.44, 0.02, 0.32, 0x3d4a45, [0, 0.01, 0]), kunas(new THREE.PlaneGeometry(0.41, 0.29), new THREE.MeshStandardMaterial({ map: uzT, roughness: 0.9 }), [0, 0.0215, 0], [-X, 0, 0]), cilindras(0.005, 0.005, 0.15, 0x243b52, [0.12, 0.028, 0.1], [0, 0.5, X], 10)); uzrasai.children[1].castShadow = false;
+  // Užrašai be žodžių: brūkšneliai ir laikai; tuščia eilutė ir švilpuko piešinys – tik jei jie yra istorijoje
+  const rasyti = ({ tuscia, svilpukas }) => { const c = uzr.getContext('2d'), a = atsit(9); c.fillStyle = '#f3eee0'; c.fillRect(0, 0, 512, 360); c.lineCap = c.lineJoin = 'round'; ['02.14', '03.05', '04.20', '05.05', tuscia ? '05.40' : '06.10'].forEach((t, i) => { const y = 48 + i * 52; c.strokeStyle = '#c9c1ab'; c.lineWidth = 2; c.beginPath(); c.moveTo(24, y + 12); c.lineTo(488, y + 12); c.stroke(); c.fillStyle = '#2b3d55'; c.font = 'italic 600 28px Commissioner, sans-serif'; c.fillText(t, 28, y); if (tuscia && i === 4) return; c.strokeStyle = '#2b3d55'; c.lineWidth = 3; let x = 128; while (x < 430) { const w = 26 + a() * 60; c.beginPath(); c.moveTo(x, y - 4); for (let q = 1; q <= w / 8; q++) c.lineTo(x + q * 8, y - 4 - (q % 2 ? 6 + a() * 8 : a() * 2)); c.stroke(); x += w + 18; } });
+    if (svilpukas) { c.strokeStyle = '#2b3d55'; c.lineWidth = 4; c.beginPath(); c.roundRect(150, 292, 120, 32, 14); c.moveTo(176, 292); c.lineTo(186, 304); c.lineTo(200, 292); c.stroke(); c.beginPath(); c.arc(232, 306, 4, 0, 7); c.stroke(); } uzT.needsUpdate = true; };
+  const D = { deze: dk(0, 0, 0, 0.5, 0.42, 0.42, 0x6d7a5c), guolis: grupe(dk(-1.95, 0, -2.1, 0.7, 0.4, 0.6, 0x7d6c4c), dk(-1.2, 0, -2.1, 0.72, 0.4, 0.6, 0x55704f), dk(-0.48, 0, -2.1, 0.66, 0.4, 0.6, 0x6d7a5c)), arbata: puodelis(1.32, 0.84, -2.42), striuke: grupe(dk(0, 0, 0, 0.36, 0.05, 0.27, 0x5a5348, 0.1), dk(0.01, 0.05, 0, 0.33, 0.04, 0.24, 0x4d473d, 0.04), deze(0.004, 0.003, 0.22, 0x3a352d, [0.0, 0.0915, 0], [0, 0.04, 0])), svilpukas: svilp(), uzrasai };
+  Object.values(D).forEach(o => { o.visible = false; scene.add(o); });
 
   // Lempa virš stalo ir šviesos
   const lempa = grupe(sulieti(grupe(cilindras(0.2, 0.44, 0.15, 0xc9d1cd, [0, 0, 0], undefined, 36), cilindras(0.07, 0.2, 0.08, 0x8c9796, [0, 0.11, 0], undefined, 28), cilindras(0.012, 0.012, 0.9, 0x39464a, [0, 0.55, 0])))), stikl = cilindras(0.4, 0.4, 0.012, new THREE.MeshBasicMaterial({ color: 0xfff3cf }), [0, -0.075, 0], undefined, 36); lempa.add(stikl); lempa.position.set(0, 2.45, 0); lempa.traverse(o => { o.castShadow = false; }); scene.add(lempa);
   const sv = new THREE.SpotLight(0xffe9bf, 22, 10, 0.88, 0.6, 1.5); sv.position.set(0, 2.36, 0.03); sv.castShadow = true; sv.shadow.mapSize.set(1024, 1024); sv.shadow.normalBias = 0.03; sv.shadow.camera.near = 0.3; scene.add(sv, sv.target);
-  const zib = new THREE.PointLight(0xffb566, 5, 7, 1.7); zib.position.set(3.2, 1.05, 1.6); const kais = new THREE.PointLight(0xff8a3c, 0, 6, 1.7); kais.position.set(-1.6, 0.75, 1.25); const lauk = new THREE.PointLight(0x9cc3ff, 1.6, 7, 1.6); lauk.position.set(2.65, 1.6, -2.4);
+  const zib = new THREE.PointLight(0xffb566, 5, 7, 1.7); zib.position.set(3.2, 1.05, 1.6); const kais = new THREE.PointLight(0xff8a3c, 0, 6, 1.7); kais.position.set(-1.6, 0.75, 1.25); const lauk = new THREE.PointLight(0x9cc3ff, 1.6, 7, 1.6); lauk.position.set(2.4, 2.35, -2.15);
   const zsv = new THREE.SpotLight(0xf4f6ff, 0, 6, 0.42, 0.5, 1.4); scene.add(zib, kais, lauk, zsv, zsv.target);
 
+  // Šviesos stulpas po lempa: labai blyškus, kad palapinės ore matytųsi drėgmė
+  const kugis = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 1.0, 1.4, 48, 1, true), new THREE.ShaderMaterial({ uniforms: { kiek: { value: 0 } }, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    vertexShader: 'varying float a; varying vec3 n, v; void main() { a = uv.y; vec4 p = modelViewMatrix * vec4(position, 1.); n = normalMatrix * normal; v = -p.xyz; gl_Position = projectionMatrix * p; }',
+    fragmentShader: 'uniform float kiek; varying float a; varying vec3 n, v; void main() { float s = max(0., dot(normalize(n), normalize(v))); gl_FragColor = vec4(vec3(1., .9, .72) * kiek * s * s * s * a * a, 1.); }' })); kugis.position.set(0, 1.67, 0); scene.add(kugis);
   let rl = -1;
-  return { Z, N, sv, zib, kais, lauk, zsv, stikl, kait, uzl, lempa,
+  return { Z, z, N, D, rasyti, kugis, sv, zib, kais, lauk, zsv, stikl, kait, uzl, lempa,
     laikas(t) { const [v, m] = t.split('.').map(Number); rod[0].rotation.z = -(v % 12 + m / 60) * 0.5236; rod[1].rotation.z = -m * 0.10472; },
     rytas(r) { if (Math.abs(r - rl) > 0.02) { rl = r; piestiLauka(r); } },
     lietus(dt, stipris) { lietus.visible = stipris > 0.03; lietus.material.opacity = 0.5 * stipris; if (!lietus.visible) return; las.forEach((l, i) => { l[1] -= dt * 6.5 * l[3]; if (l[1] < -0.1) { l[1] = 2.3; } lp.set([l[0], l[1], l[2], l[0] - 0.012, l[1] + 0.13, l[2]], i * 6); }); lg.attributes.position.needsUpdate = true; } };
-}
-
-// Lietaus garsas – sukurtas iš triukšmo, jokio įrašo
-export function lietausGarsas() {
-  const A = new (window.AudioContext || window.webkitAudioContext)(), n = A.sampleRate * 3, b = A.createBuffer(1, n, A.sampleRate), d = b.getChannelData(0); let p = 0;
-  for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; p = p * 0.92 + w * 0.08; d[i] = p * 1.6 + w * 0.12 + (Math.random() < 0.0009 ? (Math.random() - 0.5) * 1.5 : 0); }
-  const s = A.createBufferSource(); s.buffer = b; s.loop = true; const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2600; const g = A.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(A.destination); s.start();
-  return { stipris: v => g.gain.setTargetAtTime(v * 0.22, A.currentTime, 0.6), uzdaryti: () => A.close() };
 }

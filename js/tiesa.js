@@ -21,8 +21,8 @@ export const TIESA = {
     sugalvota: ["Sužeistieji, būklės skaičiai, minutės ir spalvų ribos. Medikas jų netikrino.", "Tai ne oficiali rūšiavimo tvarka.", "Kelias nuo vieno žmogaus prie kito laiko neužima. Tikrovėje užima."],
   },
   "rankos-tikslumas": {
-    tikra: ["Judesys matuojamas iš tikrų piršto, pieštuko ar pelės taškų: nuokrypis, laikas, sustojimai.", "Milimetrai rodomi tik sulyginus ekraną su banko kortele."],
-    sugalvota: ["Balo formulė ir pratimai. Su chirurgų rezultatais jie nelyginti.", "Ryšys tarp šio balo ir tikrų chirurgijos įgūdžių neįrodytas."],
+    tikra: ["Judesys matuojamas iš tikrų piršto, rašiklio ar pelės taškų: nuokrypis, laikas, drebėjimas.", "Spaudimas rodomas tik tada, kai jį perduoda pats prietaisas.", "Pokytis lyginamas su įprastu balų svyravimu. Kol jis telpa į svyravimą, taip ir parašoma.", "Milimetrai rodomi tik sulyginus ekraną su banko kortele."],
+    sugalvota: ["Balo formulės ir pratimai. Su chirurgų rezultatais jie nelyginti.", "Skaičiavimai tikrinti su dirbtiniais judesiais, ne su žmonėmis.", "Ryšys tarp šio balo ir tikrų chirurgijos įgūdžių neįrodytas."],
   },
   "ifc-skaitytuvas": {
     tikra: ["Failas tikrai skaitomas naršyklėje ir niekur nesiunčiamas. Matmenys ir plotai skaičiuojami iš jo geometrijos.", "Išbandyta su viešais svetimais failais, rezultatai su klaidomis surašyti faile PATIKRA.md.", "Pakeistą pastatą galima atsisiųsti kaip IFC4 failą, o fasadus – kaip brėžinius su matmenimis.", "Fasado sistemos parametrai imami tik iš failo: prie kiekvieno parodyta, iš kurio IFC elemento ir kaip jis rastas. Ko faile nėra, taip ir parašyta."],
@@ -41,7 +41,7 @@ export const TIESA = {
     sugalvota: ["Produktų galiojimo dienos ir porcijos apytikslės, šaltinio jos neturi.", "Šaldytuvo turinys pradžioje sugalvotas."],
   },
   "chirurgo-naktis": {
-    tikra: ["Istorijos eiga ir pabaiga tikrai priklauso nuo trijų tavo sprendimų."],
-    sugalvota: ["Žmonės, vieta ir įvykiai. Sutapimai su tikrais žmonėmis atsitiktiniai.", "Medicininiai sprendimai parašyti istorijai, ne mokymui."],
+    tikra: ["Istorijos eiga ir pabaiga tikrai priklauso nuo tavo sprendimų: trijų didelių ir trijų trumpų."],
+    sugalvota: ["Žmonės, vieta ir įvykiai. Sutapimai su tikrais žmonėmis atsitiktiniai.", "Medicininiai sprendimai parašyti istorijai, ne mokymui.", "Garsas sukurtas programos, tikrų įrašų nėra."],
   },
 };

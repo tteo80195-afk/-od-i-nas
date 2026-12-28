@@ -315,6 +315,9 @@ Dirbo pagalbinės sesijos, kiekviena tik savo demo. Skaičiavimai tikrinti atski
 
 - **Evakavimas.** Kelias gali užsidaryti jau vykdant planą, tada perplanuojama nuo tos minutės ir vietos. Savo planas rodomas greta siūlomo. 14 147 planų laikai perskaičiuoti Python programa, neatitikimų nėra. Pataisyta: laikrodis ir slankiklis kartais rodė skirtingą minutę.
 - **Rūšiavimas.** Vienas arba du medikai, ataskaita instruktoriui su laiko juosta, CSV ir lapas spausdinti, kartoti bandymai lyginami. Geriausia eiga randama perrinkus visas eiles ir patikrinta 60 situacijų. Silpna: vaikščiojimas tarp sužeistųjų laiko neužima, o antras medikas šiose situacijose sutaupo tik laiką, ne gyvybes.
+- **Rankos tikslumas.** Penki pratimai (nauji „Laikymas“ ir „Taikymas“), pažangos kreivė per dienas ir savaites, CSV ir atsarginis failas. „Pakilo“ rašoma tik tada, kai skirtumas viršija įprastą svyravimą: modeliuojant klaidingai taip parašyta mažiau nei 1 % atvejų. Pataisyta: tobulai linijai buvo priskiriama iki 4,2 px paklaida. Silpna: su žmonėmis ir tikru rašikliu nebandyta, senų bandymų su naujais lyginti negalima.
+- **Karo chirurgo naktis.** Trys dideli ir trys trumpi sprendimai, pabaigoje „Kas būtų buvę kitaip“, garsas tik įjungus. Visos 64 naktys pereitos programa lietuviškai ir angliškai. Silpna: garso per kolonėles neklausyta.
+
 ## Kas nepatikrinta
 
 - Tikri telefonai ir planšetės (bandyta tik naršyklės emuliacija 360, 390 ir 844 px pločiu).
