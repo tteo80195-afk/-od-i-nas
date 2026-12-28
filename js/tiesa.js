@@ -13,8 +13,8 @@ export const TIESA = {
     sugalvota: ["Žemėlapis, sužeistieji, greičiai ir skubumo ribos.", "Siūlomas planas nebūtinai geriausias, medikai jo netikrino."],
   },
   "mediko-treniruoklis": {
-    tikra: ["Laikas, veiksmai ir klaidos užrašomi iš to, ką mokinys tikrai padarė.", "Bandymų palyginimas ir grupės suvestinė skaičiuojami iš šiame įrenginyje išsaugotų bandymų."],
-    sugalvota: ["Kraujavimo tempas, laiko ribos ir devynios vertinimo taisyklės. Medikas jų netikrino.", "Pavyzdinė grupė suvestinėje – sugalvoti mokiniai.", "Nežinoma, ar treniruoklis ko nors išmoko: su tikrais mokiniais nebandyta."],
+    tikra: ["Laikas, veiksmai ir klaidos užrašomi iš to, ką mokinys tikrai padarė.", "Bandymų palyginimas ir grupės suvestinė skaičiuojami iš šiame įrenginyje išsaugotų ir iš kitų įrenginių įkeltų bandymų."],
+    sugalvota: ["Kraujavimo tempas, laiko ribos ir devynios vertinimo taisyklės. Medikas jų netikrino.", "Abi situacijos, diena ir sutemos, sugalvotos demonstracijai.", "Pavyzdinė grupė suvestinėje – sugalvoti mokiniai.", "Nežinoma, ar treniruoklis ko nors išmoko: su tikrais mokiniais nebandyta."],
   },
   "rusiavimas": {
     tikra: ["Kiekvieno žmogaus būklė tikrai priklauso nuo tavo sprendimų ir laiko.", "Geriausia galima eiga randama perrinkus visas pagalbos eiles pagal šio demo taisykles."],

@@ -75,7 +75,7 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 | 8 | Kiti demo likusiu laiku | padaryta | 09:20–09:38 |
 | 9 | Peržiūros pastabos A–K | padaryta | 09:38–10:13 |
 | 10 | Privati peržiūra savininkui (L) | padaryta, atnaujinama | 10:12–10:21 |
-| 11 | IFC ir treniruoklio gilinimas | laukia | |
+| 11 | IFC ir treniruoklio gilinimas | vyksta | nuo 10:21 |
 
 ### 1. IFC skaitytuvas
 
@@ -204,6 +204,16 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 - Failų varduose nebeliko raidžių su ženklais, nes dalis naršyklių tokį vardą pakeičia į „download“.
 
 **Silpna.** Brėžinyje nėra kolonų, balkonų ir laiptų. ArchiCAD ir Revit programose failas nebandytas. Visi elementai sudedami į vieną aukštą.
+
+### 12. Mediko treniruoklio gilinimas
+
+**Padaryta.**
+- Antra situacija toje pačioje scenoje: sutemos, žaizda blauzdoje. Tinkama turniketo vieta joje kita, todėl matyti, ar mokinys suprato, ar tik įsiminė.
+- Lentelė „Kas ką moka“: kiekvienas mokinys ir devynios taisyklės pagal paskutinį bandymą.
+- Kelių įrenginių bandymai sujungiami failu: kiekviename telefone išsaugomas bandymų failas, instruktorius visus įkelia pas save. Dublikatai ir netinkami įrašai atmetami, vardas vietoj kodo sutrumpinamas iki kodo. Tinklu niekas nesiunčiama.
+- Ataskaitoje ir CSV užrašyta situacija.
+
+**Silpna.** Abi situacijos ir taisyklės sugalvotos, medikas jų netikrino. Pirmas ir paskutinis bandymas lyginami net tada, kai jų situacijos skirtingos (tai parašoma po lentele).
 
 <!-- etapas2 -->
 
