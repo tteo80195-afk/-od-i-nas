@@ -10,7 +10,7 @@ export const pradiniaiPar = () => ({ ilgis: 0, plotis: 0, aukstis: 0, sluoksnis:
 
 export async function gautiPavyzdi(failas = 'pavyzdys.ifc', vardas = 'Pavyzdinis namas', pranesti) {
   const r = await fetch(new URL('../../demo/ifc-skaitytuvas/' + failas, import.meta.url));
-  if (!r.ok) throw new Error('Pavyzdinis failas nerastas');
+  if (!r.ok) throw new Error('Pavyzdinis failas nerastas.');
   return atidaryti(new Uint8Array(await r.arrayBuffer()), vardas, pranesti);
 }
 
