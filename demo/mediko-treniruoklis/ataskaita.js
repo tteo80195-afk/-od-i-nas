@@ -31,6 +31,7 @@ export function laikoJuosta(vieta, b, viso, laikas) {
   const info = h('p.maz.info', { 'aria-live': 'polite', style: { minHeight: '24px' } }, 'Paspausk ženklą, kad pamatytum, kas įvyko.'), lauk = h('div');
   const leg = h('div.legenda', KR.slice().reverse().map(([c, t]) => h('span', h('i', { style: { background: c } }), t)), h('span', h('i.t', { style: { background: '#a1312a' } }), 'klaida'), h('span', h('i.t', { style: { background: '#24584c' } }), 'veiksmas'), h('span', h('i.r', { style: { background: '#b7791f' } }), 'būklės pokytis'));
   vieta.replaceChildren(lauk, leg, info);
+  let zyme = null, zymesT = null, vieta2 = null;
   const piesti = () => {
     const W = Math.max(260, lauk.clientWidth || 340), k = 2, d = 14, x = t => k + t / viso * (W - k - d), y0 = 22, zenk = [], eil = [];
     const svg = S('svg', { viewBox: `0 0 ${W} 150`, width: '100%', height: 150, role: 'group', 'aria-label': 'Laiko juosta: kraujavimas ir veiksmai per penkias minutes' });
@@ -46,9 +47,12 @@ export function laikoJuosta(vieta, b, viso, laikas) {
       const rodyti = () => { info.replaceChildren(h('b', laikas(i.t) + ' '), document.createTextNode(i.tekstas)); zenk.forEach(z => z.classList.toggle('akt', z === g)); };
       for (const v of ['click', 'focus', 'pointerenter']) g.addEventListener(v, rodyti); zenk.push(g); svg.append(g);
     });
+    zyme = S('line', { y1: y0 - 4, y2: 130, stroke: '#1d2b2b', 'stroke-width': 2, 'pointer-events': 'none', visibility: 'hidden' }); svg.append(zyme); vieta2 = x; if (zymesT != null) zymeti(zymesT);
     lauk.replaceChildren(svg);
   };
+  const zymeti = t => { zymesT = t; zyme.setAttribute('x1', vieta2(t)); zyme.setAttribute('x2', vieta2(t)); zyme.setAttribute('visibility', 'visible'); };
   piesti(); let W0 = lauk.clientWidth; new ResizeObserver(() => { if (lauk.clientWidth && Math.abs(lauk.clientWidth - W0) > 3) { W0 = lauk.clientWidth; piesti(); } }).observe(lauk);
+  return zymeti;
 }
 
 export function palyginimas(B, vardai, laikas, istrinti, pavyzdys = false) {
