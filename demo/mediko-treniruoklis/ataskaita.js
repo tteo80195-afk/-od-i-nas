@@ -1,6 +1,20 @@
 // Ataskaitos dalys: laiko juosta ir kelių bandymų palyginimas (bandymai saugomi tik šiame įrenginyje).
 import { h, skaicius } from '../../js/ui.js';
 const RAKTAS = 'zpc-mediko-bandymai';
+const RAKTAS_T = 'zpc-mediko-taisykles', PRAD = { riba: 60, isj: [] };
+// Vertinimo nustatymai: per kiek sekundžių turi būti sustabdytas kraujavimas ir kurios taisyklės neskaičiuojamos
+let nustAtm = PRAD;
+export function nustatymai(n) {
+  if (n) { nustAtm = n; try { localStorage.setItem(RAKTAS_T, JSON.stringify(n)); } catch { /* lieka atmintyje */ } return n; }
+  try { const x = JSON.parse(localStorage.getItem(RAKTAS_T)); if (x) nustAtm = { riba: Math.max(15, Math.min(180, Math.round(+x.riba) || 60)), isj: Array.isArray(x.isj) ? x.isj.filter(i => Number.isInteger(i) && i >= 0 && i < 9) : [] }; } catch { /* numatytieji */ } return nustAtm;
+}
+export const numatytieji = () => ({ riba: PRAD.riba, isj: [] });
+// Išsaugotuose bandymuose klaidos užrašytos pagal visas taisykles; čia paliekamos tik įjungtos, o laiko riba patikrinama iš naujo
+export const LAIKO_TAISYKLE = 3;
+export function pagalNustatymus(B, viso, { riba, isj }) {
+  const nr = new Map(); for (let i = 0; i < viso; i++) if (!isj.includes(i)) nr.set(i, nr.size);
+  return B.map(x => ({ ...x, blogai: [...x.blogai.filter(i => i !== LAIKO_TAISYKLE), ...(x.sust != null && x.sust <= riba ? [] : [LAIKO_TAISYKLE])].filter(i => nr.has(i)).map(i => nr.get(i)).sort((a, b) => a - b) }));
+}
 const RAKTAS_KODO = 'zpc-mediko-kodas', DAUG = 600; // tiek bandymų telpa: grupė ir keli mėnesiai
 let atmintis = [];
 // Kodas – iki dviejų raidžių ir trijų skaitmenų, kad vietoj jo nebūtų rašomas vardas
@@ -27,7 +41,7 @@ export function paskutinisKodas(k) { try { if (k !== undefined) localStorage.set
 const S = (z, s = {}, ...v) => { const e = document.createElementNS('http://www.w3.org/2000/svg', z); for (const [k, x] of Object.entries(s)) if (x != null) e.setAttribute(k, x); e.append(...v.filter(x => x != null)); return e; };
 const KR = [['#e7ecea', 'sustabdytas'], ['#dd9a92', 'silpnesnis'], ['#9c2f28', 'stiprus']];
 
-export function laikoJuosta(vieta, b, viso, laikas) {
+export function laikoJuosta(vieta, b, viso, laikas, riba = 60) {
   const info = h('p.maz.info', { 'aria-live': 'polite', style: { minHeight: '24px' } }, 'Paspausk ženklą, kad pamatytum, kas įvyko.'), lauk = h('div');
   const leg = h('div.legenda', KR.slice().reverse().map(([c, t]) => h('span', h('i', { style: { background: c } }), t)), h('span', h('i.t', { style: { background: '#a1312a' } }), 'klaida'), h('span', h('i.t', { style: { background: '#24584c' } }), 'veiksmas'), h('span', h('i.r', { style: { background: '#b7791f' } }), 'būklės pokytis'));
   vieta.replaceChildren(lauk, leg, info);
@@ -39,7 +53,7 @@ export function laikoJuosta(vieta, b, viso, laikas) {
     for (const s of b.srautai) { const a = x(s.nuo), w = Math.max(1.5, x(s.iki) - a - 1.5); svg.append(S('rect', { x: a, y: y0, width: w, height: 18, rx: 3, fill: KR[s.l][0] }, S('title', {}, `${KR[s.l][1]}: ${laikas(s.nuo)}–${laikas(s.iki)}`))); }
     svg.append(S('text', { x: k, y: 60, 'font-size': 13, fill: '#4c5b58' }, 'Veiksmai ir įvykiai'));
     for (let m = 0; m <= viso / 60; m++) svg.append(S('line', { x1: x(m * 60), x2: x(m * 60), y1: 64, y2: 128, stroke: '#dfe6e3' }), S('text', { x: x(m * 60), y: 144, 'font-size': 12, fill: '#4c5b58', 'text-anchor': m === 0 ? 'start' : 'middle' }, laikas(m * 60)));
-    for (const [p, q] of [[y0 - 3, y0 + 21], [64, 128]]) svg.append(S('line', { x1: x(60), x2: x(60), y1: p, y2: q, stroke: '#4c5b58', 'stroke-dasharray': '3 3' }));
+    for (const [p, q] of [[y0 - 3, y0 + 21], [64, 128]]) svg.append(S('line', { x1: x(riba), x2: x(riba), y1: p, y2: q, stroke: '#4c5b58', 'stroke-dasharray': '3 3' }));
     b.ivykiai.filter(i => i.tipas !== 'pradzia').forEach((i, n) => {
       let cx = Math.max(11, Math.min(W - 11, x(i.t))), e = 0; while (eil[e] != null && cx - eil[e] < 23 && e < 2) e++; if (eil[e] != null && cx - eil[e] < 23) cx = Math.min(W - 11, eil[e] + 23); eil[e] = cx;
       const cy = 76 + e * 22, sp = i.tipas === 'klaida' ? '#a1312a' : i.tipas === 'ivykis' ? '#b7791f' : '#24584c', g = S('g', { tabindex: 0, role: 'button', 'aria-label': `${laikas(i.t)} ${i.tekstas}`, style: 'cursor:pointer' });

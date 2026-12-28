@@ -215,6 +215,7 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 - Lentelė „Kas ką moka“: kiekvienas mokinys ir devynios taisyklės pagal paskutinį bandymą.
 - Kelių įrenginių bandymai sujungiami failu: kiekviename telefone išsaugomas bandymų failas, instruktorius visus įkelia pas save. Dublikatai ir netinkami įrašai atmetami, vardas vietoj kodo sutrumpinamas iki kodo. Tinklu niekas nesiunčiama.
 - Ataskaitoje ir CSV užrašyta situacija.
+- Vertinimo taisyklės keičiamos: instruktorius pažymi, kas vertinama, ir nustato, per kiek laiko turi būti sustabdytas kraujavimas (0:15–3:00). Seni bandymai perskaičiuojami. Taip mediko pataisymams nereikės programuotojo.
 - Bandymo peržiūra ataskaitoje: instruktorius slankikliu ar mygtuku „Leisti eigą“ mato, kaip scena atrodė kiekvieną sekundę. Peržiūra galima tik iškart po bandymo, ji neišsaugoma.
 
 **Silpna.** Abi situacijos ir taisyklės sugalvotos, medikas jų netikrino. Pirmas ir paskutinis bandymas lyginami net tada, kai jų situacijos skirtingos (tai parašoma po lentele).
