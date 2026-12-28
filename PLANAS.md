@@ -3,6 +3,20 @@
 **Tikslas.** Naršyklėje veikiantis 3D prekybos centras: žmogus įeina į koridorių, mato parduotuves pagal sritis,
 užeina į vidų ir ant pakylų apžiūri bei išbando produktų demo. Tai demonstracijos būsimoms paramų paraiškoms.
 
+## Santrauka savininkui
+
+Kuris demo kuriai paraiškai tinka – darbinis pasiūlymas. Kvietimų sąlygos čia nenagrinėtos, jas reikia pasitikrinti atskirai.
+
+| Kam | Ką rodyti | Ko trūksta | Kas nepatikrinta |
+|---|---|---|---|
+| DEFINE (sausio 10 d.) | **Kovos mediko treniruoklis**: dvi situacijos, ataskaita, grupės suvestinė. Šalia – sužeistųjų rūšiavimas ir evakavimo planuotojas | Mediko atsakymų į lapą „Klausimai medikui“ (`dokumentai/`), bandymo su tikrais mokiniais | Visos devynios taisyklės, laikai ir ribos sugalvoti. Ar treniruoklis ko nors išmoko – nežinoma |
+| AMALTEA (sausio 27 d.) | **IFC skaitytuvas** ir **sąmata iš modelio** | Tikro lietuviško projekto failo ir statybininko, užpildžiusio bandymo lapą (`dokumentai/`); tikrų kainų | Fasadas ne visuose failuose tikslus (lentelė `demo/ifc-skaitytuvas/PATIKRA.md`). Pakeisto failo įkėlimas į ArchiCAD ir Revit nebandytas |
+| EUDIS | **„Teo Shahedas“** kaip idėja (20 s pristatymas), šalia – dronų salonas ir evakavimo planuotojas | Specialisto vertinimo, ar mintis įmanoma, ir partnerio su bandymų patirtimi | Viskas nupiešta, ne apskaičiuota. Jokių bandymų nedaryta |
+
+Kiti demo (rankos tikslumas, žiedas, šaldytuvas, karo chirurgo naktis) veikia, bet šioms trims paraiškoms nėra pagrindiniai.
+
+Bendra visiems: tikruose telefonuose nebandyta, anglų kalbos profesionalus vertėjas neskaitė, `main` nepaliestas.
+
 ## Taisyklės
 
 - Kiekvienam projektui ne daugiau kaip 15 min. (apie 10 kurti, apie 5 tobulinti), karkasui irgi 15. Matuojama komanda `date`.
@@ -43,7 +57,7 @@ Svarbiausias iš statybos – IFC skaitytuvas (savininko nurodytas AMALTEA param
 - Pastato ilgis, plotis ir aukštis keičiami „ištempiant“ per vietą, kur nėra langų ir durų; langai keičiami po vieną. Pakeistas pastatas išsaugomas į IFC4 ir CSV.
 - Dronų salonas: keturi modeliai, kiekvienas turi vieną veikimo animaciją; jokių matmenų ar įrangos aprašymų.
 - Rūšiavimas: laikas slenka tik nuo sprendimų (apžiūra 1 min., pagalba 2–5 min.), kad būtų galima ramiai galvoti; būklės sugalvotos.
-- Evakavimas: žemėlapis 2D (SVG), nes taip telefone aiškiau nei 3D; planą siūlo paprasta paieška, vietovė ir laikai išgalvoti.
+- Evakavimas: žemėlapis 2D (SVG), nes taip telefone aiškiau nei 3D; planą siūlo atsitiktinė paieška (atkaitinimas), vietovė ir laikai išgalvoti.
 - Sąmata: ima tą patį pastatą, kuris paskutinis atidarytas IFC skaitytuve, su pakeistais matmenimis; kainos išgalvotos, pažymėtos ir keičiamos.
 - Rankos tikslumas: matuojama ekrano taškais (px), nes tikri milimetrai priklauso nuo įrenginio; liečiant žymeklis rodomas virš piršto.
 - Žiedas: STL milimetrais, metalas – vienas uždaras kūnas (patikrinta kompiuteriu penkiems žiedams); metalo svoris apytikslis.
@@ -80,7 +94,8 @@ Laiko ribos po 15 min. nebegalioja. Eilė pagal naudą paramoms; po kiekvieno pu
 | 10 | Privati peržiūra savininkui (L) | padaryta, atnaujinama | 10:12–10:21 |
 | 11 | IFC ir treniruoklio gilinimas | padaryta | 10:21–10:58 |
 | 12 | Trečio patikrinimo pastabos M–T | padaryta | 10:58–11:27 |
-| 13 | Tik taisymai ir pilna patikra | vyksta | nuo 11:27 |
+| 13 | Tik taisymai ir pilna patikra | padaryta | 11:27–11:52 |
+| 14 | Ketvirto patikrinimo pastabos U–Y | padaryta | 11:52–12:15 |
 
 ### 1. IFC skaitytuvas
 
@@ -258,6 +273,20 @@ Kodas rašomas lietuviškai, o vertimai laikomi viename faile `js/zodynas-en.js`
 - Sugadinti, tušti ir ne IFC failai: aiškus pranešimas abiem kalbomis, ankstesnis pastatas lieka.
 - Visi 11 demo atidaryti po du kartus tame pačiame puslapyje: atmintis neauga.
 - Perskaityti visi angliški tekstai; profesionalus vertėjas jų neskaitė.
+
+### 15. Ketvirto patikrinimo pastabos (U–Y)
+
+| Pastaba | Būsena |
+|---|---|
+| U. Grindų plotas sąmatoje | padaryta: kiekvienas aukštas matuojamas kaip planas iš viršaus (`js/ifc/grindys.js`). duplex 540,9 → 240,7 m², Revit 1019 → 274,5 m². Palyginta su IfcOpenShell 10 failų: aštuoniuose skirtumas iki 3 %, Revit antras aukštas 5 %, HouseZ 6 ir 10 % |
+| V. Evakavimo paieška | padaryta: atkaitinimas, pradedama ir nuo dabartinio plano. Uždarius bet kurį iš 19 kelių, pasiūlymas ne blogesnis už esamą planą ir ne blogesnis už geriausią iš dar 20 bandymų |
+| W. Minutės | padaryta: rodoma pradėta minutė (35,4 yra 36), pagal ją skaičiuojamas ir vėlavimas |
+| X. Rūšiavimas telefone | padaryta: 480 → 189 tūkst. trikampių kartu su šešėliais, kompiuteryje figūros liko tos pačios |
+| Y. Santrauka ir peržiūra | santrauka viršuje, peržiūra atnaujinama vieną kartą darbo gale |
+
+Taip pat pataisyta: treniruoklyje pro apklotą kyšojo sulenkta koja.
+
+**Silpna.** Grindys: jei faile po patalpomis nėra plokštės arba pastato kontūras neuždaras, plotas netikslus, tada prie eilutės rašoma „Pasitikrink“. Evakavimas: paieška atsitiktinė, todėl geriausias planas neįrodytas, tik nerastas geresnis.
 
 ## Kas nepatikrinta
 
