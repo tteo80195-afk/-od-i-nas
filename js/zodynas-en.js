@@ -927,8 +927,17 @@ Stogo elementų => Roof elements
 Tikras nuožulnus paviršius, ne projekcija. => The real sloping surface, not its projection.
 Vidinių sienų be angų => Internal walls without openings
 Pusių => Sides
-Perdangų, virš kurių yra kambariai => Slabs with rooms above
-Plotas kartu su vieta po sienomis, todėl truputį per didelis. => The area includes the space under walls, so it is slightly too large.
+Aukštas {} m lygyje => Storey at level {} m
+Dėl pakeistų matmenų => Because of changed dimensions
+Panaudota plokščių iš faile esančių => Slabs used out of those in the file
+Plotas be vietos po sienomis. => The area does not include the space under walls.
+Pastogė be langų ir vidinių sienų, neįskaičiuota => Attic without windows or inner walls, not included
+Viena ant kitos gulinčios plokštės skaičiuojamos vieną kartą. => Slabs lying on top of each other are counted once.
+Terasos, pamatai ir stogas neįskaičiuoti. => Terraces, foundations and the roof are not included.
+Pasitikrink: pastato kontūras neuždaras, todėl gali būti įskaičiuotos terasos ir plotas po sienomis. => Please check: the building outline is not closed, so terraces and the area under walls may be included.
+Pasitikrink: dalies aukštų sienos neuždaro patalpų, todėl jų ribos paimtos iš gretimo pjūvio. => Please check: on some storeys the walls do not enclose the rooms, so their outline was taken from a neighbouring level.
+Pasitikrink: po dalimi patalpų faile nėra plokštės, todėl plotas gali būti per mažas. => Please check: the file has no slab under some rooms, so the area may be too small.
+Pasitikrink: faile nerasta plokščių, virš kurių būtų patalpos, todėl grindų plotą įrašyk ranka. => Please check: the file has no slabs with rooms above them, so enter the floor area by hand.
 
 ## 
 Mūsų pavyzdys => Our sample
@@ -944,6 +953,7 @@ Durys => Doors
 Langas => Window
 Išorinė siena => External wall
 Vidinė siena => Internal wall
+Kuriamas 3D vaizdas… elementų: {} => Building the 3D view… elements: {}
 Pavyzdinis failas nerastas. => Sample file not found.
 Failas per didelis šiam įrenginiui arba sugadintas. => The file is too big for this device or damaged.
 Ieškoma, kurios sienos išorinės => Finding which walls are external

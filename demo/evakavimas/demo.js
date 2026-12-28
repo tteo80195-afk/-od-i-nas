@@ -12,6 +12,8 @@ const TR = [
   { id: 2, vardas: 'Keturratis', kam: 'Keturratis', vietos: 1, gr: { k: 70, l: 58, t: 48 }, sp: '#8a4f86', apie: '1 vieta, pravažiuoja takais' },
 ];
 const PAIMTI = 2, PERDUOTI = 3;
+// Visur ekrane rodoma pradėta minutė (35,4 yra 36), todėl vėlavimas skaičiuojamas pagal tą patį skaičių, kurį mato žmogus
+const minutes = v => Math.ceil(v - 1e-6);
 // Trumpiausi keliai kiekvienai priemonei; uždaryti keliai praleidžiami
 let ATST; const uzdaryti = new Set();
 const perskaiciuotiKelius = () => { ATST = TR.map(t => MZ.map((_, nuo) => {
@@ -34,17 +36,34 @@ function skaiciuoti(planas) {
     }
     judesiai.push(jud);
   });
-  return { atv, paimta, judesiai, pabaiga: Math.max(1, ...atv.map(a => a ?? 0)), veluoja: ZM.filter(z => atv[z.i] != null && atv[z.i] > SKUBA[z.s][1]).length, vidurkis: (a => a.length ? a.reduce((s, z) => s + atv[z.i], 0) / a.length : null)(ZM.filter(z => z.s === 'r' && atv[z.i] != null)) };
+  return { atv, paimta, judesiai, pabaiga: Math.max(1, ...atv.map(a => a ?? 0)), veluoja: ZM.filter(z => atv[z.i] != null && minutes(atv[z.i]) > SKUBA[z.s][1]).length, vidurkis: (a => a.length ? a.reduce((s, z) => s + atv[z.i], 0) / a.length : null)(ZM.filter(z => z.s === 'r' && atv[z.i] != null)) };
 }
 const SV = { r: 6, g: 2, z: 0.6 };
-const kaina = p => { const r = skaiciuoti(p); return ZM.reduce((s, z) => s + (r.atv[z.i] == null ? 900 : r.atv[z.i] * SV[z.s] * 0.2 + Math.max(0, r.atv[z.i] - SKUBA[z.s][1]) * SV[z.s] * 4), 0); };
-function siulyti() { // paprasta paieška: perkeliam po vieną sužeistąjį ir liekam prie geresnio plano
-  let ger = null, gk = Infinity, sekla = 5; const rnd = () => (sekla = sekla * 16807 % 2147483647) / 2147483647;
-  for (let k = 0; k < 6; k++) {
-    let p = [[], [], []]; for (const z of [...ZM].sort((a, b) => SKUBA[a.s][1] - SKUBA[b.s][1] || rnd() - 0.5)) { const g = TR.filter(t => pasiekia(t.id, z.i)); if (g.length) p[g[Math.floor(rnd() * g.length)].id].push(z.i); }
-    let c = kaina(p);
-    for (let n = 0; n < 1500; n++) { const q = p.map(e => [...e]), z = Math.floor(rnd() * 10), a = q.findIndex(e => e.includes(z)); if (a < 0) continue; q[a].splice(q[a].indexOf(z), 1); const g = TR.filter(t => pasiekia(t.id, z)), t = g[Math.floor(rnd() * g.length)].id; q[t].splice(Math.floor(rnd() * (q[t].length + 1)), 0, z); const d = kaina(q); if (d <= c) { p = q; c = d; } }
-    if (c < gk) { gk = c; ger = p; }
+// Plano įvertis be animacijos duomenų: [neprivežti, vėluojantys, laikų kaina]. Mažiau – geriau, svarbiausia pirma
+function ivertis(p) {
+  let vel = 0, k = 0, pab = 0, n = 0;
+  for (let t = 0; t < 3; t++) { let l = 0; const e = p[t], v = TR[t].vietos; for (let i = 0; i < e.length; i += v) {
+    let vt = 0; const g = Math.min(e.length, i + v); for (let j = i; j < g; j++) { const m = ZM[e[j]].m; l += ATST[t][vt].d[m] + PAIMTI; vt = m; } l += ATST[t][vt].d[0];
+    for (let j = i; j < g; j++) { const s = ZM[e[j]].s, r = SKUBA[s][1]; n++; k += l * SV[s] * 0.2; if (minutes(l) > r) { vel++; k += (l - r) * SV[s] * 4; } } pab = Math.max(pab, l); l += PERDUOTI;
+  } }
+  return [10 - n, vel, k + pab, minutes(pab)];
+}
+const geresnis = (a, b) => (a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) < -1e-9;
+// Atkaitinimas: iš pradžių leidžiama ir pabloginti, vėliau vis rečiau. Pradedama ir nuo dabartinio plano, todėl pasiūlymas niekada nebūna už jį blogesnis:
+// jei vėluojančių tiek pat, ir paskutinis atvyksta ne vėliau
+function siulyti(esamas, sekla = 5) {
+  const rnd = () => (sekla = sekla * 16807 % 2147483647) / 2147483647, sv = (r, w) => r[0] * 3000 + r[1] * w + r[2], gali = ZM.map(z => TR.filter(t => pasiekia(t.id, z.i)).map(t => t.id));
+  let ger = esamas.map(e => [...e]), gk = ivertis(ger); const pr = gk, tinka = c => geresnis(c, gk) && (c[0] < pr[0] || c[1] < pr[1] || c[3] <= pr[3]);
+  for (let k = 0; k < 28; k++) { const w = [60, 700][k >> 1 & 1]; // vienuose bandymuose svarbiau laikas, kituose – vėluojančių skaičius
+    let p = k % 7 ? [[], [], []] : esamas.map(e => [...e]); const yra = new Set(p.flat());
+    for (const z of [...ZM].sort((a, b) => SKUBA[a.s][1] - SKUBA[b.s][1])) if (!yra.has(z.i) && gali[z.i].length) p[gali[z.i][Math.floor(rnd() * gali[z.i].length)]].push(z.i);
+    if (!p.flat().length) break; let c = ivertis(p); if (tinka(c)) { gk = c; ger = p; }
+    for (let n = 0, T = k % 2 ? 600 : 80; n < 9000; n++, T *= 0.9991) {
+      const q = p.map(e => [...e]), z = Math.floor(rnd() * 10), a = q.findIndex(e => e.includes(z)); if (a < 0) continue; const i = q[a].indexOf(z);
+      if (rnd() < 0.4) { const y = Math.floor(rnd() * 10), b = q.findIndex(e => e.includes(y)); if (b < 0 || y === z || !gali[z].includes(b) || !gali[y].includes(a)) continue; const j = q[b].indexOf(y); q[a][i] = y; q[b][j] = z; }
+      else { q[a].splice(i, 1); const t = gali[z][Math.floor(rnd() * gali[z].length)]; q[t].splice(Math.floor(rnd() * (q[t].length + 1)), 0, z); }
+      const d = ivertis(q), sk = sv(d, w) - sv(c, w); if (sk <= 0 || rnd() < Math.exp(-sk / T)) { p = q; c = d; if (tinka(c)) { gk = c; ger = p; } }
+    }
   }
   return ger;
 }
@@ -107,7 +126,7 @@ export default function (vieta) {
   const priskirti = (i, t) => keisti(() => { planas = planas.map(e => e.filter(x => x !== i)); if (t != null) planas[t].push(i); zym = null; });
 
   function piesti() {
-    laikrodis.textContent = `${Math.floor(laikas)} min.`;
+    laikrodis.textContent = mm(laikas);
     ZM.forEach(z => { const { g, zi } = zmoguci[z.i], v = rez.paimta[z.i] != null && laikas >= rez.paimta[z.i]; g.style.opacity = v ? 0.25 : 1; zi.setAttribute('stroke', zym === z.i ? '#1d2b2b' : kasVeza(z.i) >= 0 ? TR[kasVeza(z.i)].sp : '#fff'); zi.setAttribute('stroke-width', zym === z.i ? 9 : 5); });
     TR.forEach((t, k) => { const j = rez.judesiai[k], a = j.find(q => laikas >= q.nuo && laikas < q.iki); let [x, y] = MZ[0]; if (a) { const f = (laikas - a.nuo) / (a.iki - a.nuo); x = a.a[0] + (a.b[0] - a.a[0]) * f; y = a.a[1] + (a.b[1] - a.a[1]) * f; } const juda = a && a.a !== a.b, bazeje = Math.hypot(x - MZ[0][0], y - MZ[0][1]) < 1; if (bazeje) { x += (k - 1) * 84; y += 66; } const kr = juda ? Math.atan2(a.b[1] - a.a[1], a.b[0] - a.a[0]) * 180 / Math.PI : bazeje ? -90 : kampai[k]; kampai[k] = kr; masin[k].setAttribute('transform', `translate(${x} ${y}) rotate(${kr})`); });
     if (zymeklis) { const x = juostosX(laikas); zymeklis.setAttribute('x1', x); zymeklis.setAttribute('x2', x); }
@@ -118,7 +137,7 @@ export default function (vieta) {
     const W = Math.max(260, grafikas.clientWidth || (skyd.clientWidth - 34) || 340), viso = Math.max(30, Math.ceil(rez.pabaiga / 10) * 10), k = 6; juostosX = t => k + t / viso * (W - 2 * k); const x = juostosX, svg = S('svg', { viewBox: `0 0 ${W} 156`, width: '100%', height: 156, role: 'img', 'aria-label': 'Transporto laiko juosta' });
     const zg = viso > 100 ? 30 : viso > 50 ? 15 : 10; for (let m = 0; m <= viso; m += zg) svg.append(S('line', { x1: x(m), x2: x(m), y1: 0, y2: 134, stroke: '#dfe6e3' }), S('text', { x: Math.max(8, Math.min(W - 14, x(m))), y: 151, 'font-size': 12, fill: '#4c5b58', 'text-anchor': 'middle' }, String(m)));
     TR.forEach((t, n) => { const y = 6 + n * 43; svg.append(S('text', { x: k, y: y + 10, 'font-size': 12.5, fill: '#1d2b2b', 'font-weight': 600 }, t.vardas)); const j = rez.judesiai[n]; let s0 = 0; j.forEach((q, i) => { if (q.a === q.b && q.a === MZ[0]) { svg.append(S('rect', { x: x(s0), y: y + 18, width: Math.max(2, x(q.nuo) - x(s0) - 1), height: 12, rx: 3, fill: t.sp, opacity: 0.3 })); s0 = q.iki; } });
-      planas[n].forEach(i => { const velu = rez.atv[i] > SKUBA[ZM[i].s][1], cx = x(rez.paimta[i] - PAIMTI / 2); svg.append(S('circle', { cx, cy: y + 24, r: 9, fill: SKUBA[ZM[i].s][2], stroke: velu ? '#1d2b2b' : '#fff', 'stroke-width': velu ? 2.5 : 1.5 }, S('title', {}, `Sužeistasis ${i + 1}: paimtas ${mm(rez.paimta[i])}, pas medikus ${mm(rez.atv[i])}`)), S('text', { x: cx, y: y + 28.5, 'font-size': 12, 'font-weight': 680, fill: '#fff', 'text-anchor': 'middle' }, String(i + 1))); }); });
+      planas[n].forEach(i => { const velu = minutes(rez.atv[i]) > SKUBA[ZM[i].s][1], cx = x(rez.paimta[i] - PAIMTI / 2); svg.append(S('circle', { cx, cy: y + 24, r: 9, fill: SKUBA[ZM[i].s][2], stroke: velu ? '#1d2b2b' : '#fff', 'stroke-width': velu ? 2.5 : 1.5 }, S('title', {}, `Sužeistasis ${i + 1}: paimtas ${mm(rez.paimta[i])}, pas medikus ${mm(rez.atv[i])}`)), S('text', { x: cx, y: y + 28.5, 'font-size': 12, 'font-weight': 680, fill: '#fff', 'text-anchor': 'middle' }, String(i + 1))); }); });
     zymeklis = S('line', { y1: 0, y2: 136, stroke: '#1d2b2b', 'stroke-width': 2 }); svg.append(zymeklis); grafikas.replaceChildren(svg, h('p.maz.pilka', 'Minutės nuo pradžios. Skritulys rodo, kada žmogus paimamas, tamsus apvadas – kad pas medikus pateks per vėlai.'));
   }
   function piestiMars() { pakeisti(marsrutai, planas.flatMap((e, t) => { const m = rez.judesiai[t].filter(j => j.a !== j.b); return m.length ? [S('path', { d: m.map(j => `M${j.a[0] + (t - 1) * 5} ${j.a[1] + (t - 1) * 5}L${j.b[0] + (t - 1) * 5} ${j.b[1] + (t - 1) * 5}`).join(''), stroke: TR[t].sp, 'stroke-width': 5, opacity: 0.75 })] : []; })); }
@@ -126,7 +145,7 @@ export default function (vieta) {
   const grot = h('button.mygt.pagr', { onclick: () => { if (laikas >= rez.pabaiga) laikas = 0; eina = !eina; grotMyg(); } });
   const grotMyg = () => { grot.textContent = eina ? 'Sustabdyti' : 'Paleisti planą'; grot.disabled = !planas.some(e => e.length); };
   let juosta;
-  const mm = v => Math.round(v) + ' min.';
+  const mm = v => minutes(v) + ' min.';
   // Dviejų planų palyginimas: įsimeni vieną, pataisai ir matai, ar pagerėjo
   function lyginti() {
     const st = r => ({ pr: r.atv.filter(a => a != null).length, vel: r.veluoja, vid: r.vidurkis, pab: r.pabaiga }), d = st(rez), a = issaugotas, e = (t, x, y, f = String) => h('tr', h('td', t), h('td.sk', x == null ? '–' : f(x)), h('td.sk', h('b', y == null ? '–' : f(y))));
@@ -142,13 +161,14 @@ export default function (vieta) {
         : h('p.pran', pr === 0 ? 'Paspausk sužeistąjį žemėlapyje ir parink, kas jį veža. Arba leisk planą pasiūlyti.' : pr < 10 ? `Dar nepriskirti: ${ZM.filter(q => kasVeza(q.i) < 0).map(q => q.i + 1).join(', ')}.` : 'Visi priskirti. Paleisk planą ir pažiūrėk, kas atvyksta laiku.'),
       h('div.rodikliai', h('div', h('b', `${pr} iš 10`), h('span', 'priskirta')), h('div', h('b', { style: { color: rez.veluoja ? 'var(--blogai)' : '' } }, String(rez.veluoja)), h('span', 'vėluoja')), h('div', h('b', pr ? mm(rez.pabaiga) : '–'), h('span', 'paskutinis atvyksta'))),
       zinute && h('p.pran', { role: 'status' }, zinute),
-      h('div.eile', grot, h('button.mygt', { onclick: () => keisti(() => { planas = siulyti(); zym = null; }) }, 'Pasiūlyti planą'), pr > 0 && h('button.mygt.tekst', { onclick: () => keisti(() => { planas = [[], [], []]; }) }, 'Išvalyti')), pr > 0 && juosta, pr > 0 && grafikas,
+      h('div.eile', grot, h('button.mygt', { onclick: () => keisti(() => { planas = siulyti(planas); zym = null; }) }, 'Pasiūlyti planą'), pr > 0 && h('button.mygt.tekst', { onclick: () => keisti(() => { planas = [[], [], []]; }) }, 'Išvalyti')), pr > 0 && juosta, pr > 0 && grafikas,
       h('div', h('h3', 'O jei kelias nepravažiuojamas?'), h('p.pilka.maz', 'Paspausk bet kurį kelią žemėlapyje, ir maršrutai persiskaičiuos.'), h('div.eile', { style: { marginTop: '8px' } }, h('button.mygt', { 'aria-pressed': uzdaryti.has(3), onclick: () => uzdarytiKelia(3) }, 'Uždarytas vidurinis tiltas'), uzdaryti.size > 0 && h('button.mygt', { onclick: () => { [...uzdaryti].forEach(uzdarytiKelia); } }, 'Atidaryti visus kelius'))),
       pr > 0 && lyginti(),
       TR.map((t, k) => h('div', h('h3', { style: { borderLeft: `8px solid ${t.sp}`, paddingLeft: '8px' } }, t.vardas, h('span.pilka.maz', { style: { fontWeight: 400 } }, '  ' + t.apie)),
-        planas[k].length ? h('table', planas[k].map((i, n) => h('tr', h('td', { style: { verticalAlign: 'middle' } }, h('b', `${n + 1}. Sužeistasis ${i + 1}`), h('br'), h('span.maz', { style: { color: rez.atv[i] > SKUBA[ZM[i].s][1] ? 'var(--blogai)' : 'var(--pilka)' } }, `${SKUBA[ZM[i].s][0]}, atvyksta ${mm(rez.atv[i])}${rez.atv[i] > SKUBA[ZM[i].s][1] ? `, vėluoja ${mm(Math.max(1, rez.atv[i] - SKUBA[ZM[i].s][1]))}` : ''}`)), h('td.sk', maz('↑', () => n && keisti(() => { const e = planas[k]; [e[n - 1], e[n]] = [e[n], e[n - 1]]; }), 'Vežti anksčiau'), ' ', maz('↓', () => n < planas[k].length - 1 && keisti(() => { const e = planas[k]; [e[n + 1], e[n]] = [e[n], e[n + 1]]; }), 'Vežti vėliau'))))) : h('p.pilka.maz', 'Dar nieko neveža.'))),
+        planas[k].length ? h('table', planas[k].map((i, n) => h('tr', h('td', { style: { verticalAlign: 'middle' } }, h('b', `${n + 1}. Sužeistasis ${i + 1}`), h('br'), h('span.maz', { style: { color: minutes(rez.atv[i]) > SKUBA[ZM[i].s][1] ? 'var(--blogai)' : 'var(--pilka)' } }, `${SKUBA[ZM[i].s][0]}, atvyksta ${mm(rez.atv[i])}${minutes(rez.atv[i]) > SKUBA[ZM[i].s][1] ? `, vėluoja ${mm(minutes(rez.atv[i]) - SKUBA[ZM[i].s][1])}` : ''}`)), h('td.sk', maz('↑', () => n && keisti(() => { const e = planas[k]; [e[n - 1], e[n]] = [e[n], e[n - 1]]; }), 'Vežti anksčiau'), ' ', maz('↓', () => n < planas[k].length - 1 && keisti(() => { const e = planas[k]; [e[n + 1], e[n]] = [e[n], e[n + 1]]; }), 'Vežti vėliau'))))) : h('p.pilka.maz', 'Dar nieko neveža.'))),
       h('p.pilka.maz', 'Vietovė, laikai ir skubumo ribos išgalvoti. Siūlomas planas – paprasta paieška, ne medikų rekomendacija.'));
   }
+  vieta.testas = { planas: () => planas, ivertis, siulyti, KEL, TR, ZM, uzdarytiKelia, skaiciuoti, geresnis };
   let pries = performance.now();
   (function ciklas() { if (!gyvas) return; kadras = requestAnimationFrame(ciklas); const t = performance.now(), dt = (t - pries) / 1000; pries = t; if (!eina) return; laikas = Math.min(rez.pabaiga, laikas + Math.min(dt, 0.2) * (maziauJudesio ? 20 : 4)); juosta.nustatyti(laikas); piesti(); if (laikas >= rez.pabaiga) { eina = false; grotMyg(); } })();
   piestiSkyd(); piesti();

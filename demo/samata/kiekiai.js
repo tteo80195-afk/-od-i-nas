@@ -16,20 +16,20 @@ export const DARBAI = [
   { id: 'stoglangiai', gr: 'Stogas', vardas: 'Stogo langai', vnt: 'vnt.', med: 420, darb: 150, spalva: 0x3f87a6, el: e => e.rusis === 'langas' && e.stoge },
   { id: 'vidaus', gr: 'Vidus', vardas: 'Vidinių sienų dažymas iš abiejų pusių', vnt: 'm²', med: 4, darb: 9, spalva: 0x7f9b88, el: e => e.rusis === 'siena' && !e.isorine },
   { id: 'vidurys', gr: 'Vidus', vardas: 'Vidaus durys', vnt: 'vnt.', med: 190, darb: 70, spalva: 0x9c7a5b, el: e => e.rusis === 'durys' && !e.isorine && !e.dubliuota && !e.stoge },
-  { id: 'grindys', gr: 'Vidus', vardas: 'Grindų danga', vnt: 'm²', med: 26, darb: 16, spalva: 0xb58b5c, el: (e, M) => e.rusis === 'perdanga' && kambariu(M).has(e) },
+  { id: 'grindys', gr: 'Vidus', vardas: 'Grindų danga', vnt: 'm²', med: 26, darb: 16, spalva: 0xb58b5c, el: (e, M) => M.grindys.plokstes.has(e) },
 ];
 
-// Perdangos, virš kurių yra kambariai (pastogės ir plokščio stogo plokštė į grindis neįskaičiuojama)
-const atm = new WeakMap();
-function kambariu(M) {
-  if (!atm.has(M)) { const virs = Math.max(...M.sienos.filter(s => !s.isorine).map(s => s.v0), ...M.isor.filter(s => s.angos.length).map(s => s.v0), 0); atm.set(M, new Set(M.el.filter(e => e.rusis === 'perdanga' && e.rib.max.y <= virs + 0.6))); }
-  return atm.get(M);
-}
+const ABEJONES = {
+  nera: 'Pasitikrink: faile nerasta plokščių, virš kurių būtų patalpos, todėl grindų plotą įrašyk ranka.',
+  konturas: 'Pasitikrink: pastato kontūras neuždaras, todėl gali būti įskaičiuotos terasos ir plotas po sienomis.',
+  nesandaru: 'Pasitikrink: dalies aukštų sienos neuždaro patalpų, todėl jų ribos paimtos iš gretimo pjūvio.',
+  truksta: 'Pasitikrink: po dalimi patalpų faile nėra plokštės, todėl plotas gali būti per mažas.',
+};
 
 // Grąžina { id: { kiek, is: [[eilutė, reikšmė], …], past } }
 export function kiekiai(M, rez) {
   const q = rez.kiekiai, L = M.angos.filter(lauko('langas')), D = M.angos.filter(lauko('durys')), i = o => rez.info.get(o.id) ?? { w: 0, h: 0 }, R = {};
-  const perd = M.el.filter(e => e.rusis === 'perdanga'), kamb = kambariu(M).size, fas = Object.entries(q.fasadai).sort();
+  const G = M.grindys, fas = Object.entries(q.fasadai).sort();
   const langai = fas.reduce((s, [, f]) => s + f.langai, 0), durys = fas.reduce((s, [, f]) => s + f.durys, 0), stikl = fas.reduce((s, [, f]) => s + f.stiklas, 0);
   R.pastoliai = { kiek: q.fasadasBruto, is: fas.map(([r, f]) => [`Fasadas ${r}, ${FAS[r]}`, s1(f.bruto) + ' m²']), past: 'Visas fasado plotas su angomis.' };
   R.fasadas = { kiek: q.fasadasNeto, is: [['Visas fasado plotas', s1(q.fasadasBruto) + ' m²'], ['Atimti langai', '−' + s1(langai) + ' m²'], ['Atimtos durys', '−' + s1(durys) + ' m²'], stikl > 0 && ['Atimti stiklo fasadai', '−' + s1(stikl) + ' m²']].filter(Boolean) };
@@ -44,7 +44,8 @@ export function kiekiai(M, rez) {
   R.stoglangiai = { kiek: q.stogoLangai, is: [] };
   R.vidaus = { kiek: q.vidSienos * 2, is: [['Vidinių sienų be angų', s1(q.vidSienos) + ' m²'], ['Pusių', '× 2']] };
   R.vidurys = { kiek: q.vidDurys.n, is: [['Bendras plotas', s1(q.vidDurys.pl) + ' m²']] };
-  R.grindys = { kiek: perd.length ? q.perdangos * kamb / perd.length : 0, is: [['Perdangų, virš kurių yra kambariai', `${kamb} iš ${perd.length}`]], past: 'Plotas kartu su vieta po sienomis, todėl truputį per didelis.' };
+  R.grindys = { kiek: q.grindys, is: [...G.aukstai.map(a => [`Aukštas ${skaicius(a.lygis, 1)} m lygyje`, s1(a.plotas) + ' m²']), Math.abs(q.grindys - G.plotas) > 0.05 && ['Dėl pakeistų matmenų', (q.grindys > G.plotas ? '+' : '−') + s1(Math.abs(q.grindys - G.plotas)) + ' m²'], G.pastoge > 1 && ['Pastogė be langų ir vidinių sienų, neįskaičiuota', s1(G.pastoge) + ' m²'], G.viso > 0 && ['Panaudota plokščių iš faile esančių', `${G.plokstes.size} iš ${G.viso}`]].filter(Boolean),
+    past: 'Plotas be vietos po sienomis. Viena ant kitos gulinčios plokštės skaičiuojamos vieną kartą. Terasos, pamatai ir stogas neįskaičiuoti.', abejones: G.abejones.map(a => ABEJONES[a]) };
   return R;
 }
 

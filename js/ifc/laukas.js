@@ -71,7 +71,7 @@ export function laukoPaieska({ sienos, angos = [], barjerai, dangos, rib }) {
       s.antStogo = dg(cx, cz) <= s.v1 + 0.25 && sal.every(q => q <= s.v1 + 0.25) && sal.some(q => q > s.v0 - 0.8);
     }
   }
-  return { c, pjuviai: pjuviai.length, vidus: didz, suStogu, arLauke };
+  return { c, pjuviai: pjuviai.length, vidus: didz, suStogu, arLauke, pj: pjuviai, danga, W, H, r, x0, z0 };
 }
 // Pjūvis plokštuma y = const: atkarpos
 export function pjuvis(dalys, y, f) {

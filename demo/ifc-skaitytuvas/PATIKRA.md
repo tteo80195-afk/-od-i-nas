@@ -189,6 +189,32 @@ L formos namo skirtumas atsiranda vidiniame kampe, kur sienų galai persidengia.
 
 Paties konfigūratoriaus rodomas fasado plotas kitoks: 210,3, 135,5 ir 343,5 m². Jis skaičiuojamas kitaip, su perdangos kraštu ir frontonais. Mansardos name verta pasitikrinti: konfigūratorius antram aukštui rodo 10,8 m² fasado, o jo paties IFC faile to aukšto lauko sienų yra 35,7 m². Kuris skaičius teisingas, čia nenustatyta.
 
+## Grindų plotas sąmatoje
+
+Anksčiau grindys buvo skaičiuojamos kaip visų perdangų viršaus plotų suma, todėl konstrukcinė plokštė ir ant jos gulinti danga buvo suskaičiuojamos du kartus, o į grindis patekdavo terasos, poliai ir stogas. Dabar kiekvienas aukštas matuojamas kaip planas iš viršaus 10 cm tinkleliu: viena ant kitos gulinčios plokštės – vieną kartą, tik pastato viduje, be ploto po sienomis.
+
+Palyginta su IfcOpenShell 0.9. Ten skaičiuota kitu būdu: plokščių ir sienų daugiakampiai, be tinklelio. Kai faile yra patalpos (`IfcSpace`), parodytas ir jų grindų plotas. Visi skaičiai m², aukštai iš apačios į viršų.
+
+| Failas | Buvo | Dabar iš viso | Dabar pagal aukštus | IfcOpenShell pagal aukštus | Patalpos faile |
+|---|---|---|---|---|---|
+| duplex.ifc | 540,9 | 240,7 | 126,3 / 114,5 | 126,2 / 114,2 | 126,6 / 114,1 |
+| Ifc4_Revit_ARC.ifc | 1019 | 274,5 | 174,6 / 99,9 | 175,7 / 95,0 | nėra |
+| AC20-FZK-Haus.ifc | – | 192,1 | 100,9 / 91,2 | 101,4 / 91,4 | 101,4 / 107,2 (su laiptų anga) |
+| SampleHouse (xBIM) | – | 76,3 | 76,3 | 75,7 | 76,1 |
+| C20-Institute-Var-2.ifc | – | 1741,1 | 451,1 / 439,4 / 425,3 / 425,3 | 451,7 / 440,7 / 426,0 / 426,0 | 451,5 / 455,7 / 441,3 / 441,3 |
+| AC90R1-niedriha-V2-2x3.ifc | – | 194,4 | 62,8 / 74,3 / 57,4 | 63,7 / 75,5 / 59,2 | 63,9 / 80,9 / 64,2 |
+| kleine_Wohnung_R22.ifc | – | 787,4 | 269,5 / 257,8 / 257,3 (ir 2,8 laiptų aikštelė) | 268,7 / 257,4 / 257,8 (ir 4,1) | tik vienas aukštas |
+| HouseZ.ifc | – | 245,7 | 123,9 / 121,8 | 131,6 / 135,3 | tik dalis |
+| konfigūratoriaus mansarda-130 | – | 211,0 | 106,3 / 104,7 | 107,9 / 107,7 | 121,0 / 120,9 (su sienomis) |
+| konfigūratoriaus l-150 | – | 182,8 | 182,8 | 186,2 | 208,5 (su sienomis) |
+
+Kas neaišku:
+
+- HouseZ skiriasi 6 ir 10 %, Revit antras aukštas – 5 %. Ten sienos neuždaro viso kontūro, todėl abu būdai ribą prie terasos veda skirtingai. Kuris teisingas, nenustatyta.
+- Pastogė be langų ir vidinių sienų į grindis neįskaičiuojama, bet jos plotas parodomas atskirai (C20-Institute 392 m², AC90R1 68 m²).
+- Kai pastato kontūras neuždaras, dalis aukštų nesandarūs, po patalpomis nėra plokštės arba plokščių faile visai nėra, sąmatoje prie eilutės rašoma „Pasitikrink“, o kaina vienam m² nerodoma. Taip yra, pavyzdžiui, dental_clinic.ifc (8,6 m², nes faile tėra 3 plokštės) ir ISSUE_102 failuose.
+- Plotas po durų slenksčiais neįskaičiuojamas, todėl skaičius maždaug 1 % mažesnis už patalpų sumą.
+
 ## Kas dar silpna
 
 - Tai demonstracija: jokiam realiam užsakymui kiekių naudoti negalima, kol jų nepatikrino žmogus.

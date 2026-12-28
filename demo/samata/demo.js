@@ -56,7 +56,7 @@ export default function (vieta) {
   const sumos = h('div', { 'aria-live': 'polite' }), lent = h('div');
   function skaiciuoti() {
     const e = eil(), q = suma(e), grindys = K.grindys.kiek, did = Math.max(1, ...e.map(x => x.suma)), pok = K0 && !Object.keys(kiek2).length ? q.viso - suma(eil(K0)).viso : 0;
-    pakeisti(sumos, h('div.rodikliai', h('div', h('b', { style: { fontSize: '34px' } }, eurai(q.viso)), h('span', `pavyzdinė suma ${pvm ? 'su PVM' : 'be PVM'}`)), grindys > 5 && h('div', h('b', eurai(q.viso / grindys)), h('span', 'vienam m² grindų'))),
+    pakeisti(sumos, h('div.rodikliai', h('div', h('b', { style: { fontSize: '34px' } }, eurai(q.viso)), h('span', `pavyzdinė suma ${pvm ? 'su PVM' : 'be PVM'}`)), grindys > 5 && (kiek2.grindys != null || !K.grindys.abejones.length) && h('div', h('b', eurai(q.viso / grindys)), h('span', 'vienam m² grindų'))),
       h('p.pilka.maz', { style: { marginTop: '6px' } }, `${pvm ? `Darbai ${eurai(q.s)}, PVM ${eurai(q.mok)}. ` : ''}Kainos jau su +10 % prie rinkos kainos.`),
       Math.abs(pok) >= 1 && h('p.pran', { style: { marginTop: '10px' } }, `Dėl tavo pakeistų matmenų suma ${pok > 0 ? 'padidėjo' : 'sumažėjo'} ${eurai(Math.abs(pok))}.`));
     for (const x of e) { const el = lent.querySelector(`[data-suma="${x.d.id}"]`); if (!el) continue; const ne = be.has(x.d.id); el.textContent = eurai(ne ? 0 : x.suma); lent.querySelector(`[data-jst="${x.d.id}"]`).style.width = (ne ? 0 : Math.max(2, x.suma / did * 100)) + '%'; lent.querySelector(`[data-kiek="${x.d.id}"]`).textContent = `${tiksliai(x.kiek, x.d.vnt)} ${x.d.vnt} ×`; }
@@ -70,6 +70,7 @@ export default function (vieta) {
       const vnt = h('input', { type: 'number', inputMode: 'decimal', min: 0, step: 'any', value: +x.vieneto.toFixed(2), 'aria-label': `${d.vardas}: kaina už ${d.vnt}`, oninput: () => { const n = Math.min(1e7, Math.max(0, parseFloat(vnt.value) || 0)), p = d.savo ?? kaina(d), v = p.med + p.darb, m = v ? p.med / v : 0.5; irasyti({ med: +(n * m).toFixed(4), darb: +(n - +(n * m).toFixed(4)).toFixed(4) }); skaiciuoti(); }, onchange: () => { if (atv) lentele(); } });
       return h('div.sam', ch, h('button.vardas', { 'aria-expanded': atv, onclick: () => { akt = atv ? null : id; piesti(); lentele(); lent.querySelector('.vardas[aria-expanded=true]')?.focus({ preventScroll: true }); } }, d.vardas), h('b.sk', { 'data-suma': id }), h('span'),
         h('span.eile.maz.pilka', { style: { gap: '6px' } }, h('span', { 'data-kiek': id }), vnt, '€'), h('i.jst', h('i', { 'data-jst': id, style: { background: sp(d) } })),
+        !d.savo && kiek2[id] == null && (K[id].abejones ?? []).map(t => h('span.maz', { style: { gridColumn: '1 / -1', color: 'var(--blogai)' } }, t)),
         atv && h('div.det',
           !d.savo && [K[id].is.length > 0 && h('table', K[id].is.map(([a, b]) => h('tr', h('td', a), h('td.sk', b)))), K[id].past && h('p.maz.pilka', K[id].past)],
           h('div.trys', skLaukas('Kiekis', x.kiek, v => { if (d.savo) { d.savo.kiek = v; saugoti(); } else { kiek2[id] = v; lent.querySelector('[data-grk]').hidden = false; } }, d.vnt), skLaukas('Medžiaga', x.med, v => { irasyti({ med: v }); vnt.value = +(eilute(d).vieneto).toFixed(2); }, '€'), skLaukas('Darbas', x.darb, v => { irasyti({ darb: v }); vnt.value = +(eilute(d).vieneto).toFixed(2); }, '€')),
